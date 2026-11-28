@@ -1585,6 +1585,9 @@ async function getMedia(mic,cam){ const d=DEV(); mic=mic||d.mic; cam=cam||d.cam;
   if(a&&!mic){ try{ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId&&x.deviceId!=='default'&&x.deviceId!=='communications');
     const cur=a.getAudioTracks()[0]; if(cur&&SKIP.test(cur.label)){ const good=ds.find(x=>!SKIP.test(x.label)); if(good){ try{ const b=await navigator.mediaDevices.getUserMedia({audio:A(good.deviceId)}); a.getTracks().forEach(x=>x.stop()); a=b; }catch(_){ } } } }catch(_){ } }
   for(const id of [cam,'']){ try{ v=await navigator.mediaDevices.getUserMedia({video:V(id)}); break; }catch(e){ if(e.name==='NotAllowedError') break; } }
+  // caméra virtuelle éteinte (OBS…) ou caméra prise : on essaie les autres, les vraies d'abord
+  if(!v){ try{ const vs=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput'&&x.deviceId&&x.deviceId!==cam); vs.sort((x,y)=>SKIP.test(x.label)-SKIP.test(y.label)||/obs/i.test(x.label)-/obs/i.test(y.label));
+    for(const d of vs){ try{ v=await navigator.mediaDevices.getUserMedia({video:V(d.deviceId)}); break; }catch(e){ if(e.name==='NotAllowedError') break; } } }catch(_){ } }
   LS=new MediaStream([...(a?a.getAudioTracks():[]),...(v?v.getVideoTracks():[])]);
   ME.mic=!!a; ME.cam=!!v;
   if(!a&&!v) msg=tr('Caméra et micro bloqués : clique sur le cadenas à gauche de l\'adresse, autorise-les, puis recharge la page.','Camera and mic blocked: allow them in your browser, then reload.');
@@ -1594,7 +1597,7 @@ async function getMedia(mic,cam){ const d=DEV(); mic=mic||d.mic; cam=cam||d.cam;
   try{ localStorage.setItem('oe_call_dev',JSON.stringify({mic:at&&at.getSettings().deviceId||'',cam:vt&&vt.getSettings().deviceId||''})); }catch(_){ }
   return {msg}; }
 async function fillDevices(sm,sc){ try{ const ds=await navigator.mediaDevices.enumerateDevices(); const at=LS.getAudioTracks()[0], vt=LS.getVideoTracks()[0];
-  const f=(sel,k,cur)=>{ if(!sel) return; const L2=ds.filter(d=>d.kind===k&&d.deviceId!=='default'&&d.deviceId!=='communications'); sel.innerHTML=L2.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||(k==='audioinput'?tr('Micro ','Mic ')+(i+1):tr('Caméra ','Camera ')+(i+1)))}</option>`).join('')||`<option value="">${tr('Aucun','None')}</option>`; };
+  const f=(sel,k,cur)=>{ if(!sel) return; if(cur==='default'||cur==='communications'||!cur){ const d0=ds.find(d=>d.kind===k&&d.deviceId===(cur||'default')); const g=d0&&ds.find(d=>d.kind===k&&d.groupId===d0.groupId&&d.deviceId!=='default'&&d.deviceId!=='communications'); if(g) cur=g.deviceId; } const L2=ds.filter(d=>d.kind===k&&d.deviceId!=='default'&&d.deviceId!=='communications'); sel.innerHTML=L2.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||(k==='audioinput'?tr('Micro ','Mic ')+(i+1):tr('Caméra ','Camera ')+(i+1)))}</option>`).join('')||`<option value="">${tr('Aucun','None')}</option>`; };
   f(sm,'audioinput',at&&at.getSettings().deviceId); f(sc,'videoinput',vt&&vt.getSettings().deviceId);
   const ph=[...PEERS.values()].find(x=>x.camOf===ME.id); if(sc&&ph){ if(!sc.querySelector('option[value]:not([value=""])')) sc.innerHTML=''; sc.insertAdjacentHTML('afterbegin',`<option value="__phone">${tr('Caméra du téléphone','Phone camera')}</option>`); if(PHSEL) sc.value='__phone'; } }catch(_){ } }
 /* niveau sonore : seuil qui s'adapte au bruit de la pièce. f(niveau, parle) */
