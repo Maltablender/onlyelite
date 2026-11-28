@@ -1641,7 +1641,7 @@ async function join(){ T0=Date.now();
   $('#bDev').onclick=()=>popDev($('#bDev')); $('#bPh').onclick=()=>popPhone($('#bPh')); const br=$('#bRec'); if(br) br.onclick=()=>{ if(REC2){ RECOFF=true; stopRecording(); } else startRecording(); };
   addEventListener('beforeunload',()=>{ try{ bcast('bye',{}); }catch(_){ } });
   // signe de vie : tant que quelqu'un est dans l'appel, il reste « en direct » dans Only Elite ; sans signe de vie, il se termine tout seul
-  if(!CAMOF){ const ping=()=>{ if(!document.getElementById('tmr')) return; rpc('call_ping',{r:ROOM}).catch(()=>{}); }; ping(); window.__oePing=setInterval(ping,20000); }
+  if(!CAMOF){ const ping=()=>{ if(!document.getElementById('tmr')) return; rpc('call_ping',{r:ROOM}).catch(()=>{}); }; ping(); window.__oePing=setInterval(ping,15000); }
   // l'hôte ferme la page alors que plus personne n'est là : l'appel se termine pour de bon
   addEventListener('pagehide',()=>{ try{ if(HOST&&![...PEERS.values()].some(p=>!p.camOf)&&document.getElementById('tmr')) fetch(`${SB_URL}/rest/v1/rpc/call_end`,{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({r:ROOM,k:HOST})}); }catch(_){ } });
   document.addEventListener('click',e=>{ const p=$('#pop'); if(p&&!p.hidden&&!e.target.closest('#pop')&&!e.target.closest('.cbtn')) p.hidden=true; });
@@ -1719,13 +1719,34 @@ async function onSig(m){ if(m.to!==ME.id) return; let p=PEERS.get(m.from); if(!p
     else if(d.ice){ if(p.pc.remoteDescription) await p.pc.addIceCandidate(d.ice).catch(()=>{}); else (p.q=p.q||[]).push(d.ice); }
   }catch(e){ console.warn(e); } }
 function drop(id){ const p=PEERS.get(id); if(p&&p.camOf){ detachCam(p); if(p.camOf===ME.id){ PHSEL=null; const q=document.getElementById('phAsk'); if(q) q.remove(); toast(tr('Téléphone déconnecté : retour à la caméra du PC','Phone disconnected')); } } if(p){ try{ p.pc.close(); }catch(_){ } if(p.stopM) p.stopM(); PEERS.delete(id); } const tl=$('#tl-'+id); if(tl) tl.remove(); hideShare(id); LIVE.delete(id); layout(); }
-function leave(){ clearInterval(window.__oePing); stopRec(); try{ bcast('bye',{}); CH&&CH.unsubscribe(); }catch(_){ } PEERS.forEach(p=>p.pc.close()); PEERS.clear(); LS&&LS.getTracks().forEach(x=>x.stop());
+function leave(){ if(window.OE_APP&&window.OE_APP.close) setTimeout(()=>{ try{ window.OE_APP.close(); }catch(_){ } },900); clearInterval(window.__oePing); stopRec(); try{ bcast('bye',{}); CH&&CH.unsubscribe(); }catch(_){ } PEERS.forEach(p=>p.pc.close()); PEERS.clear(); LS&&LS.getTracks().forEach(x=>x.stop());
   screen(`<h1>${tr('Tu as quitté l\'appel','You left the call')}</h1><div class="row"><button class="btn gold" id="rj">${esc(t('join'))}</button>${TOK?`<button class="btn" id="sp">${esc(t('mySpace'))}</button>`:''}</div>`);
   $('#rj').onclick=()=>location.reload(); const sp=$('#sp'); if(sp) sp.onclick=()=>{ location.hash='m='+TOK; location.reload(); }; }
 
 /* ---------- ce que tu dis : reconnaissance vocale, script, sous-titres traduits ---------- */
 let recOn=false;
-function startRec(){ if(!SR){ if(!startRec.warned){ startRec.warned=1; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } return; } if(recOn||!ME.mic) return; recOn=true;
+/* dans Only Elite : le script de l'appel est écrit par la dictée Whisper du logiciel (carte graphique), la reconnaissance de Chrome n'y existe pas */
+const WLANG={fr:'french',en:'english',es:'spanish',pt:'portuguese',it:'italian',de:'german',th:'thai',ru:'russian',ar:'arabic',tr:'turkish',nl:'dutch',ja:'japanese',ko:'korean',zh:'chinese',vi:'vietnamese',id:'indonesian',ms:'malay',tl:'tagalog',pl:'polish',ro:'romanian',uk:'ukrainian',hi:'hindi'};
+function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks()[0]; if(!at) return; recOn=true;
+  const RATE=16000, ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:RATE}), src=ac.createMediaStreamSource(new MediaStream([at])), proc=ac.createScriptProcessor(4096,1,1), mute=ac.createGain(); mute.gain.value=0;
+  src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
+  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true; const lang=WLANG[String(ME.lang||'fr').slice(0,2)]||'french';
+  proc.onaudioprocess=e=>{ if(!alive||!ME.mic) return; const d=new Float32Array(e.inputBuffer.getChannelData(0)); let q=0; for(let i=0;i<d.length;i+=4) q+=d[i]*d[i]; const r=Math.sqrt(q/(d.length/4));
+    if(r<floor*2) floor=floor*.98+r*.02; const talk=r>Math.max(.01,floor*3); if(talk){ voiced+=d.length; quiet=0; } else quiet+=d.length/RATE*1000;
+    if(len||talk){ seg.push(d); len+=d.length; } };
+  const flat=()=>{ const a=new Float32Array(len); let i=0; for(const c of seg){ a.set(c,i); i+=c.length; } return a; };
+  const run=async final=>{ if(busy||!len) return; busy=true; const n=len, a=flat();
+    try{ if(voiced>RATE*.25){ const r=await window.OE_APP.asr(a,lang); const t=String(r&&r.text||'').trim();
+        if(final){ if(t) sendLine(t); MYLIVE={text:'',at:Date.now()}; bcast('live',{who:ME.name,text:''}); }
+        else if(t){ MYLIVE={text:t,at:Date.now()}; bcast('live',{who:ME.name,text:t}); }
+        paintMine(); if(TAB==='tx') paintTx(); } }catch(_){ }
+    if(final){ const rest=flat().subarray(n); seg=rest.length?[rest.slice()]:[]; len=rest.length; voiced=0; }
+    busy=false; };
+  const iv=setInterval(()=>{ if(!alive) return; if(!len) return;
+    if(voiced<RATE*.2&&quiet>1600){ seg=[]; len=0; voiced=0; return; }
+    if((quiet>650&&voiced>RATE*.25)||len>RATE*14) run(true); else if(voiced>RATE*.25) run(false); },800);
+  REC={ stop(){ alive=false; clearInterval(iv); try{ src.disconnect(); proc.disconnect(); }catch(_){ } ac.close().catch(()=>{}); } }; }
+function startRec(){ if(window.OE_APP&&window.OE_APP.asr) return startRecW(); if(!SR){ if(!startRec.warned){ startRec.warned=1; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } return; } if(recOn||!ME.mic) return; recOn=true;
   REC=new SR(); REC.lang=ME.lang; REC.continuous=true; REC.interimResults=true;
   REC.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i], txt=r[0].transcript.trim(); if(!txt) continue;
       if(r.isFinal){ sendLine(txt); MYLIVE={text:'',at:Date.now()}; bcast('live',{who:ME.name,text:''}); } else { MYLIVE={text:txt,at:Date.now()}; bcast('live',{who:ME.name,text:txt}); } }
