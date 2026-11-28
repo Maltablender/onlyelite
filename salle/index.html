@@ -1459,6 +1459,8 @@ const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="16" 
 const SB_URL='https://uzfnkxasmnxvemkdzyur.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Zm5reGFzbW54dmVta2R6eXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTg3OTksImV4cCI6MjEwOTE5NDc5OX0.-ppu53kIB5d7oYnrHal0kGfJsl_06TqxzOzqOLmmDZk';
 const H=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(x=>x.split('=').map(decodeURIComponent)));
 const OE=window.OE||{}; if(!H.r&&OE.room) H.r=OE.room; if(!H.n&&OE.who&&!H.h&&!H.m) H.n=OE.who;
+/* lien personnalisé (…/appel-modele/#ivy-28-novembre-1a2b3c4d) : on garde la belle adresse dans la barre */
+if(!OE.base&&/^[a-z-]+\/[a-z0-9-]+$/.test(H.oe||'')){ const pre=location.origin+location.pathname.replace(/salle\/.*$/,''); OE.base=pre+H.oe.replace('/','/#'); try{ const keep=location.hash.slice(1).split('&').filter(x=>x&&!/^(r|oe)=/.test(x)).join('&'); history.replaceState(null,'',OE.base+(keep?'&'+keep:'')); }catch(_){ } }
 const ROOM=/^[a-f0-9]{18}$/.test(H.r||'')?H.r:'', TOK=/^[a-f0-9]{36}$/.test(H.m||'')?H.m:'', HOST=/^[a-f0-9]{24}$/.test(H.h||'')?H.h:'';
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1782,7 +1784,7 @@ function popSend(a){ const p=pop(a,`<b class="pt2">${tr('Ouvrir sur l\'écran de
   <button data-ps="tasks">${ic('check')}<span><b>${tr('Ses étapes','Her steps')}</b><small>${(HI.tasks||[]).filter(x=>x.done).length}/${(HI.tasks||[]).length}</small></span></button>
   <button data-ps="space">${ic('star')}<span><b>${tr('Son espace','Her space')}</b><small>${tr('tout en un','all in one')}</small></span></button>`);
   p.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{ push({kind:b.dataset.ps}); p.hidden=true; }); }
-function popInvite(a){ const base=location.origin+location.pathname, OB=(window.OE&&OE.base)||'', lm=HI&&HI.onb_token?(OB?`${OB}#m=${HI.onb_token}`:`${base}#r=${ROOM}&m=${HI.onb_token}`):'', lg=OB||`${base}#r=${ROOM}`;
+function popInvite(a){ const base=location.origin+location.pathname, OB=(typeof OE!=='undefined'&&OE.base)||'', lm=HI&&HI.onb_token?(OB?`${OB}#m=${HI.onb_token}`:`${base}#r=${ROOM}&m=${HI.onb_token}`):'', lg=OB||`${base}#r=${ROOM}`;
   const msg=`${HI&&HI.model?(HI.lang==='en'?'Hi '+HI.model+'! Join the call here: ':'Coucou '+HI.model+' ! Rejoins l\'appel ici : '):tr('Rejoins l\'appel : ','Join the call: ')}${lm||lg}`;
   const p=pop(a,`<b class="pt2">${tr('Inviter','Invite')}</b>
    ${lm?`${HI.phone?`<a target="_blank" rel="noopener" href="https://wa.me/${esc(String(HI.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}">${ic('wa')}<span><b>WhatsApp à ${esc(HI.model)}</b><small>${tr('son lien personnel','her personal link')}</small></span></a>`:''}<button data-cp="${esc(lm)}">${ic('copy')}<span><b>${tr('Copier le lien de','Copy link for')} ${esc(HI.model||'')}</b><small>${tr('ouvre aussi son espace','also opens her space')}</small></span></button>`:''}

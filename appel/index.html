@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appel vidéo · Only Elite</title>
+<meta name="description" content="Appel vidéo privé Only Elite. Un clic et tu y es, sans rien installer.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Only Elite"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Appel vidéo · Only Elite"><meta property="og:description" content="Appel vidéo privé Only Elite. Un clic et tu y es, sans rien installer."><meta property="og:url" content="https://maltablender.github.io/onlyelite/appel/">
+<meta property="og:image" content="https://maltablender.github.io/onlyelite/og/appel.jpg"><meta property="og:image:secure_url" content="https://maltablender.github.io/onlyelite/og/appel.jpg"><meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Appel vidéo · Only Elite">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Appel vidéo · Only Elite"><meta name="twitter:description" content="Appel vidéo privé Only Elite. Un clic et tu y es, sans rien installer."><meta name="twitter:image" content="https://maltablender.github.io/onlyelite/og/appel.jpg">
+<meta name="theme-color" content="#eceae6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f4f3f0'/%3E%3Ccircle cx='10' cy='12' r='5.2' fill='none' stroke='%23111' stroke-width='2.4'/%3E%3Cpath d='M18 6.5v11' stroke='%231b3bff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#eceae6;color:#0a0a0a;font:500 16px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{text-align:center;padding:32px;max-width:420px}svg.l{width:46px;height:46px}
+h1{margin:22px 0 8px;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.05}p{margin:0;color:#5d5a55}
+.bar{margin:26px auto 0;width:160px;height:4px;border-radius:4px;background:#d9d6d0;overflow:hidden}.bar i{display:block;width:40%;height:100%;border-radius:4px;background:#1b3bff;animation:g 1s ease-in-out infinite alternate}
+@keyframes g{from{transform:translateX(-10%)}to{transform:translateX(160%)}}@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style></head><body><main>
+<svg class="l" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="16" r="9.2" fill="none" stroke="#111" stroke-width="3.2"/><path d="M24.5 6.5v19" stroke="#1b3bff" stroke-width="3.6" stroke-linecap="round"/></svg>
+<h1 id="h">Appel vidéo</h1><p id="m">Connexion à l’appel…</p><div class="bar" id="b"><i></i></div>
+</main>
+<script>
+(async()=>{const K='appel',SB='https://uzfnkxasmnxvemkdzyur.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Zm5reGFzbW54dmVta2R6eXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTg3OTksImV4cCI6MjEwOTE5NDc5OX0.-ppu53kIB5d7oYnrHal0kGfJsl_06TqxzOzqOLmmDZk';
+const raw=location.hash.slice(1),parts=raw.split('&').filter(Boolean),slug=parts.length&&parts[0].indexOf('=')<0?decodeURIComponent(parts.shift()).toLowerCase():'';
+const rest=parts.join('&'),go=h=>location.replace('../salle/#'+h),fail=t=>{document.getElementById('m').textContent=t;document.getElementById('b').style.display='none';};
+if(K==='espace'||!slug){ if(rest) return go(rest); return fail('Ce lien est incomplet. Demande un nouveau lien à l’agence.'); }
+const m=slug.match(/(?:^|-)([0-9a-f]{8})$/); if(!m) return fail('Ce lien d’appel n’est pas valide.');
+const toks=slug.slice(0,m.index).split('-').filter(Boolean),MO=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+let end=toks.length; if(end>=2&&MO.includes(toks[end-1])&&/^\d{1,2}$/.test(toks[end-2])) end-=2;
+const who=toks.slice(0,end).join(' ').replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).slice(0,40), oe=K+'/'+toks.slice(end).concat(m[1]).join('-');
+let c=null; try{ const r=await fetch(SB+'/rest/v1/rpc/oe_call_card',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:m[1]})}); if(r.ok) c=await r.json(); }catch(_){ }
+if(!c||!c.room) return fail('Cet appel est introuvable. Le lien a peut-être été supprimé.');
+let h='r='+c.room+'&oe='+encodeURIComponent(oe); if(who&&!/(^|&)(h|m|n)=/.test(rest)) h+='&n='+encodeURIComponent(who); if(rest) h+='&'+rest; go(h); })();
+</script></body></html>
