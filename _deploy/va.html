@@ -2013,7 +2013,7 @@ const SPOOF=[{n:1,f:'hue-rotate(4deg) saturate(1.05)'},{n:2,f:'hue-rotate(-5deg)
 const CK={video:{t:'Vidéos',e:'🎬',d:'3 versions déjà spoofées à chaque téléchargement',c:'233,196,106'},photo:{t:'Photos',e:'🖼️',d:'3 versions déjà spoofées à chaque téléchargement',c:'159,212,255'},story:{t:'Stories',e:'📲',d:'Télécharge et poste telle quelle',c:'255,150,190'}};
 const ukey=(kind,id)=>kind+':'+id;
 async function vdLoad(force){ if(VD.busy) return; if(!force && VD.data && Date.now()-VD.at<90000) return; VD.busy=true; VD.err='';
-  try{ const r=await fetch(`${SB_URL}/functions/v1/va-drive`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({t:K,op:'list'})}); const d=await r.json(); if(!d.ok) throw new Error('list'); VD.data=d; VD.at=Date.now(); }
+  try{ const r=await fetch(`${SB_URL}/functions/v1/va-drive`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({t:K,op:'list'})}); const d=await r.json(); if(!d.ok) throw new Error('list'); (d.models||[]).forEach(m=>{ if(m.name) m.name=String(m.name).charAt(0).toUpperCase()+String(m.name).slice(1); }); VD.data=d; VD.at=Date.now(); }
   catch(e){ VD.err='Impossible de charger le contenu pour l\'instant.'; } finally{ VD.busy=false; } }
 const cHere=()=>S.tab==='res';
 function paintVids(main){
