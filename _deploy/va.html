@@ -105,8 +105,8 @@ button.ch-c:focus-visible{outline:2px solid rgb(var(--c));outline-offset:3px}
 @keyframes chIn{from{opacity:0;transform:translateY(26px) scale(.95)}}
 .ch-c::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 48%,transparent 60%);transform:translateX(-120%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}button.ch-c:hover::after{transform:translateX(120%)}
 .ch-art{position:relative;height:196px;padding-top:14px;display:grid;place-items:center;perspective:700px}
-.ch-art::before{content:"";position:absolute;left:50%;top:55%;width:190px;height:190px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.45),transparent 65%);filter:blur(6px);animation:chG 4s ease-in-out infinite}@keyframes chG{50%{transform:scale(1.18);opacity:.7}}
-.fr{position:absolute;width:74px;aspect-ratio:9/16;border-radius:12px;background:var(--bg) center/cover,linear-gradient(160deg,var(--g1),var(--g2));border:2px solid rgba(255,255,255,.85);box-shadow:0 14px 30px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,1.3,.4,1);display:grid;place-items:center;overflow:hidden}
+.ch-art::before{content:"";position:absolute;left:50%;top:55%;width:190px;height:190px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.45),transparent 65%);will-change:transform,opacity;animation:chG 4s ease-in-out infinite}@keyframes chG{50%{transform:scale(1.18);opacity:.7}}
+.fr{position:absolute;left:50%;top:calc(50% + 7px);translate:-50% -50%;will-change:transform;width:74px;aspect-ratio:9/16;border-radius:12px;background:var(--bg) center/cover,linear-gradient(160deg,var(--g1),var(--g2));border:2px solid rgba(255,255,255,.85);box-shadow:0 14px 30px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,1.3,.4,1);display:grid;place-items:center;overflow:hidden}
 .fr i{font-style:normal;position:absolute;left:6px;bottom:6px;font:700 9.5px inherit;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;backdrop-filter:blur(4px)}
 .fr .pl{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;color:#fff;font-size:10px;backdrop-filter:blur(4px)}
 .fr.f1{transform:translateX(-58px) rotate(-12deg) translateY(10px);filter:hue-rotate(4deg) saturate(1.05)}.fr.f2{transform:translateY(-6px);z-index:2;filter:hue-rotate(-5deg) saturate(.96) brightness(1.02)}.fr.f3{transform:translateX(58px) rotate(12deg) translateY(10px);filter:hue-rotate(8deg) saturate(1.08) brightness(.98)}
@@ -855,7 +855,7 @@ const OEFX=(()=>{
   // ciel de campagne animé sur 24 h : le soleil se lève à gauche, monte jusqu'à midi, se couche à droite ; vent, arbre, oiseaux, nuages, étoiles…
   function sky(host, opt){ opt=opt||{};
     const cv=document.createElement('canvas'); cv.className=opt.cls||'oe-sky'; cv.setAttribute('aria-hidden','true'); host.prepend(cv);
-    const x=cv.getContext('2d'); let W=0,H=0,D=1,raf=0,last=0,rT=0,mob=false, stars=[], mw=null, blades=[], flies=[], clouds=[], winds=[], leaves=[], pollen=[], flocks=[], mill=0, smoke=[], walkers=[], trainSmoke=[], flowers=[], flowersA=[], flowersB=[], flowersC=[], butter=[], shoot=null, nextShoot=0, nextWind=0, nextFlock=0;
+    const x=cv.getContext('2d'); let BIG=false,W=0,H=0,D=1,raf=0,last=0,rT=0,mob=false, stars=[], mw=null, blades=[], flies=[], clouds=[], winds=[], leaves=[], pollen=[], flocks=[], mill=0, smoke=[], walkers=[], trainSmoke=[], flowers=[], flowersA=[], flowersB=[], flowersC=[], butter=[], shoot=null, nextShoot=0, nextWind=0, nextFlock=0;
     const K=[[0,'#060a2a','#121a52','#2e2462'],[4.4,'#08103a','#1a2160','#3e2c66'],[5.6,'#0b1034','#33264a','#8a4a3c'],[6.6,'#18264f','#9a5a48','#f0a254'],[8,'#2f6fb8','#86b9e6','#ffd9a0'],
       [10.5,'#2479d0','#6cb5ee','#d4f0fb'],[13.5,'#1f7fd8','#70bdf2','#dcf4fc'],[16,'#2f75c0','#86b6e2','#ffdca2'],[18,'#232a58','#a85c40','#f1a446'],[19.3,'#151838','#4c2a4a','#9c4a36'],[20.6,'#0a0f36','#1a1f5a','#3a2862'],[24,'#060a2a','#121a52','#2e2462']];
     const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)], mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)), rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -880,7 +880,7 @@ const OEFX=(()=>{
       flowersA=Array.from({length:mob?30:80},()=>({u:Math.random(),v:Math.random(),r:1+Math.random()*1.1,c:FC[(Math.random()*FC.length)|0]})); flowersB=Array.from({length:mob?40:110},()=>({u:Math.random(),v:Math.random()*1.4,r:1.3+Math.random()*1.4,c:FC[(Math.random()*FC.length)|0]})); flowersC=Array.from({length:mob?40:120},()=>({u:Math.random(),v:Math.random()*1.6,r:1.6+Math.random()*1.6,c:FC[(Math.random()*FC.length)|0]}));
       butter=Array.from({length:mob?3:6},(_,i)=>({x:Math.random()*W,y:H*(.68+Math.random()*.2),p:Math.random()*6.28,s:.5+Math.random()*.6,c:FC[i%FC.length]}));
       winds=[]; leaves=[]; flocks=[]; walkers=[]; }
-    function resize(){ D=Math.min(1.5,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; if(!W||!H) return; cv.width=Math.round(W*D); cv.height=Math.round(H*D); cv.style.width=W+'px'; cv.style.height=H+'px'; x.setTransform(D,0,0,D,0,0); build(); draw(performance.now(),0); }
+    function resize(){ W=innerWidth; H=innerHeight; D=Math.max(.75,Math.min(1.5,window.devicePixelRatio||1,Math.sqrt(1.6e6/Math.max(1,W*H)))); BIG=W*H>1.4e6; if(!W||!H) return; cv.width=Math.round(W*D); cv.height=Math.round(H*D); cv.style.width=W+'px'; cv.style.height=H+'px'; x.setTransform(D,0,0,D,0,0); build(); draw(performance.now(),0); }
     // vent : rafale lente qui fait onduler l'herbe et l'arbre
     const gust=T=>.55+.45*Math.sin(T*.23)*Math.sin(T*.071+1.3);
     function tree(T, L, rim, sp, px, sc, hb){ const fn=hb||hill(.86,.03,1.8,2.1), tx=W*(px!=null?px:(mob?.8:.78)), ty=fn(tx)+4, s=Math.min(1.25,Math.max(.7,H/800))*(mob?.8:1)*(sc||1), g=gust(T);
@@ -1586,7 +1586,7 @@ const OEFX=(()=>{
       if(N>.05) lanternsDraw(now,T,N,dt);
       // voile sombre pour la lisibilité (DA noir & or)
       const vg=x.createLinearGradient(0,0,0,H); vg.addColorStop(0,`rgba(5,5,4,${.16+.02*L})`); vg.addColorStop(.6,`rgba(5,5,4,${.06})`); vg.addColorStop(1,'rgba(5,5,4,0)'); x.fillStyle=vg; x.fillRect(0,0,W,H); }
-    function loop(now){ if(!cv.isConnected){ removeEventListener('resize',onR); return; } raf=requestAnimationFrame(loop); if(document.hidden) return; const step=RM?60000:(mob?33:16); if(now-last<step) return; const dt=Math.min(.1,(now-last)/1000)||.016; last=now; draw(now, dt); }
+    function loop(now){ if(!cv.isConnected){ removeEventListener('resize',onR); return; } raf=requestAnimationFrame(loop); if(document.hidden) return; const step=RM?60000:(mob||BIG?24:16); if(now-last<step) return; const dt=Math.min(.1,(now-last)/1000)||.016; last=now; draw(now, dt); }
     const onR=()=>{ clearTimeout(rT); rT=setTimeout(resize,150); }; addEventListener('resize',onR);
     resize(); raf=requestAnimationFrame(loop); return cv; }
 
