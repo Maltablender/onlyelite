@@ -1391,6 +1391,11 @@ label.f{display:block;margin:14px 0}label.f>span{display:block;font-size:13px;fo
  .cbtn.mob{display:flex}.cbtn{min-width:54px}.cbtn>span{width:48px;height:48px}.cbtn small{font-size:11px}.sep{display:none}.grid[data-n="2"]{grid-template-columns:1fr}.tile{aspect-ratio:3/4}
  .cc{bottom:10px}.pushc{top:56px}}
 @media (max-width:600px){h1{font-size:42px}.cbtn.end>span{padding:0 16px}}
+.phask{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(10,12,20,.42);animation:phIn .2s ease}@keyframes phIn{from{opacity:0}to{opacity:1}}
+.phk{width:min(500px,calc(100vw - 32px));background:var(--white);border-radius:20px;padding:26px 26px 18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.phk .phi{width:54px;height:54px;border-radius:50%;background:var(--blues);color:var(--blue);display:grid;place-items:center;margin:0 auto 12px}.phk .phi svg{width:26px;height:26px}
+.phk b{display:block;font-size:19px;margin-bottom:6px}.phk p{margin:0 0 18px;color:var(--dim);font-size:14.5px;line-height:1.5}.phk .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.phk small{display:block;margin-top:14px;color:var(--dim);font-size:12px}
+#txLive:empty{display:none}
 
 .recdir{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--l1,#d9d6d0);border-radius:8px;font-size:13px;color:#5f5f5f;margin:6px 0 10px}.recdir svg{width:16px;height:16px;color:#e11d48;flex:none}.recdir span{flex:1}.recdir b{color:#111}
 .qr{display:grid;place-items:center;padding:10px;background:#fff;border-radius:8px}
@@ -1509,7 +1514,7 @@ function bindTasks(root, re){ root.querySelectorAll('[data-ti]').forEach(c=>c.on
 function tasksView(){ app.innerHTML=`<div class="wrap"><button class="back" id="bk">${esc(t('back'))}</button><h1>${esc(t('tasks'))}</h1><div class="card" id="tk">${tasksHTML()}</div></div>`; $('#bk').onclick=home; bindTasks($('#tk'), tasksView); }
 
 /* ---------- appel vidéo : grille, rail à droite (toi + script + trame + notes), barre d'actions ---------- */
-const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:global.stun.twilio.com:3478'}];
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 const ME={id:Math.random().toString(36).slice(2,10), name:'', lang:'fr-FR', cam:true, mic:true, subs:true};
 const PEERS=new Map(); let LS=null, CH=null, CI=null, HI=null, REC=null, LINES=[], LIVE=new Map(), T0=0, MYLIVE={text:'',at:0};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1568,7 +1573,8 @@ async function getMedia(mic,cam){ const d=DEV(); mic=mic||d.mic; cam=cam||d.cam;
   return {msg}; }
 async function fillDevices(sm,sc){ try{ const ds=await navigator.mediaDevices.enumerateDevices(); const at=LS.getAudioTracks()[0], vt=LS.getVideoTracks()[0];
   const f=(sel,k,cur)=>{ if(!sel) return; const L2=ds.filter(d=>d.kind===k&&d.deviceId!=='default'&&d.deviceId!=='communications'); sel.innerHTML=L2.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||(k==='audioinput'?tr('Micro ','Mic ')+(i+1):tr('Caméra ','Camera ')+(i+1)))}</option>`).join('')||`<option value="">${tr('Aucun','None')}</option>`; };
-  f(sm,'audioinput',at&&at.getSettings().deviceId); f(sc,'videoinput',vt&&vt.getSettings().deviceId); }catch(_){ } }
+  f(sm,'audioinput',at&&at.getSettings().deviceId); f(sc,'videoinput',vt&&vt.getSettings().deviceId);
+  const ph=[...PEERS.values()].find(x=>x.camOf===ME.id); if(sc&&ph){ if(!sc.querySelector('option[value]:not([value=""])')) sc.innerHTML=''; sc.insertAdjacentHTML('afterbegin',`<option value="__phone">${tr('Caméra du téléphone','Phone camera')}</option>`); if(PHSEL) sc.value='__phone'; } }catch(_){ } }
 /* niveau sonore : seuil qui s'adapte au bruit de la pièce. f(niveau, parle) */
 function meter(stream, f){ try{ if(!stream.getAudioTracks().length) return ()=>{}; const ac=actx(), an=ac.createAnalyser(); an.fftSize=1024; const src=ac.createMediaStreamSource(stream); src.connect(an); const buf=new Float32Array(an.fftSize); let on=true, lv=0, floor=0.004, hold=0;
   const tick=()=>{ if(!on) return; an.getFloatTimeDomainData(buf); let s2=0; for(const x of buf) s2+=x*x; const rms=Math.sqrt(s2/buf.length); lv=Math.max(rms, lv*0.85);
@@ -1616,6 +1622,7 @@ async function join(){ T0=Date.now();
   CH.on('broadcast',{event:'line'},({payload:p})=>addLine(p));
   CH.on('broadcast',{event:'live'},({payload:p})=>{ LIVE.set(p.from,{who:p.who,text:p.text,at:Date.now()}); paintCC(); if(TAB==='tx') paintTx(); });
   CH.on('broadcast',{event:'state'},({payload:p})=>{ const tl=$('#tl-'+p.from); if(tl){ tl.querySelector('.mu').hidden=p.mic!==false; if(tl.dataset.cam) return; tl.classList.toggle('camoff',p.cam===false); tl.querySelector('.off').hidden=p.cam!==false; } });
+  CH.on('broadcast',{event:'camsel'},({payload:p})=>{ CAMSEL[p.from]=!!p.use; const ph=[...PEERS.values()].find(x=>x.camOf===p.from); if(ph){ if(p.use) attachCam(ph); else detachCam(ph); } });
   CH.on('broadcast',{event:'cammic'},({payload:p})=>{ const ph0=PEERS.get(p.from); if(ph0) ph0.mic=!!p.on; if(p.of!==ME.id) return; if(p.on){ if(ME.mic){ ME.mic=false; LS.getAudioTracks().forEach(x=>x.enabled=false); stopRec(); paintMe(); bcast('state',{mic:false,cam:ME.cam}); } toast(tr('Micro du téléphone activé : celui du PC est coupé','Phone mic on: PC mic muted')); } else { if(!ME.mic&&LS.getAudioTracks().length){ ME.mic=true; LS.getAudioTracks().forEach(x=>x.enabled=true); startRec(); paintMe(); bcast('state',{mic:true,cam:ME.cam}); } toast(tr('Micro du PC réactivé','PC mic back on')); } });
   CH.on('broadcast',{event:'push'},({payload:p})=>onPush(p));
   CH.on('broadcast',{event:'rec'},({payload:p})=>{ $('#recbar').hidden=!p.on; if(p.on) toast(tr('L\'hôte enregistre l\'appel','The host is recording the call')); });
@@ -1638,9 +1645,10 @@ const sig=(to,data)=>bcast('sig',{to,data,name:ME.name,camOf:CAMOF||null});
 function others(){ const st=CH?CH.presenceState():{}; const L2=[]; Object.values(st).forEach(arr=>arr.forEach(x=>{ if(x.id!==ME.id) L2.push(x); })); return L2; }
 function syncPeers(){ const now=others(), ids=new Set(now.map(x=>x.id));
   now.forEach(x=>{ if(!PEERS.has(x.id)){ const p=mkPeer(x.id, x.name, x.camOf); if(ME.id<x.id) offer(p); } else { const p=PEERS.get(x.id); p.name=x.name; if(x.camOf&&!p.camOf){ p.camOf=x.camOf; const t4=$('#tl-'+x.id); if(t4) t4.remove(); if(p.stream) attachCam(p); } } });
-  [...PEERS.keys()].forEach(id=>{ if(!ids.has(id)) drop(id); }); layout(); setTimeout(()=>{ bcast('state',{mic:ME.mic,cam:ME.cam}); if(REC2) bcast('rec',{on:true}); },800); }
+  [...PEERS.keys()].forEach(id=>{ if(!ids.has(id)) drop(id); }); layout(); setTimeout(()=>{ bcast('state',{mic:ME.mic,cam:ME.cam}); if(REC2) bcast('rec',{on:true}); if(PHSEL!==null) bcast('camsel',{use:PHSEL}); },800); }
 function mkPeer(id, name, camOf){ const pc=new RTCPeerConnection({iceServers:ICE}); const p={id,name,pc,camOf:camOf||null}; PEERS.set(id,p);
   LS.getTracks().forEach(t2=>pc.addTrack(t2, LS));
+  if(!LS.getVideoTracks().length) pc.addTransceiver('video',{direction:'recvonly'}); if(!LS.getAudioTracks().length) pc.addTransceiver('audio',{direction:'recvonly'});
   pc.onicecandidate=e=>{ if(e.candidate) sig(id,{ice:e.candidate.toJSON()}); };
   pc.ontrack=e=>{ p.stream=e.streams[0]||new MediaStream([e.track]); if(p.camOf){ attachCam(p); if(REC2&&e.track.kind==='audio') recAddAudio(new MediaStream([e.track])); return; } let tl=$('#tl-'+id); if(!tl){ $('#grid').insertAdjacentHTML('beforeend', tileHTML(id, p.name)); tl=$('#tl-'+id); } const v=tl.querySelector('video'); if(tl.dataset.cam){ keepAudio(tl).srcObject=e.streams[0]; if(REC2) recAddAudio(e.streams[0]); return; } if(v.srcObject!==e.streams[0]){ v.srcObject=e.streams[0]; if(p.stopM) p.stopM(); p.stopM=meter(e.streams[0], (lv,talk)=>{ const t3=$('#tl-'+id); if(t3) t3.classList.toggle('talk', talk); }); if(REC2) recAddAudio(e.streams[0]); } v.play().catch(()=>{}); };
   pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'){ try{ pc.restartIce(); }catch(_){ } if(ME.id<id) offer(p, true); } };
@@ -1653,7 +1661,7 @@ async function onSig(m){ if(m.to!==ME.id) return; let p=PEERS.get(m.from); if(!p
     if(d.sdp){ await p.pc.setRemoteDescription(d.sdp); if(d.sdp.type==='offer'){ const a=await p.pc.createAnswer(); await p.pc.setLocalDescription(a); sig(p.id,{sdp:sdpOf(p.pc.localDescription)}); } (p.q||[]).forEach(c=>p.pc.addIceCandidate(c).catch(()=>{})); p.q=[]; }
     else if(d.ice){ if(p.pc.remoteDescription) await p.pc.addIceCandidate(d.ice).catch(()=>{}); else (p.q=p.q||[]).push(d.ice); }
   }catch(e){ console.warn(e); } }
-function drop(id){ const p=PEERS.get(id); if(p&&p.camOf) detachCam(p); if(p){ try{ p.pc.close(); }catch(_){ } if(p.stopM) p.stopM(); PEERS.delete(id); } const tl=$('#tl-'+id); if(tl) tl.remove(); LIVE.delete(id); layout(); }
+function drop(id){ const p=PEERS.get(id); if(p&&p.camOf){ detachCam(p); if(p.camOf===ME.id){ PHSEL=null; const q=document.getElementById('phAsk'); if(q) q.remove(); toast(tr('Téléphone déconnecté : retour à la caméra du PC','Phone disconnected')); } } if(p){ try{ p.pc.close(); }catch(_){ } if(p.stopM) p.stopM(); PEERS.delete(id); } const tl=$('#tl-'+id); if(tl) tl.remove(); LIVE.delete(id); layout(); }
 function leave(){ stopRec(); try{ bcast('bye',{}); CH&&CH.unsubscribe(); }catch(_){ } PEERS.forEach(p=>p.pc.close()); PEERS.clear(); LS&&LS.getTracks().forEach(x=>x.stop());
   screen(`<h1>${tr('Tu as quitté l\'appel','You left the call')}</h1><div class="row"><button class="btn gold" id="rj">${esc(t('join'))}</button>${TOK?`<button class="btn" id="sp">${esc(t('mySpace'))}</button>`:''}</div>`);
   $('#rj').onclick=()=>location.reload(); const sp=$('#sp'); if(sp) sp.onclick=()=>{ location.hash='m='+TOK; location.reload(); }; }
@@ -1672,12 +1680,13 @@ function stopRec(){ recOn=false; try{ REC&&REC.stop(); }catch(_){ } MYLIVE={text
 async function sendLine(text){ const targets=[...new Set(['fr', ...others().map(x=>String(x.lang||'').slice(0,2))])];
   const tmp={id:'tmp'+Date.now(),who:ME.name,lang:myL(),text,at:new Date().toISOString(),me:true}; LINES.push(tmp); if(TAB==='tx') paintTx(); paintMine();
   try{ const l=CI&&CI.ai ? await ai({op:'line',room:ROOM,who:ME.name,lang:ME.lang,text,targets}) : await rpc('call_line',{r:ROOM,p_who:ME.name,p_lang:myL(),p_text:text}).then(x=>({id:x&&x.id,who:ME.name,lang:myL(),text,tr:null,at:tmp.at}));
-    LINES=LINES.filter(x=>x!==tmp); if(l&&l.id){ addLine({...l,me:true}); bcast('line',l); } }catch(e){ console.warn(e); } }
+    if(l&&l.id){ if(LINES.some(x=>x.id===l.id)) LINES=LINES.filter(x=>x!==tmp); else Object.assign(tmp,{...l,me:true}); paintCC(); if(TAB==='tx') paintTx(); paintMine(); bcast('line',l); } else { LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }catch(e){ console.warn(e); LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }
 const myL=()=>ME.lang.slice(0,2);
 function addLine(l, quiet){ if(!l||!l.id||LINES.some(x=>x.id===l.id)) return; if(l.who===ME.name&&!l.me) l.me=true; LINES.push(l); LINES.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   if(!quiet && !l.me){ LIVE.set('L'+l.id,{who:l.who,text:l.text,tr:l.tr&&l.lang!==myL()?l.tr[myL()]:'',at:Date.now()}); LIVE.delete(Object.keys(Object.fromEntries(LIVE)).find(k=>!k.startsWith('L')&&LIVE.get(k).who===l.who)); }
   paintCC(); if(TAB==='tx') paintTx(); paintMine(); }
-function paintMine(){ const m=$('#mineT'); if(!m) return; if(!ME.mic){ m.className='ph'; m.textContent=tr('Micro coupé','Mic off'); return; }
+let mineRaf=0; function paintMine(){ if(mineRaf) return; mineRaf=requestAnimationFrame(()=>{ mineRaf=0; paintMine0(); }); }
+function paintMine0(){ const m=$('#mineT'); if(!m) return; if(!ME.mic){ m.className='ph'; m.textContent=tr('Micro coupé','Mic off'); return; }
   const mine=LINES.filter(x=>x.me).slice(-2).filter(x=>Date.now()-Date.parse(x.at)<12000).map(x=>esc(x.text));
   const live=MYLIVE.text&&Date.now()-MYLIVE.at<6000?`<span class="it">${esc(MYLIVE.text)}</span>`:'';
   if(!mine.length&&!live){ if(!m.classList.contains('ph')){ m.className='ph'; m.textContent=tr('Parle : tes mots s\'écrivent ici.','Speak: your words appear here.'); } return; }
@@ -1688,12 +1697,15 @@ function paintCC(){ const cc=$('#cc'); if(!cc) return; const now=Date.now(); [..
 /* ---------- rail : script, trame, notes, modèle, mon espace ---------- */
 function setTab(k){ TAB=k; $$('#rtabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); const B=$('#rb'); if(!B) return; B.className='rbody tab-'+k;
   if(k==='tx') paintTx(true); if(k==='plan') paintPlan(); if(k==='notes') paintNotes(); if(k==='model') paintModel(); if(k==='space'){ B.innerHTML='<div id="spTabs" class="seg2"></div><div id="spB"></div>'; spaceTabs(); } }
-function paintTx(force){ const B=$('#rb'); if(!B||TAB!=='tx') return; const stick=force||B.scrollHeight-B.scrollTop-B.clientHeight<60; const dlb=LINES.length?`<button class="btn sm dlx" onclick="downloadScript()">${ic('doc')}${tr('Télécharger le script','Download')}</button>`:'';
+let TXSIG='', TXLV='', txRaf=0;
+function paintTx(force){ if(force){ cancelAnimationFrame(txRaf); txRaf=0; return paintTx0(true); } if(txRaf) return; txRaf=requestAnimationFrame(()=>{ txRaf=0; paintTx0(false); }); }
+function paintTx0(force){ const B=$('#rb'); if(!B||TAB!=='tx') return; const stick=force||B.scrollHeight-B.scrollTop-B.clientHeight<60; const dlb=LINES.length?`<button class="btn sm dlx" onclick="downloadScript()">${ic('doc')}${tr('Télécharger le script','Download')}</button>`:'';
   const live=[...LIVE.entries()].filter(([k,v])=>!String(k).startsWith('L')&&v.text&&Date.now()-v.at<7000).map(([,v])=>v);
-  B.innerHTML=dlb+(LINES.map(l=>{ const trd=l.tr&&l.lang!==myL()&&l.tr[myL()]; return `<div class="ln${l.me?' me':''}"><div class="lh"><b>${esc(l.me?tr('Toi','You'):l.who)}</b><span>${new Date(l.at).toLocaleTimeString(L==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div><p>${esc(trd||l.text)}</p>${trd?`<small>${esc(l.text)}</small>`:''}</div>`; }).join('')
-   + live.map(v=>`<div class="ln live"><div class="lh"><b>${esc(v.who)}</b><span>…</span></div><p>${esc(v.text)}</p></div>`).join('')
-   + (MYLIVE.text&&Date.now()-MYLIVE.at<6000?`<div class="ln me live"><div class="lh"><b>${tr('Toi','You')}</b><span>…</span></div><p>${esc(MYLIVE.text)}</p></div>`:''))
-   || `<div class="empty">${ic('mic')}<b>${tr('Le script de l\'appel s\'écrit ici','The call script is written here')}</b><span>${tr('Tout ce qui est dit, par tout le monde, traduit dans ta langue.','Everything everyone says, translated into your language.')}</span></div>`;
+  let Lw=B.querySelector('#txL'); if(force||!Lw){ B.innerHTML='<div id="txD"></div><div id="txL"></div><div id="txLive"></div>'; Lw=B.querySelector('#txL'); TXSIG=''; TXLV=''; }
+  const sig=LINES.length+'|'+LINES.slice(-4).map(l=>l.id+(l.tr?'t':'')).join(',');
+  if(sig!==TXSIG){ TXSIG=sig; B.querySelector('#txD').innerHTML=LINES.length?dlb:''; Lw.innerHTML=LINES.length?LINES.map(l=>{ const trd=l.tr&&l.lang!==myL()&&l.tr[myL()]; return `<div class="ln${l.me?' me':''}"><div class="lh"><b>${esc(l.me?tr('Toi','You'):l.who)}</b><span>${new Date(l.at).toLocaleTimeString(L==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div><p>${esc(trd||l.text)}</p>${trd?`<small>${esc(l.text)}</small>`:''}</div>`; }).join(''):`<div class="empty">${ic('mic')}<b>${tr('Le script de l\'appel s\'écrit ici','The call script is written here')}</b><span>${tr('Tout ce qui est dit, par tout le monde, traduit dans ta langue.','Everything everyone says, translated into your language.')}</span></div>`; }
+  const lvh=live.map(v=>`<div class="ln live"><div class="lh"><b>${esc(v.who)}</b><span>…</span></div><p>${esc(v.text)}</p></div>`).join('')
+   + (MYLIVE.text&&Date.now()-MYLIVE.at<6000?`<div class="ln me live"><div class="lh"><b>${tr('Toi','You')}</b><span>…</span></div><p>${esc(MYLIVE.text)}</p></div>`:''); if(lvh!==TXLV){ TXLV=lvh; B.querySelector('#txLive').innerHTML=lvh; }
   if(stick) B.scrollTop=B.scrollHeight; }
 let prepT;
 const PREP=()=>{ HI.prep=HI.prep||{}; HI.prep.points=HI.prep.points||[]; return HI.prep; };
@@ -1759,7 +1771,7 @@ function popDev(a){ const p=pop(a,`<b class="pt2">${tr('Micro et caméra','Mic a
   const ar=$('#pdAR'); if(ar) ar.onchange=()=>{ try{ localStorage.setItem('oe_autorec',ar.checked?'1':'0'); }catch(_){ } };
   fillDevices($('#pdM'),$('#pdC')); const st=meter(LS,(lv,talk)=>{ const b=$('#pdL'); if(b){ b.style.width=Math.min(100,lv*700)+'%'; b.classList.toggle('on',talk); } });
   const close=new MutationObserver(()=>{ if(p.hidden){ st(); close.disconnect(); } }); close.observe(p,{attributes:true,attributeFilter:['hidden']});
-  $('#pdM').onchange=()=>switchDev('audio',$('#pdM').value); $('#pdC').onchange=()=>switchDev('video',$('#pdC').value); }
+  $('#pdM').onchange=()=>switchDev('audio',$('#pdM').value); $('#pdC').onchange=()=>{ const v=$('#pdC').value; if(v==='__phone') setPhoneCam(true); else { if(PHSEL) setPhoneCam(false); if(v) switchDev('video',v); } }; }
 async function switchDev(kind,id){ try{ const ns=await navigator.mediaDevices.getUserMedia(kind==='audio'?{audio:{deviceId:{exact:id},echoCancellation:true,noiseSuppression:true,autoGainControl:true}}:{video:{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}});
     const nt=ns.getTracks()[0], old=kind==='audio'?LS.getAudioTracks()[0]:LS.getVideoTracks()[0];
     for(const p of PEERS.values()){ const snd=p.pc.getSenders().find(x=>x.track&&x.track.kind===kind); if(snd) await snd.replaceTrack(nt); else { p.pc.addTrack(nt,LS); offer(p); } }
@@ -1875,7 +1887,14 @@ async function endCall(){ stopRec(); const ov=document.createElement('div'); ov.
 /* ---------- téléphone comme webcam ---------- */
 const CAMOF=/^[a-z0-9]{6,12}$/.test(H.cam||'')?H.cam:'';
 function keepAudio(tl){ let au=tl.querySelector('audio.keepau'); if(!au){ au=document.createElement('audio'); au.className='keepau'; au.autoplay=true; tl.append(au); } return au; }
+let PHSEL=null; const CAMSEL={};
+function phoneAsk(p){ if(document.getElementById('phAsk')) return; const d=document.createElement('div'); d.id='phAsk'; d.className='phask';
+  d.innerHTML=`<div class="phk"><div class="phi">${ic('phone')}</div><b>${tr('Caméra du téléphone détectée','Phone camera detected')}</b><p>${tr('Ton téléphone est connecté à l\'appel. Tu veux utiliser sa caméra à la place de celle du PC ?','Your phone is connected. Use its camera instead of the PC one?')}</p><div class="row"><button class="btn" id="phNo">${tr('Garder la caméra du PC','Keep PC camera')}</button><button class="btn gold" id="phYes">${ic('video')}${tr('Utiliser la caméra du téléphone','Use phone camera')}</button></div><small>${tr('Tu peux changer à tout moment dans Réglages.','You can change anytime in Settings.')}</small></div>`;
+  document.body.append(d); $('#phYes').onclick=()=>{ d.remove(); setPhoneCam(true); }; $('#phNo').onclick=()=>{ d.remove(); setPhoneCam(false); }; }
+function setPhoneCam(on){ PHSEL=!!on; const ph=[...PEERS.values()].find(x=>x.camOf===ME.id); if(ph){ if(on) attachCam(ph); else detachCam(ph); } bcast('camsel',{use:PHSEL}); paintMe();
+  if(!on) toast(tr('Caméra du PC','PC camera')); }
 function attachCam(p, n){ const tl=p.camOf===ME.id?$('#tl-me'):$('#tl-'+p.camOf); if(!tl){ if((n||0)<40) setTimeout(()=>attachCam(p,(n||0)+1),500); return; } if(!p.stream) return;
+  if(p.camOf===ME.id){ if(PHSEL===null){ phoneAsk(p); return; } if(PHSEL===false) return; } else if(CAMSEL[p.camOf]===false) return;
   const v=tl.querySelector('video'); if(!tl.dataset.cam&&tl.id!=='tl-me'&&v.srcObject) keepAudio(tl).srcObject=v.srcObject;
   tl.dataset.cam=p.id; const vt=p.stream.getVideoTracks(); if(vt.length){ v.srcObject=new MediaStream(vt); v.muted=true; v.play().catch(()=>{}); } tl.classList.remove('camoff'); tl.classList.add('phcam'); tl.querySelector('.off').hidden=true;
   if(tl.id!=='tl-me'){ let pa=tl.querySelector('audio.phau'); const at=p.stream.getAudioTracks(); if(at.length){ if(!pa){ pa=document.createElement('audio'); pa.className='phau'; pa.autoplay=true; tl.append(pa); } pa.srcObject=new MediaStream(at); } }
