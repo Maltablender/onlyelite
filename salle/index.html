@@ -1460,7 +1460,7 @@ const SB_URL='https://uzfnkxasmnxvemkdzyur.supabase.co', SB_KEY='eyJhbGciOiJIUzI
 const H=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(x=>x.split('=').map(decodeURIComponent)));
 const OE=window.OE||{}; if(!H.r&&OE.room) H.r=OE.room; if(!H.n&&OE.who&&!H.h&&!H.m) H.n=OE.who;
 /* lien personnalisé (…/appel-modele/#ivy-28-novembre-1a2b3c4d) : on garde la belle adresse dans la barre */
-if(!OE.base&&/^[a-z-]+\/[a-z0-9-]+$/.test(H.oe||'')){ const pre=location.origin+location.pathname.replace(/salle\/.*$/,''); OE.base=pre+H.oe.replace('/','/#'); try{ const keep=location.hash.slice(1).split('&').filter(x=>x&&!/^(r|oe)=/.test(x)).join('&'); history.replaceState(null,'',OE.base+(keep?'&'+keep:'')); }catch(_){ } }
+if(!OE.base&&/^[a-z-]+\/[a-z0-9-]+$/.test(H.oe||'')){ const pre=location.origin+location.pathname.replace(/salle\/.*$/,''); OE.base=pre+H.oe.replace('/','/?'); try{ const keep=location.hash.slice(1).split('&').filter(x=>x&&!/^(r|oe)=/.test(x)).join('&'); history.replaceState(null,'',OE.base+(keep?'#'+keep:'')); }catch(_){ } }
 const ROOM=/^[a-f0-9]{18}$/.test(H.r||'')?H.r:'', TOK=/^[a-f0-9]{36}$/.test(H.m||'')?H.m:'', HOST=/^[a-f0-9]{24}$/.test(H.h||'')?H.h:'';
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
