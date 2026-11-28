@@ -1567,7 +1567,7 @@ async function lobby(){
     await fillDevices($('#dMic'),$('#dCam')); };
   await start();
   $('#dMic').onchange=()=>start($('#dMic').value,$('#dCam').value); $('#dCam').onchange=()=>start($('#dMic').value,$('#dCam').value);
-  const rd=$('#rdir'); const paintDir=async()=>{ if(!rd) return; const h=await kvGet('dir'); rd.innerHTML=`${ic('rec')}<span>${h?`Les vidéos et les scripts iront dans <b>${esc(h.name)}</b>`:'Choisis une fois le dossier où ranger les vidéos : <b>Vidéos › Video Appel Only Elite</b>'}</span><button type="button" class="btn sm" id="rdC">${h?'Changer':'Choisir'}</button>`; $('#rdC').onclick=async()=>{ FS.dir=null; try{ const d=await showDirectoryPicker({id:'oe-calls',mode:'readwrite',startIn:'videos'}); await kvSet('dir',d); FS.dir=d; }catch(_){ } paintDir(); }; }; paintDir();
+  const rd=$('#rdir'); const paintDir=async()=>{ if(!rd) return; if(INAPP){ rd.innerHTML=`${ic('rec')}<span>Les vidéos et les scripts vont tout seuls dans <b>Vidéos › Video Appel Only Elite</b></span>`; return; } const h=await kvGet('dir'); rd.innerHTML=`${ic('rec')}<span>${h?`Les vidéos et les scripts iront dans <b>${esc(h.name)}</b>`:'Choisis une fois le dossier où ranger les vidéos : <b>Vidéos › Video Appel Only Elite</b>'}</span><button type="button" class="btn sm" id="rdC">${h?'Changer':'Choisir'}</button>`; $('#rdC').onclick=async()=>{ FS.dir=null; try{ const d=await showDirectoryPicker({id:'oe-calls',mode:'readwrite',startIn:'videos'}); await kvSet('dir',d); FS.dir=d; }catch(_){ } paintDir(); }; }; paintDir();
   $('#jn').onclick=async()=>{ ME.name=$('#nm').value.trim()||tr('Invité','Guest'); ME.lang=$('#lg').value; try{ localStorage.setItem('oe_call_me',JSON.stringify({name:ME.name,lang:ME.lang})); }catch(_){ } if(HOST) await recDir(true); if(meterStop) meterStop(); join(); };
 }
 /* ---------- micro et caméra : on cherche un appareil qui marche vraiment ---------- */
@@ -1866,7 +1866,7 @@ async function startRecording(){ if(!window.MediaRecorder) return toast(tr('Ton 
   bcast('rec',{on:true}); $('#recbar').hidden=false; const b=$('#bRec'); if(b){ b.classList.add('on'); b.querySelector('small').textContent=tr('Arrêter','Stop'); } toast(R.w?tr('Enregistrement lancé, écrit au fur et à mesure dans ','Recording to ')+dir.name:tr('Enregistrement lancé : tout le monde voit le bandeau','Recording started')); }
 function stopRecording(){ return new Promise(ok=>{ if(!REC2) return ok(null); const R2=REC2; R2.mr.onstop=async()=>{ R2.wk.terminate(); R2.srcs.forEach(x=>{ try{ x.disconnect(); }catch(_){ } }); REC2=null; bcast('rec',{on:false}); const rb=$('#recbar'); if(rb) rb.hidden=true; const b=$('#bRec'); if(b){ b.classList.remove('on'); b.querySelector('small').textContent=tr('Enregistrer','Record'); }
     if(R2.w){ try{ await R2.q; if(R2.chunks.length) await R2.w.write(new Blob(R2.chunks)); await R2.w.close(); LASTVID={name:R2.name,saved:true}; toast(tr('Vidéo enregistrée : ','Video saved: ')+R2.name); return ok(true); }catch(e){ console.warn(e); } }
-    const blob=new Blob(R2.chunks,{type:R2.ext==='.mp4'?'video/mp4':'video/webm'}); dl(blob,R2.name); LASTVID={blob,name:R2.name}; toast(tr('Vidéo enregistrée dans tes Téléchargements','Video saved to Downloads')); ok(blob); }; try{ R2.mr.requestData(); R2.mr.stop(); }catch(_){ ok(null); } }); }
+    const blob=new Blob(R2.chunks,{type:R2.ext==='.mp4'?'video/mp4':'video/webm'}); dl(blob,R2.name); LASTVID={blob,name:R2.name}; toast(INAPP?tr('Vidéo enregistrée dans Vidéos › Video Appel Only Elite','Video saved to Videos › Video Appel Only Elite'):tr('Vidéo enregistrée dans tes Téléchargements','Video saved to Downloads')); ok(blob); }; try{ R2.mr.requestData(); R2.mr.stop(); }catch(_){ ok(null); } }); }
 let LASTVID=null, RECOFF=false;
 const autoRec=()=>{ try{ return localStorage.getItem('oe_autorec')!=='0'; }catch(_){ return true; } };
 addEventListener('pagehide',()=>{ try{ if(REC2&&REC2.mr.state!=='inactive') REC2.mr.stop(); }catch(_){ } });
@@ -1875,7 +1875,8 @@ const FS={dir:null};
 const idb=()=>new Promise((ok,ko)=>{ const r=indexedDB.open('oe_call',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); });
 async function kvGet(k){ try{ const d=await idb(); return await new Promise(ok=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null); }); }catch(_){ return null; } }
 async function kvSet(k,v){ try{ const d=await idb(); d.transaction('kv','readwrite').objectStore('kv').put(v,k); }catch(_){ } }
-async function recDir(ask){ if(!window.showDirectoryPicker) return null; if(FS.dir) return FS.dir;
+const INAPP=/OnlyElite|Electron/.test(navigator.userAgent);
+async function recDir(ask){ if(INAPP||!window.showDirectoryPicker) return null; if(FS.dir) return FS.dir;
   let h=await kvGet('dir'); if(h){ let pm='prompt'; try{ pm=await h.queryPermission({mode:'readwrite'}); if(pm!=='granted'&&ask) pm=await h.requestPermission({mode:'readwrite'}); }catch(_){ } if(pm==='granted') return FS.dir=h; if(!ask) return null; }
   if(!ask) return null;
   try{ h=await showDirectoryPicker({id:'oe-calls',mode:'readwrite',startIn:'videos'}); await kvSet('dir',h); return FS.dir=h; }catch(_){ return null; } }
@@ -1906,7 +1907,7 @@ async function saveScripts(recap){ const base=callFile(); let pngs=[]; try{ pngs
   const html=new Blob([scriptDoc(recap)],{type:'text/html'}); const dir=await recDir(false);
   if(dir){ try{ const sd=await dir.getDirectoryHandle('Scripts',{create:true}); for(let i=0;i<pngs.length;i++){ const n=await freeName(sd,base+(pngs.length>1?' - page '+(i+1):''),'.png'); const w=await (await sd.getFileHandle(n,{create:true})).createWritable(); await w.write(pngs[i]); await w.close(); }
       const w2=await (await sd.getFileHandle(await freeName(sd,base+' - script complet','.html'),{create:true})).createWritable(); await w2.write(html); await w2.close(); toast(tr('Script enregistré dans ','Transcript saved to ')+dir.name+' › Scripts'); return true; }catch(e){ console.warn(e); } }
-  pngs.forEach((b,i)=>dl(b,base+(pngs.length>1?' - page '+(i+1):'')+'.png')); return false; }
+  pngs.forEach((b,i)=>dl(b,base+(pngs.length>1?' - page '+(i+1):'')+'.png')); if(INAPP){ dl(html,base+' - script complet.html'); toast(tr('Script enregistré dans Vidéos › Video Appel Only Elite › Scripts','Transcript saved')); return true; } return false; }
 const fileBase=()=>callFile(); const fileBaseOld=()=>((/^appel/i.test(CI&&CI.title||'')?'':'Appel ')+(CI&&CI.title||'')+' '+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+' '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h')).replace(/[\\/:*?"<>|]+/g,'').trim();
 function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 /* ---------- script téléchargeable : qui a dit quoi ---------- */
