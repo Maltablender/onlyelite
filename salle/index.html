@@ -1637,6 +1637,10 @@ async function join(){ T0=Date.now();
   const bsc=$('#bScr'); if(bsc) bsc.onclick=()=>SS?stopShare():startShare();
   $('#bDev').onclick=()=>popDev($('#bDev')); $('#bPh').onclick=()=>popPhone($('#bPh')); const br=$('#bRec'); if(br) br.onclick=()=>{ if(REC2){ RECOFF=true; stopRecording(); } else startRecording(); };
   addEventListener('beforeunload',()=>{ try{ bcast('bye',{}); }catch(_){ } });
+  // signe de vie : tant que quelqu'un est dans l'appel, il reste « en direct » dans Only Elite ; sans signe de vie, il se termine tout seul
+  if(!CAMOF){ const ping=()=>{ if(!document.getElementById('tmr')) return; rpc('call_ping',{r:ROOM}).catch(()=>{}); }; ping(); window.__oePing=setInterval(ping,20000); }
+  // l'hôte ferme la page alors que plus personne n'est là : l'appel se termine pour de bon
+  addEventListener('pagehide',()=>{ try{ if(HOST&&![...PEERS.values()].some(p=>!p.camOf)&&document.getElementById('tmr')) fetch(`${SB_URL}/rest/v1/rpc/call_end`,{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({r:ROOM,k:HOST})}); }catch(_){ } });
   document.addEventListener('click',e=>{ const p=$('#pop'); if(p&&!p.hidden&&!e.target.closest('#pop')&&!e.target.closest('.cbtn')) p.hidden=true; });
   setTab(TAB);
   setInterval(()=>{ if(!$('#tmr')) return; const s=Math.floor((Date.now()-T0)/1000); $('#tmr').textContent=(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); paintMine(); },1000);
@@ -1712,7 +1716,7 @@ async function onSig(m){ if(m.to!==ME.id) return; let p=PEERS.get(m.from); if(!p
     else if(d.ice){ if(p.pc.remoteDescription) await p.pc.addIceCandidate(d.ice).catch(()=>{}); else (p.q=p.q||[]).push(d.ice); }
   }catch(e){ console.warn(e); } }
 function drop(id){ const p=PEERS.get(id); if(p&&p.camOf){ detachCam(p); if(p.camOf===ME.id){ PHSEL=null; const q=document.getElementById('phAsk'); if(q) q.remove(); toast(tr('Téléphone déconnecté : retour à la caméra du PC','Phone disconnected')); } } if(p){ try{ p.pc.close(); }catch(_){ } if(p.stopM) p.stopM(); PEERS.delete(id); } const tl=$('#tl-'+id); if(tl) tl.remove(); hideShare(id); LIVE.delete(id); layout(); }
-function leave(){ stopRec(); try{ bcast('bye',{}); CH&&CH.unsubscribe(); }catch(_){ } PEERS.forEach(p=>p.pc.close()); PEERS.clear(); LS&&LS.getTracks().forEach(x=>x.stop());
+function leave(){ clearInterval(window.__oePing); stopRec(); try{ bcast('bye',{}); CH&&CH.unsubscribe(); }catch(_){ } PEERS.forEach(p=>p.pc.close()); PEERS.clear(); LS&&LS.getTracks().forEach(x=>x.stop());
   screen(`<h1>${tr('Tu as quitté l\'appel','You left the call')}</h1><div class="row"><button class="btn gold" id="rj">${esc(t('join'))}</button>${TOK?`<button class="btn" id="sp">${esc(t('mySpace'))}</button>`:''}</div>`);
   $('#rj').onclick=()=>location.reload(); const sp=$('#sp'); if(sp) sp.onclick=()=>{ location.hash='m='+TOK; location.reload(); }; }
 
@@ -1936,7 +1940,7 @@ function recapHTML(r){ const L2=(t2,a)=>a&&a.length?`<h3>${t2}</h3><ul>${a.map(x
    ${r.message_modele?`<h3>Message prêt à envoyer</h3><div class="msg" id="rMsg">${esc(r.message_modele)}</div><div class="row">${HI&&HI.phone?`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(String(HI.phone).replace(/\D/g,''))}?text=${encodeURIComponent(r.message_modele)}">${ic('wa')}WhatsApp à ${esc(HI.model)}</a>`:''}<button class="btn" id="rMr">${ic('pen')}${tr('Autre version','Another version')}</button><button class="btn" id="rCp">${ic('copy')}Copier</button></div>`:''}
    ${r.notes?`<h3>Tes notes</h3><p class="muted" style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
    <p class="muted" style="margin-top:18px">${r.local?'Compte rendu fait sans l\'IA : active ta clé Claude dans Only Elite › Réglages pour le résumé complet et la traduction. ':''}Tout est aussi enregistré dans Only Elite › Appels.</p>`; }
-async function endCall(){ stopRec(); const ov=document.createElement('div'); ov.className='recov'; ov.innerHTML=`<div class="recw"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="eyebrow">${tr('Appel terminé','Call ended')}, ${$('#tmr').textContent}</p><h1 style="margin:6px 0 0">${esc(CI.title||'Compte rendu')}</h1></div><button class="btn sm" id="rcX" aria-label="Fermer">${ic('x')}</button></div><div class="row" id="rcDl" style="margin-top:16px"></div><div id="rcB" class="recap"><div class="load"><div class="pulse"></div>${tr('Compte rendu en cours…','Summarising…')}</div></div></div>`; document.body.append(ov);
+async function endCall(){ clearInterval(window.__oePing); stopRec(); const ov=document.createElement('div'); ov.className='recov'; ov.innerHTML=`<div class="recw"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="eyebrow">${tr('Appel terminé','Call ended')}, ${$('#tmr').textContent}</p><h1 style="margin:6px 0 0">${esc(CI.title||'Compte rendu')}</h1></div><button class="btn sm" id="rcX" aria-label="Fermer">${ic('x')}</button></div><div class="row" id="rcDl" style="margin-top:16px"></div><div id="rcB" class="recap"><div class="load"><div class="pulse"></div>${tr('Compte rendu en cours…','Summarising…')}</div></div></div>`; document.body.append(ov);
   ov.querySelector('#rcX').onclick=()=>{ ov.remove(); leave(); };
   if(REC2) await stopRecording();
   try{ await rpc('call_end',{r:ROOM,k:HOST}); bcast('ended',{}); }catch(e){ toast(e.message); }
