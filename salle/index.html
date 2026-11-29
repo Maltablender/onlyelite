@@ -1462,6 +1462,33 @@ label.f{display:block;margin:14px 0}label.f>span{display:block;font-size:13px;fo
 .sgc{margin-top:14px}.sgc h3{margin:0 0 4px}
 .step.hot{border-color:var(--blue);box-shadow:0 0 0 4px rgba(27,59,255,.08)}.step .nw{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-left:auto;flex:none}.step .nw+.go{margin-left:8px}
 #spB .cban{margin-top:0}#spB .ess-g{grid-template-columns:1fr}#spB .ctbar{bottom:0}
+/* ---------- formulaire d'intégration ---------- */
+#fm.card,#fmS{background:transparent;border:0;padding:0;margin:0}
+.fprog{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:14px;padding:12px 4px;margin:0 0 6px;background:linear-gradient(var(--bg) 70%,rgba(236,234,230,0));font-size:13.5px;color:var(--mute)}
+.fprog b{color:var(--ink);font-variant-numeric:tabular-nums}.fprog>div{white-space:nowrap}.fprog i{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.fprog i span{display:block;height:100%;width:0;border-radius:99px;background:var(--blue);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.fsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px 14px;margin:0 0 14px}
+.fsh{display:flex;align-items:center;gap:12px;padding:14px 0 6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.fse{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:21px;line-height:1}
+.fsh b{display:block;font:22px/1.1 var(--disp);letter-spacing:-.035em}.fsh small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.fsec label.f,.fsec .f{display:block;margin:16px 0;border-radius:10px;transition:box-shadow .2s,background .2s}
+.fq{display:block;font-size:15px;font-weight:550;color:var(--ink);line-height:1.4;margin-bottom:4px}.fq .req{font-style:normal;color:var(--blue);margin-left:3px}
+.fh{display:block;color:var(--dim);font-size:13px;line-height:1.45;margin:0 0 8px}
+.fsec label.f>span.fq{margin-bottom:4px;color:var(--ink);font-size:15px;font-weight:550}
+.fsec .in{margin-top:4px}.fsec textarea.in{resize:vertical;min-height:96px;line-height:1.5}
+.auto{margin-top:4px;padding:12px 14px;border-radius:8px;background:var(--bar);border:1px dashed var(--line2);color:var(--mute);font-size:14.5px}
+.fsec .chips{gap:8px;margin-top:8px}.fsec .chips label{position:relative;padding:10px 15px;font-size:14px;transition:all .15s;user-select:none}
+.fsec .chips input,.seg input{position:absolute;opacity:0;pointer-events:none}
+.fsec .chips label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}.fsec .chips label:has(input:focus-visible),.seg label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.seg label{position:relative;display:flex;align-items:center;padding:11px 20px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:14px;cursor:pointer;transition:all .15s;user-select:none}
+.seg label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
+.fsec label.agree.big,.agree.big{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14.5px;line-height:1.5;cursor:pointer}.agree.big input{margin-top:2px}
+.agree.sm{font-size:13.5px;color:var(--mute);margin:12px 0 0}
+.crg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.pw{position:relative}.pw .in{padding-right:46px}.pwb{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:2px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center}.pwb:hover{color:var(--ink)}
+.cr2{margin-top:8px}.cr2 summary{cursor:pointer;font-size:13.5px;color:var(--blue);list-style:none}.cr2 summary::-webkit-details-marker{display:none}
+.cr.none .crg,.cr.none .cr2{display:none}.crok{display:flex;align-items:center;gap:6px;margin:4px 0 6px;color:var(--ok);font-size:13.5px}.crok svg{width:15px;height:15px}
+.fsec .miss{background:rgba(207,46,46,.05);padding:10px 12px;margin-left:-12px!important;margin-right:-12px!important;box-shadow:inset 3px 0 0 var(--er)}.fsec .miss .fq{color:var(--er)}
+#fm>.err,#fmS>.err{margin:4px 0 10px}#fm>[data-send],#fmS>[data-send]{width:100%;height:52px;font-size:16px}
+@media (max-width:640px){.fsec{padding:4px 16px 12px;border-radius:14px}.crg{grid-template-columns:1fr}.fsh b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -1517,17 +1544,6 @@ const LANGS=[['fr-FR','Français'],['en-US','English'],['th-TH','ไทย (Tha�
 /* ---------- espace de la modèle ---------- */
 let O=null;
 async function loadOnb(){ if(!TOK) return null; try{ O=await rpc('onb_get',{t:TOK}); if(O && O.lang==='en') L='en'; }catch(_){ O=null; } return O; }
-const FORM=[
- ['legal','Nom et prénom (comme sur ta pièce d\'identité)','Full legal name','text',1],['stage','Nom de scène souhaité (si tu en as un)','Preferred stage name','text'],
- ['birth','Date de naissance','Date of birth','date',1],['country','Pays et ville','Country and city','text',1],['address','Adresse postale (pour ton contrat)','Postal address (for your contract)','text',1],['siret','N° d\'entreprise ou SIRET (si tu en as un)','Business number (if you have one)','text'],['langs','Langues parlées','Languages spoken','text'],
- ['email','E-mail','Email','email',1],['phone','WhatsApp','WhatsApp','tel',1],
- ['ig','Instagram actuel','Current Instagram','text'],['tt','TikTok / autres réseaux','TikTok / other socials','text'],
- ['of','Déjà un compte OnlyFans ?','Already on OnlyFans?','sel',1,['Non','Oui, actif','Oui, inactif']],['ofrev','Si oui : revenus mensuels actuels','If yes: current monthly income','text'],
- ['hours','Temps disponible par semaine pour le contenu','Hours per week for content','sel',1,['Moins de 5 h','5 à 10 h','10 à 20 h','Plus de 20 h']],
- ['passions','Tes passions, ce que tu aimes faire','Your passions','area'],
- ['content','Ce que tu acceptes de faire (coche)','What you agree to do (tick)','chk',1,['Photos lingerie / maillot','Contenu suggestif sans nudité','Nudité partielle','Nudité','Contenu explicite solo','Contenu avec partenaire','Visage visible','Appels vidéo / contenu personnalisé']],
- ['limits','Tes limites, ce que tu ne feras jamais','Your hard limits','area'],['goal','Ton objectif de revenus par mois','Monthly income goal','text'],['how','Comment as-tu connu l\'agence ?','How did you hear about us?','text']];
-const lbl=f=>L==='en'?f[2]:f[1];
 function home(){ VIEW='home'; CV.edit=false; if(!O){ app.innerHTML=`<div class="wrap">${brandHTML()}<h1>${esc(t('bad'))}</h1></div>`; return; }
   const tk=O.tasks||[], dn=tk.filter(x=>x.done).length, pf=O.push&&O.push.kind==='call'&&O.push.room&&(Date.now()-Date.parse(O.push.at)<6*3600e3);
   app.innerHTML=`<div class="wrap">${brandHTML()}<h1>${esc(t('hello'))} <em>${esc(O.first||'')}</em></h1><p class="lede">${esc(t('lede'))}</p>
@@ -1540,23 +1556,53 @@ function home(){ VIEW='home'; CV.edit=false; if(!O){ app.innerHTML=`<div class="
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({form:formView, contract:contractView, tasks:tasksView})[b.dataset.go]());
   (window.requestIdleCallback||setTimeout)(()=>ctLib().catch(()=>{}));
   const gc=$('#goCall'); if(gc) gc.onclick=()=>{ location.hash=`r=${O.push.room}&m=${TOK}`; location.reload(); }; }
-function formBody(){ const F=O.form||{};
-  return FORM.map(f=>{ const [k,,,type,req,opts]=f, v=F[k]; const lab=`<span>${esc(lbl(f))}${req?' *':''}</span>`;
-    if(type==='area') return `<label class="f">${lab}<textarea class="in" rows="3" data-k="${k}">${esc(v||'')}</textarea></label>`;
-    if(type==='sel') return `<label class="f">${lab}<select class="in" data-k="${k}"><option value="">—</option>${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
-    if(type==='chk') return `<div class="f" style="margin:12px 0">${lab}<div class="chips">${opts.map(o=>`<label><input type="checkbox" data-kc="${k}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div></div>`;
-    return `<label class="f">${lab}<input class="in" type="${type}" data-k="${k}" value="${esc(v||'')}"></label>`; }).join(''); }
-function readForm(root){ const d={}; root.querySelectorAll('[data-k]').forEach(i=>d[i.dataset.k]=i.value.trim()); FORM.filter(f=>f[3]==='chk').forEach(f=>d[f[0]]=[...root.querySelectorAll(`[data-kc="${f[0]}"]:checked`)].map(x=>x.value));
-  const miss=FORM.filter(f=>f[4] && (Array.isArray(d[f[0]])?!d[f[0]].length:!d[f[0]])).map(lbl); return {d, miss}; }
-async function submitForm(root, after){ const {d,miss}=readForm(root); const er=root.querySelector('.err'); if(miss.length){ er.textContent=(L==='en'?'Missing: ':'À remplir : ')+miss.join(', '); return; }
-  const b=root.querySelector('[data-send]'); b.disabled=true; try{ await rpc('onb_form',{t:TOK,d}); tellAgency('form'); O=await rpc('onb_get',{t:TOK}); toast(t('saved')); after(); }catch(e){ er.textContent=e.message; b.disabled=false; } }
+/* ---------- formulaire d'intégration (questions partagées avec le logiciel : contrat.js) ---------- */
+const FQ=()=>(window.OE_CONTRACT&&window.OE_CONTRACT.FORM)||[];
+const ageOfB=b=>{ const x=new Date(b+'T12:00:00'); if(isNaN(x)) return null; const n=new Date(); let a=n.getFullYear()-x.getFullYear(); if(n<new Date(n.getFullYear(),x.getMonth(),x.getDate())) a--; return a>0&&a<120?a:null; };
+const qTxt=q=>L==='en'?q[2]:q[1], qHelp=q=>L==='en'?q[7]:q[6];
+function formBody(){ const F={...(O.form||{})}; if(!F.socials&&(F.ig||F.tt)) F.socials=[F.ig&&'IG '+F.ig,F.tt].filter(Boolean).join(' · '); if(!F.profile&&F.passions) F.profile=F.passions; const C=window.OE_CONTRACT;
+  const fld=q=>{ const [k,,,type,req,opts]=q, v=F[k], h=qHelp(q), lab=`<span class="fq">${esc(qTxt(q))}${req&&type!=='agree'?'<i class="req">*</i>':''}</span>${h&&type!=='creds'?`<small class="fh">${esc(h)}</small>`:''}`;
+    if(type==='area') return `<label class="f" data-q="${k}">${lab}<textarea class="in" rows="4" data-k="${k}">${esc(v||'')}</textarea></label>`;
+    if(type==='auto') return `<div class="f fa" data-q="${k}">${lab}<div class="auto" data-auto="${k}">${F.birth&&ageOfB(F.birth)?ageOfB(F.birth)+(L==='en'?' years old':' ans'):tr('Calculé avec ta date de naissance','Calculated from your date of birth')}</div></div>`;
+    if(type==='chk') return `<div class="f" data-q="${k}">${lab}<div class="chips">${C.formOpts(opts,L).map(o=>`<label><input type="checkbox" data-kc="${k}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`;
+    if(type==='radio') return `<div class="f" data-q="${k}">${lab}<div class="seg">${C.formOpts(opts,L).map(o=>`<label><input type="radio" name="r_${k}" data-kr="${k}" value="${esc(o)}" ${v===o?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`;
+    if(type==='agree') return `<label class="f agree big" data-q="${k}"><input type="checkbox" data-ka="${k}" ${v?'checked':''}><span>${esc(qTxt(q))}</span></label>`;
+    if(type==='creds') return `<div class="f cr" data-q="${k}">${lab}<small class="fh">${esc(h)}</small>${O.has_creds&&!O.no_creds?`<p class="crok">${ic('check')}${tr('Déjà enregistrés. Remplis seulement si tu veux les changer.','Already saved. Only fill in to change them.')}</p>`:''}
+      <div class="crg"><input class="in" type="email" data-kcr="email" placeholder="${tr('E-mail du compte','Account email')}" autocomplete="off"><div class="pw"><input class="in" type="password" data-kcr="pass" placeholder="${tr('Mot de passe','Password')}" autocomplete="new-password"><button type="button" class="pwb" aria-label="${tr('Afficher','Show')}">${ic('eye')}</button></div></div>
+      <details class="cr2"><summary>${tr('Ajouter une 2e plateforme','Add a 2nd platform')}</summary><div class="crg"><input class="in" type="email" data-kcr="email2" placeholder="${tr('E-mail','Email')}" autocomplete="off"><div class="pw"><input class="in" type="password" data-kcr="pass2" placeholder="${tr('Mot de passe','Password')}" autocomplete="new-password"><button type="button" class="pwb" aria-label="${tr('Afficher','Show')}">${ic('eye')}</button></div></div></details>
+      <label class="agree sm"><input type="checkbox" data-kcn ${O.no_creds?'checked':''}><span>${tr('Je n\'ai pas encore de compte OnlyFans : on le crée ensemble','I don\'t have an OnlyFans account yet: we\'ll create it together')}</span></label></div>`;
+    return `<label class="f" data-q="${k}">${lab}<input class="in" type="${type}" data-k="${k}" value="${esc(v||'')}" ${type==='date'?`max="${new Date(Date.now()-18*365.25*864e5).toISOString().slice(0,10)}"`:''}></label>`; };
+  return `<div class="fprog"><div><b id="fpN">0</b>/<span id="fpT">0</span> ${tr('réponses obligatoires','required answers')}</div><i><span id="fpB"></span></i></div>
+   ${FQ().map((s,i)=>`<section class="fsec"><div class="fsh"><span class="fse">${s.ic}</span><div><b>${esc(L==='en'?s.en:s.fr)}</b>${s.note?`<small>${esc(s.note[L==='en'?1:0])}</small>`:''}</div></div>${s.q.map(fld).join('')}</section>`).join('')}`; }
+function formBind(root){ const up=()=>{ const {miss,tot}=readForm(root); const n=tot-miss.length; const a=$('#fpN'), b=$('#fpT'), bar=$('#fpB'); if(a){ a.textContent=n; b.textContent=tot; bar.style.width=(tot?n/tot*100:0)+'%'; } const er=root.querySelector(':scope>.err'); if(er&&er.textContent&&!miss.length) er.textContent=''; };
+  root.addEventListener('input',e=>{ if(e.target.dataset.k==='birth'){ const a=root.querySelector('[data-auto="age"]'), n=ageOfB(e.target.value); if(a) a.textContent=n?n+(L==='en'?' years old':' ans'):'—'; } const q=e.target.closest('[data-q]'); if(q) q.classList.remove('miss'); up(); });
+  root.addEventListener('change',e=>{ const q=e.target.closest('[data-q]'); if(q) q.classList.remove('miss'); if(e.target.matches('[data-kcn]')){ const c=e.target.closest('.cr'); c.classList.toggle('none',e.target.checked); } up(); });
+  root.querySelectorAll('.pwb').forEach(b=>b.onclick=()=>{ const i=b.previousElementSibling; i.type=i.type==='password'?'text':'password'; });
+  const cn=root.querySelector('[data-kcn]'); if(cn&&cn.checked) cn.closest('.cr').classList.add('none'); up(); }
+function readForm(root){ const d={}, miss=[]; let tot=0;
+  root.querySelectorAll('[data-k]').forEach(i=>d[i.dataset.k]=i.value.trim());
+  FQ().forEach(s=>s.q.forEach(q=>{ const [k,,,type,req]=q;
+    if(type==='chk') d[k]=[...root.querySelectorAll(`[data-kc="${k}"]:checked`)].map(x=>x.value);
+    if(type==='radio'){ const r=root.querySelector(`[data-kr="${k}"]:checked`); d[k]=r?r.value:''; }
+    if(type==='agree'){ const a=root.querySelector(`[data-ka="${k}"]`); d[k]=!!(a&&a.checked); }
+    if(type==='creds'){ const g=n=>{ const x=root.querySelector(`[data-kcr="${n}"]`); return x?x.value.trim():''; }, none=!!(root.querySelector('[data-kcn]')||{}).checked; d.creds=none?{none:true}:{email:g('email'),pass:g('pass'),email2:g('email2'),pass2:g('pass2')}; }
+    if(!req) return; tot++;
+    const v=type==='creds'?(d.creds.none||(d.creds.email&&d.creds.pass)||(O.has_creds&&!O.no_creds&&!d.creds.email&&!d.creds.pass)):d[k];
+    if(Array.isArray(v)?!v.length:!v) miss.push(k); }));
+  if(d.birth&&(ageOfB(d.birth)||0)<18&&!miss.includes('birth')) miss.push('birth');
+  if(d.age===undefined&&d.birth) d.age=ageOfB(d.birth)||'';
+  return {d, miss, tot}; }
+async function submitForm(root, after){ const {d,miss}=readForm(root); const er=root.querySelector('.err');
+  if(miss.length){ miss.forEach(k=>{ const q=root.querySelector(`[data-q="${k}"]`); if(q) q.classList.add('miss'); }); const f=root.querySelector(`[data-q="${miss[0]}"]`); if(f) f.scrollIntoView({behavior:'smooth',block:'center'});
+    er.textContent=miss.includes('birth')&&d.birth&&(ageOfB(d.birth)||0)<18?tr('Il faut avoir 18 ans ou plus.','You must be 18 or older.'):(miss.length>1?tr(`Il manque ${miss.length} réponses (en rouge).`,`${miss.length} answers are missing (in red).`):tr('Il manque une réponse (en rouge).','One answer is missing (in red).')); return; }
+  er.textContent=''; const b=root.querySelector('[data-send]'); b.disabled=true; try{ await rpc('onb_form',{t:TOK,d}); tellAgency('form'); O=await rpc('onb_get',{t:TOK}); toast(t('saved')); after(); }catch(e){ er.textContent=e.message; b.disabled=false; } }
 async function sha256(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function padInit(cv){ const ctx=cv.getContext('2d'); const fit=()=>{ const r=cv.getBoundingClientRect(), k=devicePixelRatio||1; cv.width=r.width*k; cv.height=r.height*k; ctx.scale(k,k); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.strokeStyle='#14161a'; }; fit();
   let dn=false, any=false, last=null; const P=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
   cv.onpointerdown=e=>{ dn=true; last=P(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(!dn) return; const p=P(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last=p; any=true; }; cv.onpointerup=()=>{ dn=false; };
   return { empty:()=>!any, clear:()=>{ ctx.clearRect(0,0,cv.width,cv.height); any=false; }, png:()=>cv.toDataURL('image/png') }; }
 /* ---------- contrat de la modèle : rempli en direct par son formulaire, validé des deux côtés, modifiable, signé au doigt ---------- */
-let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=2',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
+let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=3',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
 let VIEW='home'; const CV={edit:false, sel:{}, diff:true, root:null, compact:false, st:null};
 const ctState=()=>{ if(!O) return ''; const c=O.ctr||{}; if(c.st) return c.st; if(O.signed_at) return 'signed'; if(O.contract) return 'sent'; if(O.form_at) return 'review'; return ''; };
 const ctAg=()=>((O&&O.tpl&&O.tpl.ag)||{legal:(O&&O.agency)||'Only Elite'});
@@ -1564,25 +1610,26 @@ const ctToday=()=>new Date().toISOString().slice(0,10);
 function ctBuild(info, form){ const C=window.OE_CONTRACT; return C.build(info||O.info||{}, ctAg(), {form:form||O.form||{}, ref:O.ref||'', date:ctToday(), clauses:(O.tpl&&O.tpl.cl)||[]}); }
 // ses réponses du formulaire → les informations du contrat (comme le fait le serveur)
 function formToInfo(d){ const i={...(O.info||{})}; ['legal','stage','birth','email','phone','country','address','siret'].forEach(k=>{ const v=String(d[k]||'').trim(); if(v) i[k]=v; }); if(!i.first&&d.legal){ const w=String(d.legal).trim().split(/\s+/); i.first=w[Math.min(1,w.length-1)]; } return i; }
-const CT_FIELDS=new Set(['legal','stage','birth','email','phone','country','address','siret','content','limits']);
+const CT_FIELDS=new Set(['legal','stage','birth','email','phone','country','address','siret','content','limits','video','custom','live']);
 const ctNotify=(title,body)=>{ toast(title); try{ if(document.hidden&&window.Notification&&Notification.permission==='granted') new Notification(title,{body:body||'',icon:'../icon-192.png'}); }catch(_){ } if(document.hidden){ const t0=document.title; document.title='● '+title; const f=()=>{ document.title=t0; removeEventListener('focus',f); }; addEventListener('focus',f); } };
 async function tellAgency(ev){ try{ if(!O||!O.owner) return; await fetch(`${SB_URL}/realtime/v1/api/broadcast`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'oe-agency-'+O.owner,event:'onb',payload:{id:O.id,ev,at:Date.now()}}]})}); }catch(_){ } }
 
 /* ---------- le formulaire, avec son contrat qui se remplit à côté ---------- */
-function formView(){ VIEW='form';
-  app.innerHTML=`<div class="wrap fw"><button class="back" id="bk">${esc(t('back'))}</button><h1>${esc(t('form'))}</h1><p class="lede">${tr('Ton contrat se remplit en même temps que toi, en direct.','Your contract fills itself in as you type, live.')}</p>
+async function formView(){ VIEW='form'; window.scrollTo(0,0);
+  if(!window.OE_CONTRACT){ app.innerHTML=`<div class="wrap"><div class="lv-load"><span class="spin"></span></div></div>`; try{ await ctLib(); }catch(e){ app.innerHTML=`<div class="wrap"><div class="card">${esc(e.message)}</div></div>`; return; } if(VIEW!=='form') return; }
+  app.innerHTML=`<div class="wrap fw"><button class="back" id="bk">${esc(t('back'))}</button><h1>${tr('Formulaire d\'intégration 🥳','Onboarding form 🥳')}</h1><p class="lede">${tr('Merci de remplir ce formulaire en entier et en détail. Nous sommes ravis de vous compter parmi nous ! Votre contrat se remplit en même temps, en direct.','Please fill in this form completely and in detail. We are delighted to have you with us! Your contract fills itself in as you go, live.')}</p>
    <div class="fl"><div class="card" id="fm">${formBody()}<div class="err"></div><button class="btn gold" data-send>${esc(t('send'))}</button></div>
     <aside class="lv" id="lv"><div class="lv-h"><span class="ldot"></span><b>${tr('Ton contrat, en direct','Your contract, live')}</b><small>${tr('se remplit pendant que tu écris','fills in as you type')}</small><button class="lv-x" id="lvX" aria-label="${tr('Fermer','Close')}">${ic('x')}</button></div><div class="lv-s" id="lvS"><div class="lv-doc" id="lvDoc"><div class="lv-load"><span class="spin"></span></div></div></div></aside></div>
    <button class="lv-fab" id="lvFab"><span class="ldot"></span>${tr('Voir mon contrat en direct','See my contract live')}</button></div>`;
   $('#bk').onclick=home; $('#fm [data-send]').onclick=()=>submitForm($('#fm'), ()=>{ CV.edit=false; contractView(); });
   const lv=$('#lv'); $('#lvFab').onclick=()=>{ lv.classList.add('open'); document.body.style.overflow='hidden'; }; $('#lvX').onclick=()=>{ lv.classList.remove('open'); document.body.style.overflow=''; };
   let tm=0, last='';
-  const paint=(focus)=>{ const C=window.OE_CONTRACT; if(!C) return; const {d}=readForm($('#fm')); const sig=JSON.stringify(['legal','stage','birth','email','phone','country','address','siret','limits'].map(k=>d[k]).concat([(d.content||[]).join('|')])); if(sig===last&&!focus) return; last=sig;
+  const paint=(focus)=>{ const C=window.OE_CONTRACT; if(!C) return; const {d}=readForm($('#fm')); const sig=JSON.stringify(['legal','stage','birth','email','phone','country','address','siret','limits','video','custom','live'].map(k=>d[k]).concat([(d.content||[]).join('|')])); if(sig===last&&!focus) return; last=sig;
     const host=$('#lvDoc'), sc=$('#lvS'), top=sc.scrollTop; const sh=C.render(host, ctBuild(formToInfo(d), {...(O.form||{}),...d}));
     const st=document.createElement('style'); st.textContent='.flash{animation:fl 1.1s ease}@keyframes fl{0%{background:#e5eaff;box-shadow:0 0 0 6px #e5eaff}100%{background:transparent;box-shadow:0 0 0 6px transparent}}main{padding:26px 26px 40px}'; sh.append(st); sc.scrollTop=top;
-    if(focus){ const el=focus==='content'||focus==='limits'?[...sh.querySelectorAll('h2')].find(h=>/Annex|Schedule/i.test(h.textContent)&&/2/.test(h.textContent)):sh.querySelector('.parties .box:last-child'); if(el){ el.classList.add('flash'); const y=el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-40; sc.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } }
+    if(focus){ const el=['content','limits','video','custom','live'].includes(focus)?[...sh.querySelectorAll('h2')].find(h=>/Annex|Schedule/i.test(h.textContent)&&/2/.test(h.textContent)):sh.querySelector('.parties .box:last-child'); if(el){ el.classList.add('flash'); const y=el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-40; sc.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } }
     const dot=$('#lv .ldot'); if(dot){ dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat'); } };
-  const fm=$('#fm'), onIn=e=>{ const k=e.target.dataset.k||e.target.dataset.kc; if(!CT_FIELDS.has(k)) return; clearTimeout(tm); tm=setTimeout(()=>paint(k),90); };
+  formBind($('#fm')); const fm=$('#fm'), onIn=e=>{ const k=e.target.dataset.k||e.target.dataset.kc||e.target.dataset.kr; if(!CT_FIELDS.has(k)) return; clearTimeout(tm); tm=setTimeout(()=>paint(k),90); };
   fm.addEventListener('input',onIn); fm.addEventListener('change',onIn);
   ctLib().then(()=>paint()).catch(e=>{ $('#lvDoc').innerHTML=`<p class="muted" style="padding:20px">${esc(e.message)}</p>`; }); }
 
@@ -1623,9 +1670,9 @@ const notifBtn=()=>window.Notification&&Notification.permission==='default'?`<bu
 const ctSealed=()=>window.OE_CONTRACT.seal(O.contract||'', {ag:O.ag_sign||null, cr:O.sign_img?{img:O.sign_img,name:O.sign_name,at:O.signed_at}:null, sha:O.contract_sha});
 const SH_CSS=`main{padding:30px 30px 48px}@media(max-width:640px){main{padding:20px 16px 36px}}
  h2[data-art]{position:relative;transition:color .15s}
- .nbx{display:inline-grid;place-items:center;width:30px;height:30px;margin:0 10px 0 -4px;border-radius:7px;border:1.5px solid #c9c3b5;background:#fff;color:#16130c;font:700 13px system-ui,sans-serif;cursor:pointer;vertical-align:middle;transition:all .15s;-webkit-tap-highlight-color:transparent}
+ .nbx{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;margin:0;border-radius:8px;border:1.5px solid #cbc7c0;background:#fff;color:#111;transform:translateY(-3px);font:700 13px system-ui,sans-serif;cursor:pointer;vertical-align:middle;transition:all .15s;-webkit-tap-highlight-color:transparent}
  .nbx:hover{border-color:#d93636;color:#d93636}h2.sel{color:#b3261e}h2.sel .nbx{background:#d93636;border-color:#d93636;color:#fff;box-shadow:0 0 0 4px rgba(217,54,54,.15)}
- h2.sel:not(:has(.nbx))::before{content:attr(data-art);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:6px;background:#d93636;color:#fff;font:700 12px system-ui,sans-serif;vertical-align:1px}
+ h2.sel .an{background:#d93636;color:#fff}
  .selb{background:#fff4f4;box-shadow:-12px 0 0 #fff4f4,12px 0 0 #fff4f4;border-left:3px solid #d93636;padding-left:9px;margin-left:-12px}
  .ped{margin:10px 0 16px;padding:14px;border-radius:10px;background:#fff;border:1.5px solid #d93636;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111}
  .ped b{display:block;font-size:13px;margin:0 0 8px;color:#b3261e}.ped label{display:block;margin:10px 0 0;font-size:12.5px;color:#555}.ped label span{display:block;margin-bottom:5px}
@@ -1636,7 +1683,7 @@ const partOf=h=>{ const L2=[]; let e=h.nextElementSibling; while(e&&e.tagName!==
 // mode modification : un carré numéroté par partie, l'éditeur s'ouvre sous la partie choisie
 function editBind(sh){ const C=window.OE_CONTRACT, base=(O.ctr&&O.ctr.st==='changes'&&O.ctr.req&&O.ctr.req.base)||O.info, prev=(O.ctr&&O.ctr.st==='changes'&&O.ctr.req&&O.ctr.req.items)||[];
   if(!Object.keys(CV.sel).length&&prev.length){ prev.forEach(x=>{ const s=CV.sel[x.art]=CV.sel[x.art]||{k:x.k,v:{},note:''}; if(x.f) s.v[x.f]=x.to; if(x.note) s.note=x.note; }); }
-  sh.querySelectorAll('h2[data-art]').forEach(h=>{ const n=h.dataset.art, k=h.dataset.k; const b=document.createElement('button'); b.className='nbx'; b.type='button'; b.textContent=n; b.setAttribute('aria-label',tr('Modifier la partie ','Change part ')+n); h.firstChild.textContent=h.firstChild.textContent.replace(/^\d+\.\s*/,''); h.prepend(b);
+  sh.querySelectorAll('h2[data-art]').forEach(h=>{ const n=h.dataset.art, k=h.dataset.k; const b=document.createElement('button'); b.className='nbx'; b.type='button'; b.textContent=n; b.setAttribute('aria-label',tr('Modifier la partie ','Change part ')+n); const an=h.querySelector('.an'); if(an) an.remove(); else if(h.firstChild&&h.firstChild.nodeType===3) h.firstChild.textContent=h.firstChild.textContent.replace(/^\d+\.\s*/,''); h.prepend(b);
     const open=()=>{ h.classList.add('sel'); partOf(h).forEach(e=>e.classList.add('selb')); const T=C.termsOf(k,base), s=CV.sel[n]; const ed=document.createElement('div'); ed.className='ped';
       ed.innerHTML=`<b>${tr('Ce que tu préfères pour cette partie','What you prefer for this part')}</b>${T.map(x=>{ const cur=C.val(base,ctAg(),x.f), v=s.v[x.f]!==undefined?s.v[x.f]:cur; return `<label><span>${esc(L==='en'?x.en:x.fr)}</span>${fieldHTML(x,v)}<div class="now">${tr('Aujourd\'hui','Currently')} : ${esc(C.fmt(x.f,cur,L))}</div></label>`; }).join('')}
         <label><span>${T.length?tr('Un mot pour expliquer (facultatif)','A word to explain (optional)'):tr('Écris ce que tu voudrais changer','Write what you would like to change')}</span><textarea data-note placeholder="${tr('Ex. : je préfère…','E.g.: I would prefer…')}">${esc(s.note||'')}</textarea></label><div class="er" hidden></div>`;
@@ -1998,7 +2045,7 @@ let SPV='tasks';
 function spaceTabs(){ const T2=$('#spTabs'); if(!T2) return; T2.innerHTML=[['tasks',t('tasks')],['form',t('form')],['contract',t('contract')]].map(([k,l])=>`<button data-sv="${k}" class="${SPV===k?'on':''}">${esc(l)}</button>`).join(''); T2.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ SPV=b.dataset.sv; spaceTabs(); }); spaceView(SPV); }
 async function spaceView(v){ const B=$('#spB'); if(!B) return; if(!O) await loadOnb(); if(!O){ B.innerHTML='—'; return; } if(v!=='contract'&&VIEW==='contract') VIEW='space';
   if(v==='tasks'){ B.innerHTML=`<div id="tkS">${tasksHTML(STEP_NOW)}</div>`; bindTasks($('#tkS'), ()=>spaceView('tasks')); }
-  if(v==='form'){ B.innerHTML=`<div id="fmS">${formBody()}<div class="err"></div><button class="btn gold" data-send>${esc(t('send'))}</button></div>`; $('#fmS [data-send]').onclick=()=>submitForm($('#fmS'), ()=>{ SPV='contract'; spaceTabs(); }); }
+  if(v==='form'){ if(!window.OE_CONTRACT){ B.innerHTML='<div class="lv-load"><span class="spin"></span></div>'; try{ await ctLib(); }catch(e){ B.innerHTML=esc(e.message); return; } } B.innerHTML=`<div id="fmS">${formBody()}<div class="err"></div><button class="btn gold" data-send>${esc(t('send'))}</button></div>`; formBind($('#fmS')); $('#fmS [data-send]').onclick=()=>submitForm($('#fmS'), ()=>{ SPV='contract'; spaceTabs(); }); }
   if(v==='contract'){ VIEW='contract'; ctrUI(B,true); } }
 
 

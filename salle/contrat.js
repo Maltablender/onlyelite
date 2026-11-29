@@ -5,13 +5,32 @@
 window.OE_CONTRACT = (() => {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const d = (v, lang) => { if(!v) return '…'; const x=new Date(v+'T12:00:00'); if(isNaN(x)) return esc(v); const r=x.toLocaleDateString(lang==='en'?'en-GB':'fr-FR',{day:'numeric',month:'long',year:'numeric'}); return lang==='en'?r:r.replace(/^1 /,'1er '); };
-const CSS = `p.cl{border-left:2px solid #c9b98f;padding-left:10px}body{font:13.5px/1.65 Georgia,"Times New Roman",serif;color:#16130c;background:#fff;margin:0}main{max-width:780px;margin:0 auto;padding:40px 44px 60px}
-h1{font:700 21px/1.25 Georgia,serif;text-align:center;letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}.sub{text-align:center;color:#6b6250;margin:0 0 26px;font-size:12.5px}
-h2{font:700 13.5px Georgia,serif;text-transform:uppercase;letter-spacing:.06em;margin:24px 0 6px;border-bottom:1px solid #d9cfb8;padding-bottom:3px}h3{font:700 13.5px Georgia,serif;margin:14px 0 4px}
-p{margin:6px 0;text-align:justify}ul,ol{margin:6px 0;padding-left:22px}li{margin:3px 0}.parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:10px 0}
-.box{border:1px solid #d9cfb8;border-radius:8px;padding:10px 12px;background:#fbf8f1}.box b{display:block;margin-bottom:4px}.sig{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
-.sig .box{min-height:120px}.k{font-weight:700}.small{font-size:11.5px;color:#6b6250}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #d9cfb8;padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}th{background:#f4efe3}
-.ann{page-break-before:always}.sgs{margin-top:10px;min-height:74px;border-top:1px dashed #d9cfb8;padding-top:8px;display:flex;flex-direction:column;justify-content:flex-end}.sgs .ph{color:#a89c80;font-size:11.5px;font-style:italic}.sgs img{max-width:230px;max-height:80px;object-fit:contain;display:block;margin-bottom:4px}@media(max-width:640px){main{padding:24px 18px}.parties,.sig{grid-template-columns:1fr}}`;
+const CSS = `body{font:14.5px/1.72 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;color:#1d1d1f;background:#fff;margin:0;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:740px;margin:0 auto;padding:52px 56px 72px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e9e6e1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:-.01em;color:#111}.brand svg{width:26px;height:26px;flex:none}
+.meta{font-size:12px;color:#8c8a86;text-align:right;line-height:1.55}
+h1{font:800 42px/1.02 "InterD","Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.045em;margin:40px 0 14px;color:#111}
+.lead{font-size:16px;line-height:1.6;color:#5f5f5f;margin:0 0 28px;max-width:58ch}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 40px}
+.fact{background:#f4f3f0;border-radius:14px;padding:14px 16px}.fact small{display:block;font-size:12px;color:#7a7874;margin-bottom:6px;line-height:1.3}.fact b{display:block;font:750 22px/1.1 "InterD","Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;color:#111}
+.fact.main{background:#1b3bff}.fact.main small{color:rgba(255,255,255,.75)}.fact.main b{color:#fff}
+h2{display:flex;align-items:baseline;gap:12px;font:700 19px/1.3 "Inter","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:44px 0 12px;color:#111}
+h2 .an{flex:none;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#eef1ff;color:#1b3bff;font:700 13px/1 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:0;transform:translateY(-3px)}
+h3{font-size:15px;font-weight:650;margin:16px 0 4px}
+p{margin:8px 0}ul,ol{margin:8px 0;padding-left:20px}li{margin:7px 0;padding-left:4px}li::marker{color:#1b3bff;font-weight:600}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.box{border:1px solid #e9e6e1;border-radius:16px;padding:16px 18px;background:#fafaf8;line-height:1.6}.box b{display:block;font-size:12.5px;font-weight:600;color:#1b3bff;margin-bottom:6px}
+.k{font-weight:650;color:#111}.small{font-size:12px;color:#8c8a86;line-height:1.5}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:12px 0;border:1px solid #e9e6e1;border-radius:14px;overflow:hidden;font-size:13.5px}
+td,th{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #efece7}tr:last-child td{border-bottom:0}th{background:#f4f3f0;font-weight:600;font-size:12.5px;color:#5f5f5f}
+tr.cur td{background:#eef1ff}tr.cur td:first-child{box-shadow:inset 3px 0 0 #1b3bff}
+p.cl{border-left:3px solid #1b3bff;padding:2px 0 2px 14px}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}.sig .box{min-height:150px;background:#fff}
+.sgs{margin-top:12px;min-height:80px;border-top:1px dashed #d9d6d0;padding-top:10px;display:flex;flex-direction:column;justify-content:flex-end}.sgs .ph{color:#aaa69e;font-size:12px}.sgs img{max-width:230px;max-height:80px;object-fit:contain;display:block;margin-bottom:4px}
+.ann{margin-top:60px;padding-top:8px;border-top:1px solid #e9e6e1;page-break-before:always}.ann h2{margin-top:30px}
+@page{margin:16mm}@media print{main{padding:0;max-width:none}}
+@media(max-width:640px){main{padding:26px 20px 44px}h1{font-size:31px;margin-top:28px}.facts{grid-template-columns:1fr 1fr}.parties,.sig{grid-template-columns:1fr}.top{align-items:flex-start}}`;
 // part de la Créatrice selon qui produit le contenu
 const SH = {seule:50, agence:45, hybride:40};
 function build(info, ag, opt){
@@ -30,12 +49,14 @@ function build(info, ag, opt){
   // clauses ajoutées depuis News OFM (nouvelles règles officielles) : rangées à la fin de leur article, numérotées 6.1, 6.2…
   const CL = (Array.isArray(O.clauses) ? O.clauses : []).filter(c => c && c.on !== false && +c.art > 0 && (c.texte || c.texte_en));
   const flush = k => CL.filter(c => +c.art === k).map((c, i) => `<p class="cl"><b>${k}.${i + 1}. ${esc(L==='en' ? (c.titre_en || c.titre) : c.titre)}.</b> ${esc(L==='en' ? (c.texte_en || c.texte) : c.texte).replace(/\n/g,'<br>')}</p>`).join('');
-  let n = 0; const H = (fr, en) => `${n ? flush(n) : ''}<h2 data-art="${n+1}" data-k="${esc(fr)}">${++n}. ${P(fr,en)}</h2>`;
+  let n = 0; const H = (fr, en) => `${n ? flush(n) : ''}<h2 data-art="${n+1}" data-k="${esc(fr)}"><span class="an">${++n}</span>${P(fr,en)}</h2>`;
   const date0 = O.date || new Date().toISOString().slice(0,10);
 
   const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><title>${P('Contrat d\'agent et de management','Agent and management agreement')} · ${full}</title><style>${CSS}</style></head><body><main>
-<h1>${P('Contrat d\'agent d\'influenceur et de management de créatrice de contenu','Influencer agent and content creator management agreement')}</h1>
-<p class="sub">${P('Référence','Reference')} ${esc(O.ref||'')} · ${P('établi le','issued on')} ${d(date0, L)}</p>
+<div class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="16" r="9.2" fill="none" stroke="#111" stroke-width="3.2"/><path d="M24.5 6.5v19" stroke="#1b3bff" stroke-width="3.6" stroke-linecap="round"/></svg><span>${agName}</span></div><div class="meta">${P('Référence','Reference')} ${esc(O.ref||'')}<br>${P('établi le','issued on')} ${d(date0, L)}</div></div>
+<h1>${P('Contrat de management','Management agreement')}</h1>
+<p class="lead">${P(`Agent d'influenceur et management de créatrice de contenu, entre ${agName} et ${full}.`,`Influencer agent and content creator management, between ${agName} and ${full}.`)}</p>
+<div class="facts"><div class="fact main"><small>${P('Part de la Créatrice','Creator\'s share')}</small><b>${share} %</b></div><div class="fact"><small>${P('Durée','Length')}</small><b>${months} ${P('mois','months')}</b></div><div class="fact"><small>${P('Préavis pour arrêter','Notice to end it')}</small><b>${notice} ${P('jours','days')}</b></div><div class="fact"><small>${P('Exclusivité','Exclusivity')}</small><b>${excl?P('Oui','Yes'):P('Non','No')}</b></div></div>
 
 <h2>${P('Entre les soussignés','Between the undersigned')}</h2>
 <div class="parties"><div class="box"><b>${P('L\'Agence','The Agency')}</b>${agName}${A.form?', '+esc(A.form):''}<br>${A.reg?P('Immatriculation (RCS / SIRET)','Registration (RCS / SIRET)')+' : '+esc(A.reg)+'<br>':''}${A.tva?P('N° TVA','VAT no.')+' : '+esc(A.tva)+'<br>':''}${A.address?esc(A.address)+'<br>':''}${P('représentée par','represented by')} ${agRep}, ${agRepQ}<br>${A.email?esc(A.email):''}</div>
@@ -74,7 +95,7 @@ ${H('Comptes, accès et sécurité','Accounts, access and security')}
 ${H('Mode de production et répartition des revenus','Production Mode and revenue split')}
 <p>${P(`La part de la Créatrice dépend de la manière dont son contenu est produit (annexe 1) :`,`The Creator's share depends on how her content is produced (Schedule 1):`)}</p>
 <table><tr><th>${P('Mode de production','Production Mode')}</th><th>${P('Part de la Créatrice','Creator\'s share')}</th><th>${P('Commission de l\'Agence','Agency fee')}</th></tr>
-${['seule','agence','hybride'].map(m=>`<tr${m===prod?' style="background:#f4efe3"':''}><td>${modeTxt(m)}</td><td class="k">${SH[m]} %</td><td>${100-SH[m]} %</td></tr>`).join('')}</table>
+${['seule','agence','hybride'].map(m=>`<tr${m===prod?' class="cur"':''}><td>${modeTxt(m)}</td><td class="k">${SH[m]} %</td><td>${100-SH[m]} %</td></tr>`).join('')}</table>
 <p>${prod?P(`À la signature, le Mode de production retenu est : <span class="k">${modeTxt(prod)}</span>, soit une part de ${share} % des Revenus nets pour la Créatrice et une commission de ${pct} % pour l'Agence.`,`At signature, the selected Production Mode is: <span class="k">${modeTxt(prod)}</span>, i.e. a share of ${share}% of Net Revenue for the Creator and a fee of ${pct}% for the Agency.`):P(`Par dérogation, les Parties conviennent d'une commission fixe de ${pct} % des Revenus nets pour l'Agence, quel que soit le Mode de production.`,`By way of exception, the Parties agree on a fixed fee of ${pct}% of Net Revenue for the Agency, whatever the Production Mode.`)} ${P('Le Mode de production effectif de chaque période de quatorze (14) jours est constaté d\'un commun accord dans le relevé de cette période ; lorsqu\'il change, la répartition de la période suit le barème ci-dessus. Lorsque plusieurs modes coexistent sur une même période, le mode majoritaire en nombre de contenus publiés s\'applique.','The actual Production Mode for each fourteen (14) day period is recorded by mutual agreement in that period\'s statement; when it changes, the period\'s split follows the scale above. When several modes coexist within a period, the mode accounting for most published content applies.')}</p>
 
 ${H('Rémunération de l\'Agence','Agency fee')}
@@ -140,7 +161,7 @@ ${flush(n)}<div class="ann"><h2>${P('Annexe 1 · Barème de répartition','Sched
 <p class="small">${P('Exemple : pour 1 000 € de Revenus nets sur une période de deux semaines où un Marketeur de l\'Agence a tourné le contenu avec la Créatrice, la Créatrice conserve 450 € et règle une facture de 550 € HT à l\'Agence.','Example: for €1,000 of Net Revenue over a two-week period in which an Agency Marketer shot the content with the Creator, the Creator keeps €450 and pays the Agency an invoice of €550 excl. VAT.')}</p>
 <h2>${P('Annexe 2 · Périmètre de contenu choisi par la Créatrice','Schedule 2 · Content scope chosen by the Creator')}</h2>
 ${contentOk.length?`<p>${P('Ce que la Créatrice accepte de produire, tel qu\'indiqué dans son formulaire :','What the Creator agrees to produce, as stated in her form:')}</p><ul>${contentOk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${P('À compléter par la Créatrice dans son formulaire avant signature.','To be completed by the Creator in her form before signing.')}</p>`}
-<p><span class="k">${P('Ses limites, que l\'Agence et toute personne gérant sa messagerie s\'engagent à respecter :','Her limits, which the Agency and anyone managing her messages undertake to respect:')}</span> ${limits?esc(limits).replace(/\n/g,'<br>'):P('aucune précisée à ce jour.','none specified to date.')}</p>
+${[[F.video,P('Appels vidéo avec les abonnés','Video calls with subscribers')],[F.custom,P('Demandes personnalisées','Custom requests')],[F.live,P('Lives sur OnlyFans ou les réseaux','Live streams on OnlyFans or social media')]].filter(x=>x[0]).map(([v,l])=>`<p><span class="k">${l} :</span> ${esc(v)}</p>`).join('')}<p><span class="k">${P('Ses limites, que l\'Agence et toute personne gérant sa messagerie s\'engagent à respecter :','Her limits, which the Agency and anyone managing her messages undertake to respect:')}</span> ${limits?esc(limits).replace(/\n/g,'<br>'):P('aucune précisée à ce jour.','none specified to date.')}</p>
 <p class="small">${P('Ce périmètre peut être modifié à tout moment par simple écrit de la Créatrice, avec effet immédiat.','This scope may be changed at any time by simple written notice from the Creator, with immediate effect.')}</p></div>
 </main></body></html>`;
   return html;
@@ -189,7 +210,7 @@ function summary(info, ag, lang){ const I = info||{}, A = ag||{}, en = lang === 
 // ---------- comparer deux versions : ce qui a changé, en couleur ----------
 const EXTRA = `ins{background:#d9f2e2;color:#0b5a2c;text-decoration:none;border-radius:3px;padding:0 1px}del{background:#fde2e2;color:#a31b1b;border-radius:3px;padding:0 1px}
 .del-b{background:#fff3f3;border-left:3px solid #e05a5a;padding:4px 8px;color:#a31b1b;text-decoration:line-through}.ins-b{background:#f1fbf4;border-left:3px solid #2fa865;padding:4px 8px}
-h2.chg{color:#0b5a2c}h2.chg::after{content:attr(data-badge);display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#2fa865;color:#fff;font:600 10px/16px system-ui,sans-serif;letter-spacing:.02em;vertical-align:2px;text-transform:none}`;
+h2.chg{color:#0b5a2c}h2.chg .an{background:#2fa865;color:#fff}.fact ins{background:#2fa865;color:#fff}.fact del{font-size:.6em;vertical-align:middle}h2.chg::after{content:attr(data-badge);display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#2fa865;color:#fff;font:600 10px/16px system-ui,sans-serif;letter-spacing:.02em;vertical-align:2px;text-transform:none}`;
 const tok = s => String(s).split(/(\s+)/).filter(x => x !== '');
 const escT = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function lcs(a, b, eq){ const n = a.length, m = b.length, W = m + 1, T = new Uint16Array((n + 1) * W);
@@ -203,14 +224,14 @@ function wdiff(x, y){ const a = tok(x), b = tok(y); if (a.length * b.length > 40
   for (let k = 1; k < sg.length - 1; k++) { const z = sg[k]; if (z.t === '=' && sg[k-1].t === 'x' && sg[k+1].t === 'x' && z.a.trim().split(/\s+/).length <= 3) { const p = sg[k-1], q = sg[k+1]; p.d += z.a + q.d; p.i += z.a + q.i; sg.splice(k, 2); k--; } }
   return sg.map(z => z.t === '=' ? escT(z.a) : (z.d.trim() ? `<del>${escT(z.d.trim())}</del>` : '') + (z.d.trim() && z.i.trim() ? ' ' : '') + (z.i.trim() ? `<ins>${escT(z.i.trim())}</ins>` : '') + (/\s$/.test(z.d + z.i) ? ' ' : '')).join(''); }
 const splitDoc = html => { const st = (String(html).match(/<style>([\s\S]*?)<\/style>/) || [,''])[1], mn = (String(html).match(/<main>([\s\S]*)<\/main>/) || [,''])[1]; return {css: st, main: mn}; };
-const blocksOf = root => [...root.querySelectorAll('p,li,tr,h3,h1')].filter(e => !e.closest('.sig'));
+const blocksOf = root => [...root.querySelectorAll('p,li,tr,h3,h1,.fact')].filter(e => !e.closest('.sig'));
 // partie de chaque bloc (le titre h2 qui le précède)
 function artOf(root){ const map = new Map(); let cur = null; const walk = el => { for (const c of [...el.children]) { if (c.tagName === 'H2') { cur = c; continue; } if (/^(P|LI|TR|H3|H1)$/.test(c.tagName)) map.set(c, cur); if (c.children.length && !/^(P|LI|TR|H3|H1)$/.test(c.tagName)) walk(c); else if (/^(UL|OL|TABLE|TBODY)$/.test(c.tagName)) walk(c); } }; walk(root); return map; }
 function diff(htmlA, htmlB, lang){ const A = splitDoc(htmlA), B = splitDoc(htmlB), mk = s => { const t = document.createElement('template'); t.innerHTML = s; return t.content; };
   const ra = mk(A.main), rb = mk(B.main), ba = blocksOf(ra), bb = blocksOf(rb), owner = artOf(rb), ownA = artOf(ra), txt = e => e.textContent.replace(/\s+/g, ' ').trim();
   const ops = lcs(ba.map(txt), bb.map(txt), (p, q) => p === q), changed = new Set(); let dels = [], ins = [];
   const flush = () => { const k = Math.min(dels.length, ins.length);
-    for (let x = 0; x < k; x++) { const e = bb[ins[x]]; if (e.tagName === 'TR') { [...e.children].forEach((c, ci) => { const oc = ba[dels[x]].children[ci]; if (oc && txt(oc) !== txt(c)) c.innerHTML = wdiff(txt(oc), txt(c)); }); } else e.innerHTML = wdiff(txt(ba[dels[x]]), txt(e)); changed.add(owner.get(e)); }
+    for (let x = 0; x < k; x++) { const e = bb[ins[x]]; if (e.classList.contains('fact')) { const nb = e.querySelector('b'), ob = ba[dels[x]].querySelector('b'); if (nb && ob && txt(nb) !== txt(ob)) nb.innerHTML = wdiff(txt(ob), txt(nb)); } else if (e.tagName === 'TR') { [...e.children].forEach((c, ci) => { const oc = ba[dels[x]].children[ci]; if (oc && txt(oc) !== txt(c)) c.innerHTML = wdiff(txt(oc), txt(c)); }); } else e.innerHTML = wdiff(txt(ba[dels[x]]), txt(e)); changed.add(owner.get(e)); }
     for (let x = k; x < ins.length; x++) { const e = bb[ins[x]]; e.classList.add('ins-b'); changed.add(owner.get(e)); }
     for (let x = k; x < dels.length; x++) { const o = ba[dels[x]].cloneNode(true); o.classList.add('del-b'); const ref = ins.length ? bb[ins[ins.length - 1]] : null; const h = ownA.get(ba[dels[x]]);
       const anchor = ref || (h && [...rb.querySelectorAll('h2')].find(z => z.dataset.k && z.dataset.k === h.dataset.k)); if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(o, anchor.nextSibling); changed.add(ref ? owner.get(ref) : anchor); } }
@@ -226,5 +247,49 @@ function render(host, html){ const {css, main} = splitDoc(html); const sh = host
 function seal(html, s){ s = s||{}; let h = String(html||''); const box = (x, who) => x && x.img ? `<img src="${esc(x.img)}" alt=""><span class="small">${esc(x.name||'')} · ${esc(new Date(x.at).toLocaleString('fr-FR'))}${x.ip ? ' · IP ' + esc(String(x.ip).split(',')[0]) : ''}</span>` : null;
   ['ag','cr'].forEach(k => { const b = box(s[k]); if (b) h = h.replace(new RegExp(`<!--SG:${k}-->[\\s\\S]*?<!--/SG:${k}-->`), `<!--SG:${k}-->${b}<!--/SG:${k}-->`); });
   if (s.sha) h = h.replace('</main>', `<p class="small" style="margin-top:18px">Empreinte du document (SHA-256) : ${esc(s.sha)}</p></main>`); return h; }
-return { build, SH, TOC, TERMS, termsOf, val, fmt, summary, diff, render, seal, splitDoc };
+// ---------- formulaire d'intégration (le même pour la modèle et pour l'agence) ----------
+// [clé, question FR, question EN, type, obligatoire, options, aide FR, aide EN]
+const CONTENT_FR = ['Bikini','Lingerie','Pieds','Fesses','Notes vocales','Seins','Photos intimes','Photos / vidéos entièrement nue','Contenu garçon-fille','Contenu fille-fille','Contenu de masturbation','Anal','Vidéos de twerk','Plan à 3'];
+const CONTENT_EN = ['Bikini','Lingerie','Feet','Booty','Voice notes','Breasts','Intimate photos','Fully nude photos / videos','Boy-girl content','Girl-girl content','Solo play content','Anal','Twerk videos','Threesome'];
+const YN = [['Oui','Yes'],['Non','No']], YNM = [['Oui','Yes'],['Non','No'],['À discuter','Let\'s talk about it']];
+const FORM = [
+ {ic:'🥳', fr:'Toi', en:'You', q:[
+  ['legal','👩🏼 Quel est votre nom légal complet ?','👩🏼 What is your full legal name?','text',1,null,'Comme sur votre pièce d\'identité','As on your ID'],
+  ['stage','🙈 Quel est votre nom en ligne ? (si différent de votre nom légal)','🙈 What is your online name? (if different from your legal name)','text',1],
+  ['email','✉️ Adresse e-mail ?','✉️ Email address?','email',1],
+  ['phone','📞 Numéro de téléphone ?','📞 Phone number?','tel',0,null,'Avec l\'indicatif, ex. +33 6 12 34 56 78','With country code, e.g. +66 81 234 5678'],
+  ['socials','🤪 Noms d\'utilisateur IG, TikTok, Twitter','🤪 IG, TikTok, Twitter usernames','text',0,null,'Ex. IG @ivy · TikTok @ivy · X @ivy','E.g. IG @ivy · TikTok @ivy · X @ivy']]},
+ {ic:'📄', fr:'Pour votre contrat', en:'For your contract', note:['Ces informations remplissent votre contrat automatiquement.','This information fills in your contract automatically.'], q:[
+  ['birth','💝 Date de naissance (votre anniversaire)','💝 Date of birth (your birthday)','date',1,null,'Il faut avoir 18 ans ou plus.','You must be 18 or older.'],
+  ['country','🌍 Où êtes-vous basée ?','🌍 Where are you based?','text',1,null,'Ville et pays','City and country'],
+  ['address','🏡 Adresse postale complète','🏡 Full postal address','text',1],
+  ['siret','🧾 Numéro SIRET ou d\'entreprise (si vous en avez un)','🧾 Business number (if you have one)','text']]},
+ {ic:'🌸', fr:'Votre personnalité', en:'Your personality', q:[
+  ['profile','🌸 Profil personnel : parlez-nous de vous','🌸 Personal profile: tell us about yourself','area',0,null,'Vos intérêts, vos loisirs, vos traits de personnalité, la musique que vous écoutez, ce que vous aimez manger, votre chanteur préféré… Un maximum de détails : le chat sur votre compte sera beaucoup plus convaincant.','Your interests, hobbies, personality traits, the music you listen to, what you like to eat, your favourite singer… As much detail as possible: chatting on your account will be far more convincing.'],
+  ['attitude','🤽‍♀️ Votre attitude : comment souhaitez-vous qu\'on parle en votre nom ?','🤽‍♀️ Your attitude: how should we speak on your behalf?','area',0,null,'Tout ce qu\'on doit savoir pour que la conversation vous ressemble. Ex. : pétillante, toujours taquine et blagueuse, mais parfois très sexy et très descriptive.','Everything we should know so the conversation sounds like you. E.g. bubbly, always teasing and joking, but sometimes very sexy and very descriptive.']]},
+ {ic:'🎀', fr:'Vous en détail', en:'You in detail', q:[
+  ['age','🎉 Âge','🎉 Age','auto'],['height','🎀 Taille','🎀 Height','text',0,null,'Ex. 1,65 m','E.g. 5\'5"'],['langs','💌 Langues parlées','💌 Languages spoken','text'],
+  ['orientation','🧸 Orientation sexuelle','🧸 Sexual orientation','text'],['shoe','👠 Pointure','👠 Shoe size','text'],['bra','💄 Taille du soutien-gorge','💄 Bra size','text'],
+  ['zodiac','⚖️ Signe du zodiaque','⚖️ Zodiac sign','text'],['origin','👀 D\'où venez-vous ?','👀 Where are you from?','text'],['color','🦄 Couleur préférée ?','🦄 Favourite colour?','text'],
+  ['uni','🎓 Êtes-vous allée à l\'université ? Quelle spécialisation ?','🎓 Did you go to university? What did you study?','text'],['kids','👶 Avez-vous des enfants ? Si oui, combien ?','👶 Do you have children? If so, how many?','text'],
+  ['pets','🐾 Avez-vous des animaux de compagnie ? Nom, espèce, âge ?','🐾 Do you have pets? Name, species, age?','text'],['sport','🏋️ Faites-vous du sport ?','🏋️ Do you do any sport?','text'],
+  ['travel','✈️ Quels endroits avez-vous visités ?','✈️ Which places have you visited?','text'],['relation','💍 Statut de relation public ?','💍 Public relationship status?','text'],['job','💼 Quel est votre travail en dehors d\'OnlyFans ?','💼 What is your job outside OnlyFans?','text']]},
+ {ic:'📸', fr:'Votre contenu', en:'Your content', q:[
+  ['content','📸 Quel type de contenu êtes-vous à l\'aise de partager ?','📸 What kind of content are you comfortable sharing?','chk',1,'content'],
+  ['limits','🚫 Ce que vous ne ferez jamais','🚫 What you will never do','area',0,null,'Vos limites : l\'agence et toute personne qui gère vos messages s\'engagent à les respecter (elles sont écrites dans votre contrat).','Your limits: the agency and anyone managing your messages commit to respecting them (they are written in your contract).'],
+  ['video','📹 Acceptez-vous les appels vidéo des fans d\'OF ?','📹 Do you accept video calls from OF fans?','radio',1,YN],
+  ['sexy','🔥 Quelle partie de votre corps trouvez-vous la plus sexy ?','🔥 Which part of your body do you find the sexiest?','text'],
+  ['look','✨ Comment décririez-vous le mieux votre apparence physique ?','✨ How would you best describe your physical appearance?','text'],
+  ['custom','🎨 Êtes-vous prête à faire des demandes personnalisées ?','🎨 Are you willing to do custom requests?','radio',0,YNM],
+  ['live','📱 Êtes-vous prête à passer en direct sur OF ou les réseaux sociaux ?','📱 Are you willing to go live on OF or social media?','radio',0,YNM],
+  ['featured','👥 Quelqu\'un apparaît-il dans votre contenu OF ? Si oui, son @ pour qu\'on le tague','👥 Does anyone appear in your OF content? If so, their @ so we can tag them','text']]},
+ {ic:'🔐', fr:'Vos accès', en:'Your access', q:[
+  ['creds','🔐 E-mail et mot de passe OnlyFans / plateforme privée','🔐 OnlyFans / private platform email and password','creds',1,null,'Rangés à part et protégés : ils n\'apparaissent jamais sur cette page, seule l\'agence peut les voir.','Stored separately and protected: they never appear on this page, only the agency can see them.']]},
+ {ic:'📝', fr:'Pour finir', en:'To finish', q:[
+  ['other','📝 Y a-t-il autre chose que vous souhaitez mentionner et que nous ne vous avons pas demandé ?','📝 Is there anything else you would like to mention that we didn\'t ask?','area'],
+  ['commit','✅ Je comprends que gagner beaucoup d\'argent demande un engagement important de ma part : du contenu et des publications régulières sur TikTok et Instagram.','✅ I understand that earning a lot of money requires a real commitment from me: regular content and posts on TikTok and Instagram.','agree',1]]}];
+const formOpts = (o, lang) => o === 'content' ? (lang === 'en' ? CONTENT_EN : CONTENT_FR) : (o || []).map(x => lang === 'en' ? x[1] : x[0]);
+// anciennes réponses (premier formulaire)
+const FORM_OLD = {ig:'Instagram',tt:'TikTok / autres réseaux',of:'Déjà sur OnlyFans',ofrev:'Revenus actuels',hours:'Temps disponible',passions:'Passions',goal:'Objectif de revenus',how:'Comment elle a connu l\'agence'};
+return { FORM, formOpts, FORM_OLD, build, SH, TOC, TERMS, termsOf, val, fmt, summary, diff, render, seal, splitDoc };
 })();
