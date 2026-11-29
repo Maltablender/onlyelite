@@ -1602,7 +1602,7 @@ function padInit(cv){ const ctx=cv.getContext('2d'); const fit=()=>{ const r=cv.
   cv.onpointerdown=e=>{ dn=true; last=P(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(!dn) return; const p=P(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last=p; any=true; }; cv.onpointerup=()=>{ dn=false; };
   return { empty:()=>!any, clear:()=>{ ctx.clearRect(0,0,cv.width,cv.height); any=false; }, png:()=>cv.toDataURL('image/png') }; }
 /* ---------- contrat de la modèle : rempli en direct par son formulaire, validé des deux côtés, modifiable, signé au doigt ---------- */
-let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=4',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
+let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=5',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
 let VIEW='home'; const CV={edit:false, sel:{}, diff:true, root:null, compact:false, st:null};
 const ctState=()=>{ if(!O) return ''; const c=O.ctr||{}; if(c.st) return c.st; if(O.signed_at) return 'signed'; if(O.contract) return 'sent'; if(O.form_at) return 'review'; return ''; };
 const ctAg=()=>((O&&O.tpl&&O.tpl.ag)||{legal:(O&&O.agency)||'Only Elite'});
