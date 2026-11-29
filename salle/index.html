@@ -1727,24 +1727,39 @@ function leave(){ if(window.OE_APP&&window.OE_APP.close) setTimeout(()=>{ try{ w
 let recOn=false;
 /* dans Only Elite : le script de l'appel est écrit par la dictée Whisper du logiciel (carte graphique), la reconnaissance de Chrome n'y existe pas */
 const WLANG={fr:'french',en:'english',es:'spanish',pt:'portuguese',it:'italian',de:'german',th:'thai',ru:'russian',ar:'arabic',tr:'turkish',nl:'dutch',ja:'japanese',ko:'korean',zh:'chinese',vi:'vietnamese',id:'indonesian',ms:'malay',tl:'tagalog',pl:'polish',ro:'romanian',uk:'ukrainian',hi:'hindi'};
+let ASRST='', ASRLOC=null;
+const asrSay=x=>{ ASRST=x||''; paintMine(); };
+/* secours : si le logiciel ne répond pas, la dictée Whisper tourne directement dans la salle */
+async function asrLocal(a,lang){ if(!ASRLOC) ASRLOC=(async()=>{ const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/dist/transformers.min.js'); T.env.allowLocalModels=false;
+    const gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter().catch(()=>null));
+    return T.pipeline('automatic-speech-recognition','onnx-community/whisper-base',gpu?{device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'}}:{device:'wasm',dtype:'q8'}); })().catch(e=>{ ASRLOC=null; throw e; });
+  const asr=await ASRLOC; const out=await asr(a,{language:lang,task:'transcribe'}); return {text:String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').trim()}; }
 function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks()[0]; if(!at) return; recOn=true;
-  const RATE=16000, ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:RATE}), src=ac.createMediaStreamSource(new MediaStream([at])), proc=ac.createScriptProcessor(4096,1,1), mute=ac.createGain(); mute.gain.value=0;
-  src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
-  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true; const lang=WLANG[String(ME.lang||'fr').slice(0,2)]||'french';
-  proc.onaudioprocess=e=>{ if(!alive||!ME.mic) return; const d=new Float32Array(e.inputBuffer.getChannelData(0)); let q=0; for(let i=0;i<d.length;i+=4) q+=d[i]*d[i]; const r=Math.sqrt(q/(d.length/4));
-    if(r<floor*2) floor=floor*.98+r*.02; const talk=r>Math.max(.01,floor*3); if(talk){ voiced+=d.length; quiet=0; } else quiet+=d.length/RATE*1000;
+  // le micro est lu à sa fréquence normale puis ramené à 16 kHz (ce qu'attend Whisper) : ça marche avec tous les micros
+  const RATE=16000, ac=new (window.AudioContext||window.webkitAudioContext)(), K=ac.sampleRate/RATE, src=ac.createMediaStreamSource(new MediaStream([at])), proc=ac.createScriptProcessor(4096,1,1), mute=ac.createGain(); mute.gain.value=0;
+  src.connect(proc); proc.connect(mute); mute.connect(ac.destination); ac.resume().catch(()=>{});
+  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true, errs=0, local=false, ready=false; const lang=WLANG[String(ME.lang||'fr').slice(0,2)]||'french';
+  const down=x=>{ if(K<=1.001) return new Float32Array(x); const n=Math.floor(x.length/K), o=new Float32Array(n); for(let i=0;i<n;i++){ const s0=Math.floor(i*K), s1=Math.min(x.length,Math.floor((i+1)*K)); let v=0; for(let j=s0;j<s1;j++) v+=x[j]; o[i]=v/Math.max(1,s1-s0); } return o; };
+  proc.onaudioprocess=e=>{ if(!alive||!ME.mic) return; const d=down(e.inputBuffer.getChannelData(0)); let q=0; for(let i=0;i<d.length;i+=2) q+=d[i]*d[i]; const r=Math.sqrt(q/Math.max(1,d.length/2));
+    if(r<floor*2) floor=floor*.98+r*.02; const talk=r>Math.max(.008,floor*3); if(talk){ voiced+=d.length; quiet=0; } else quiet+=d.length/RATE*1000;
     if(len||talk){ seg.push(d); len+=d.length; } };
   const flat=()=>{ const a=new Float32Array(len); let i=0; for(const c of seg){ a.set(c,i); i+=c.length; } return a; };
-  const run=async final=>{ if(busy||!len) return; busy=true; const n=len, a=flat();
-    try{ if(voiced>RATE*.25){ const r=await window.OE_APP.asr(a,lang); const t=String(r&&r.text||'').trim();
+  const ask=async a=>{ if(!local){ const r=await window.OE_APP.asr(a,lang); if(r&&r.err){ errs++; if(errs>=2||r.err==='noapp'){ local=true; asrSay(tr('La transcription passe en mode direct…','Switching transcription to direct mode…')); } throw new Error(r.err); } errs=0; return r; }
+    return asrLocal(a,lang); };
+  // on prépare le modèle tout de suite (la 1re fois il se télécharge), pour que les premiers mots s'écrivent sans attendre
+  (async()=>{ asrSay(tr('La transcription se prépare… (la toute 1re fois, ça peut prendre 1 à 2 minutes)','Getting transcription ready… (first time can take 1–2 minutes)'));
+    for(let k=0;k<4&&alive;k++){ try{ await ask(new Float32Array(RATE)); ready=true; asrSay(''); return; }catch(e){ asrSay(tr('La transcription se prépare encore…','Transcription still getting ready…')); await new Promise(r=>setTimeout(r,2500)); } }
+    if(alive) asrSay(tr('La transcription n\'a pas pu démarrer. Coupe et rallume ton micro pour réessayer.','Transcription could not start. Turn your mic off and on to retry.')); })();
+  const run=async final=>{ if(busy||!len||!ready) return; busy=true; const n=len, a=flat();
+    try{ if(voiced>RATE*.25){ const r=await ask(a); const t=String(r&&r.text||'').trim();
         if(final){ if(t) sendLine(t); MYLIVE={text:'',at:Date.now()}; bcast('live',{who:ME.name,text:''}); }
         else if(t){ MYLIVE={text:t,at:Date.now()}; bcast('live',{who:ME.name,text:t}); }
-        paintMine(); if(TAB==='tx') paintTx(); } }catch(_){ }
+        if(ASRST&&t) ASRST=''; paintMine(); if(TAB==='tx') paintTx(); } }catch(_){ }
     if(final){ const rest=flat().subarray(n); seg=rest.length?[rest.slice()]:[]; len=rest.length; voiced=0; }
     busy=false; };
   const iv=setInterval(()=>{ if(!alive) return; if(!len) return;
     if(voiced<RATE*.2&&quiet>1600){ seg=[]; len=0; voiced=0; return; }
-    if((quiet>650&&voiced>RATE*.25)||len>RATE*14) run(true); else if(voiced>RATE*.25) run(false); },800);
+    if((quiet>650&&voiced>RATE*.25)||len>RATE*14) run(true); else if(voiced>RATE*.25) run(false); },700);
   REC={ stop(){ alive=false; clearInterval(iv); try{ src.disconnect(); proc.disconnect(); }catch(_){ } ac.close().catch(()=>{}); } }; }
 function startRec(){ if(window.OE_APP&&window.OE_APP.asr) return startRecW(); if(!SR){ if(!startRec.warned){ startRec.warned=1; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } return; } if(recOn||!ME.mic) return; recOn=true;
   REC=new SR(); REC.lang=ME.lang; REC.continuous=true; REC.interimResults=true;
@@ -1767,7 +1782,7 @@ let mineRaf=0; function paintMine(){ if(mineRaf) return; mineRaf=requestAnimatio
 function paintMine0(){ const m=$('#mineT'); if(!m) return; if(!ME.mic){ m.className='ph'; m.textContent=tr('Micro coupé','Mic off'); return; }
   const mine=LINES.filter(x=>x.me).slice(-2).filter(x=>Date.now()-Date.parse(x.at)<12000).map(x=>esc(x.text));
   const live=MYLIVE.text&&Date.now()-MYLIVE.at<6000?`<span class="it">${esc(MYLIVE.text)}</span>`:'';
-  if(!mine.length&&!live){ if(!m.classList.contains('ph')){ m.className='ph'; m.textContent=tr('Parle : tes mots s\'écrivent ici.','Speak: your words appear here.'); } return; }
+  if(!mine.length&&!live){ const ph=ASRST||tr('Parle : tes mots s\'écrivent ici.','Speak: your words appear here.'); if(!m.classList.contains('ph')||m.textContent!==ph){ m.className='ph'; m.textContent=ph; } return; }
   m.className=''; m.innerHTML=[...mine,live].filter(Boolean).join(' '); }
 function paintCC(){ const cc=$('#cc'); if(!cc) return; const now=Date.now(); [...LIVE.entries()].forEach(([k,v])=>{ if(now-v.at>7000 || (!v.text)) LIVE.delete(k); });
   cc.innerHTML=[...LIVE.values()].slice(-3).map(v=>`<div><b>${esc(v.who)}</b> ${esc(v.tr||v.text)}${v.tr?`<small>${esc(v.text)}</small>`:''}</div>`).join(''); }
