@@ -595,6 +595,7 @@ html.fdr .oe-amb{display:block!important}
 @media (max-width:560px){.rdv{flex-wrap:wrap}.rdv-b{width:100%;text-align:center}}
 .dsec.vt{color:#a9b7ff}
 .tk.vtd .bx{border-color:#1b3bff}.tk.vtd.done{opacity:.55}.tk.vtd.done .tx span{text-decoration:line-through}
+.pz-va{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 16px;border-radius:12px;border:1px solid rgba(178,106,0,.35);background:rgba(178,106,0,.08);font-size:13.5px;line-height:1.45}.pz-va b{font-size:14px}.pz-va span{opacity:.8}
 </style>
 </head>
 <body>
@@ -1852,7 +1853,17 @@ function paintDay(main){ const L=todayTodo(), todo=L.filter(x=>!x.done), done=L.
 }
 // compte à rebours des pauses (sans tout redessiner)
 setInterval(()=>{ if(S.tab!=='day' || S.anim) return; let due=false; document.querySelectorAll('[data-until],[data-cd]').forEach(e=>{ const left=+(e.dataset.until||e.dataset.cd)-Date.now(); if(left<=0) due=true; else if(e.dataset.until) e.textContent=fmtDur(left); }); if(due){ const m=$('#main'); if(m) paintDay(m); } }, 15000);
-function paint(){ fixTab(); paintNav(); const main=$('#main'), me=S.me;
+// modèle en pause (décidé par le fondateur) : ses comptes, ses tâches et son contenu disparaissent jusqu'à la reprise
+function vaPause(me){ if(!me) return me; const P=new Map((me.paused||[]).map(x=>[x.model,x.name||''])); me.pausedNames=[]; if(!P.size||me.role==='founder') return me;
+  const off=a=>a&&P.has(a.model); const acc=me.accounts||[]; const gone=new Set(acc.filter(off).map(a=>a.handle));
+  me.pausedNames=[...new Set(acc.filter(off).map(a=>a.model_name||P.get(a.model)).concat((me.resources||[]).filter(r=>P.has(r.model)).map(r=>r.name||P.get(r.model))).filter(Boolean))];
+  me.handles=(me.handles||[]).filter(h=>!gone.has(h)); me.accounts=acc.filter(a=>!off(a)); me.resources=(me.resources||[]).filter(r=>!P.has(r.model)); return me; }
+function pzNote(){ const me=S.me||{}, main=$('#main'); if(!main) return; let n=document.getElementById('oePz'); const L=me.pausedNames||[];
+  if(!L.length){ if(n) n.remove(); return; } if(!n||n.parentNode!==main){ if(n) n.remove(); n=document.createElement('div'); n.id='oePz'; n.className='pz-va'; main.prepend(n); }
+  n.innerHTML=`<b>⏸ ${esc(L.join(', '))} ${L.length>1?'sont':'est'} en pause</b><span>Ses comptes, ses tâches et son contenu sont masqués. Tout revient tout seul dès que ton responsable la remet en route.</span>`; }
+function paint(){ paint0(); pzNote(); }
+{ const f0=paintDay; paintDay=function(m){ f0(m); pzNote(); }; }
+function paint0(){ fixTab(); paintNav(); const main=$('#main'), me=S.me;
   if(S.tab==='boss'){ paintBoss(main); return; }
   if(S.tab==='day'){ paintDay(main); return; }
   if(S.tab==='msg'){ main.innerHTML=`<section class="chat"><div class="chat-h"><button class="chsel" type="button" id="chs">Chat ${esc(chName(S.ch))} <span style="font-size:10px">▾</span></button><span class="live"><b></b>En direct</span></div><div class="msgs" id="msgs"></div>
@@ -2123,10 +2134,10 @@ function credForm(h, c){ const m=document.createElement('div'); m.className='mod
     if(!ok) return toast('Enregistrement impossible.'); m.remove(); await refresh(); toast('Identifiants enregistrés 🔒'); }; }
 // badges et flamme envoyés au fondateur (affichés à côté de ton nom dans son chat)
 let statSig=''; function pushStats(){ try{ if(!S.me || isF()) return; const st=OEFX.stats(S.me.member||K, streak()); const sg=JSON.stringify(st); if(sg===statSig) return; statSig=sg; rpc('va_set_stats',{t:K, ...st}).catch(()=>{ statSig=''; }); }catch(_){ } }
-async function refresh(){ pullExtra(); try{ const me=await rpc('va_me',{t:K}); if(!me){ try{ localStorage.removeItem(KEY); }catch(_){ } return noKey('Ce code n\'est plus actif. Demande ton nouveau code à ton responsable.'); } S.me=me; if(S.anim) return; if(!(me.chans||[]).some(c=>c.id===S.ch)) S.ch=((me.chans||[]).find(c=>c.id!=='all')||(me.chans||[])[0]||{}).id||'all'; if(S.tab==='boss') paintNav(); else if(S.tab!=='msg') paint(); else { paintNav(); const b=$('#chs'); if(b) b.firstChild.textContent='Chat '+chName(S.ch)+' '; } }catch(_){ } }
+async function refresh(){ pullExtra(); try{ const me=vaPause(await rpc('va_me',{t:K})); if(!me){ try{ localStorage.removeItem(KEY); }catch(_){ } return noKey('Ce code n\'est plus actif. Demande ton nouveau code à ton responsable.'); } S.me=me; if(S.anim) return; if(!(me.chans||[]).some(c=>c.id===S.ch)) S.ch=((me.chans||[]).find(c=>c.id!=='all')||(me.chans||[])[0]||{}).id||'all'; if(S.tab==='boss') paintNav(); else if(S.tab!=='msg') paint(); else { paintNav(); const b=$('#chs'); if(b) b.firstChild.textContent='Chat '+chName(S.ch)+' '; } }catch(_){ } }
 let started=false;
 async function boot(){ if(!K) return noKey(); app.innerHTML='<div class="spin"></div>';
-  let me; try{ me=await rpc('va_me',{t:K}); }catch(e){ return noKey('Connexion impossible pour l\'instant. Vérifie ta connexion internet et réessaie.'); }
+  let me; try{ me=vaPause(await rpc('va_me',{t:K})); }catch(e){ return noKey('Connexion impossible pour l\'instant. Vérifie ta connexion internet et réessaie.'); }
   if(!me){ try{ localStorage.removeItem(KEY); }catch(_){ } return noKey('Ce code n\'est plus actif. Demande ton nouveau code à ton responsable.'); }
   S.me=me; if(rdvGo(location.hash)) return; if(!(me.chans||[]).some(c=>c.id===S.ch)) S.ch=((me.chans||[]).find(c=>c.id!=='all')||(me.chans||[])[0]||{}).id||'all';
   pullExtra(); addMsgs(await rpc('va_msgs',{t:K, after:0}).catch(()=>[])); shell(); paint();
