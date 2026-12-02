@@ -1,5 +1,0 @@
-/sw.js
-  Cache-Control: no-cache
-  Service-Worker-Allowed: /
-/favicon.ico
-  Cache-Control: no-store
