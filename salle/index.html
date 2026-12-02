@@ -1489,6 +1489,8 @@ label.f{display:block;margin:14px 0}label.f>span{display:block;font-size:13px;fo
 .fsec .miss{background:rgba(207,46,46,.05);padding:10px 12px;margin-left:-12px!important;margin-right:-12px!important;box-shadow:inset 3px 0 0 var(--er)}.fsec .miss .fq{color:var(--er)}
 #fm>.err,#fmS>.err{margin:4px 0 10px}#fm>[data-send],#fmS>[data-send]{width:100%;height:52px;font-size:16px}
 @media (max-width:640px){.fsec{padding:4px 16px 12px;border-radius:14px}.crg{grid-template-columns:1fr}.fsh b{font-size:20px}}
+.ivs{display:flex;flex-direction:column;gap:8px}.ivc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.ivc.off{opacity:.55}.ivc>div:first-child{flex:1;min-width:0}.ivc b{display:block;font-size:15px}.ivc small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.ivm{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ivm small.ok{color:var(--ok)}.ivm small.er{color:var(--er)}
+@media (max-width:560px){.ivc{flex-wrap:wrap}.ivc .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -1552,8 +1554,9 @@ function home(){ VIEW='home'; CV.edit=false; if(!O){ app.innerHTML=`<div class="
    ${(()=>{ const st=ctState(), S2={'':[tr('Il se remplit avec ton formulaire','It fills in with your form'),''],review:[tr('En cours de validation par l\'agence','Being reviewed by the agency'),''],changes:[tr('Tes modifications sont envoyées','Your changes have been sent'),''],sent:[tr('Validé par l\'agence : à toi de le valider','Approved by the agency: your turn'),'hot'],to_sign:[tr('À signer avec ton doigt','To sign with your finger'),'hot'],signed:[tr('Signé par toi, l\'agence signe à son tour','Signed by you, the agency signs next'),''],done:[tr('Signé par toi et par l\'agence','Signed by you and the agency'),'']}[st]||['',''];
      return `<button class="step${st==='done'?' done':''}${S2[1]?' hot':''}" data-go="contract"><i>${st==='done'?'✓':'2'}</i><span><b>${esc(t('contract'))}</b><small>${esc(S2[0])}</small></span>${S2[1]?'<span class="nw"></span>':''}<span class="go">${ic('chev')}</span></button>`; })()}
    <button class="step${tk.length&&dn===tk.length?' done':''}" data-go="tasks"><i>${tk.length&&dn===tk.length?'✓':'3'}</i><span><b>${esc(t('tasks'))}</b><small>${dn}/${tk.length} · ${esc(t('tasksS'))}</small></span><span class="go">${ic('chev')}</span></button>
+   ${(O.invoices||[]).length?(()=>{ const due=(O.invoices||[]).filter(x=>x.kind==='facture'&&x.status==='émise'); return `<button class="step${due.length?' hot':''}" data-go="invoices"><i>€</i><span><b>${tr('Mes factures','My invoices')}</b><small>${due.length?tr(`${due.length} à régler`,`${due.length} to pay`):tr('Tout est réglé','All paid')}</small></span>${due.length?'<span class="nw"></span>':''}<span class="go">${ic('chev')}</span></button>`; })():''}
    <p class="muted" style="margin-top:22px">${esc(O.agency||'Only Elite')} · ${L==='en'?'This link is personal: do not share it.':'Ce lien est personnel : ne le partage pas.'}</p></div>`;
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({form:formView, contract:contractView, tasks:tasksView})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({form:formView, contract:contractView, tasks:tasksView, invoices:invoicesView})[b.dataset.go]());
   (window.requestIdleCallback||setTimeout)(()=>ctLib().catch(()=>{}));
   const gc=$('#goCall'); if(gc) gc.onclick=()=>{ location.hash=`r=${O.push.room}&m=${TOK}`; location.reload(); }; }
 /* ---------- formulaire d'intégration (questions partagées avec le logiciel : contrat.js) ---------- */
@@ -1602,7 +1605,7 @@ function padInit(cv){ const ctx=cv.getContext('2d'); const fit=()=>{ const r=cv.
   cv.onpointerdown=e=>{ dn=true; last=P(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(!dn) return; const p=P(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last=p; any=true; }; cv.onpointerup=()=>{ dn=false; };
   return { empty:()=>!any, clear:()=>{ ctx.clearRect(0,0,cv.width,cv.height); any=false; }, png:()=>cv.toDataURL('image/png') }; }
 /* ---------- contrat de la modèle : rempli en direct par son formulaire, validé des deux côtés, modifiable, signé au doigt ---------- */
-let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=6',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
+let CTL=null; const ctLib=()=>CTL||(CTL=new Promise((ok,ko)=>{ if(window.OE_CONTRACT) return ok(window.OE_CONTRACT); const s=document.createElement('script'); s.src=new URL('contrat.js?v=7',location.href).href; s.onload=()=>ok(window.OE_CONTRACT); s.onerror=()=>{ CTL=null; ko(new Error(tr('Connexion impossible : réessaie.','Connection failed: try again.'))); }; document.head.append(s); }));
 let VIEW='home'; const CV={edit:false, sel:{}, diff:true, root:null, compact:false, st:null};
 const ctState=()=>{ if(!O) return ''; const c=O.ctr||{}; if(c.st) return c.st; if(O.signed_at) return 'signed'; if(O.contract) return 'sent'; if(O.form_at) return 'review'; return ''; };
 const ctAg=()=>((O&&O.tpl&&O.tpl.ag)||{legal:(O&&O.agency)||'Only Elite'});
@@ -1728,10 +1731,14 @@ function printContract(){ const html=ctSealed()+'<script>setTimeout(()=>print(),
 function onUpdate(prev){ const st=ctState(); const ch=prev!==st;
   if(ch){ const M={sent:tr('L\'agence a validé ton contrat','The agency approved your contract'),done:tr('Ton contrat est signé par l\'agence','Your contract is signed by the agency'),review:tr('Ton contrat a été mis à jour','Your contract was updated')}; if(M[st]) ctNotify(M[st],tr('Ouvre ton espace pour le voir.','Open your space to see it.')); }
   if(VIEW==='contract'&&CV.root&&document.body.contains(CV.root)){ if(CV.edit&&!ch) return; if(CV.edit){ CV.edit=false; CV.sel={}; } ctrUI(CV.root,CV.compact); return; }
-  if(VIEW==='home') home(); if(VIEW==='tasks') tasksView(); }
+  if(VIEW==='home') home(); if(VIEW==='tasks') tasksView(); if(VIEW==='invoices') invoicesView(); }
 
 function tasksHTML(now){ const tk=O.tasks||[]; return tk.map((x,i)=>`${x.p&&(!i||x.p!==tk[i-1].p)?`<p class="tph">${esc(x.p)}<span>${tk.filter(y=>y.p===x.p&&y.done).length}/${tk.filter(y=>y.p===x.p).length}</span></p>`:''}<label class="task${now===i?' now':''}"><input type="checkbox" data-ti="${i}" ${x.done?'checked':''}><span>${esc(x.t)}${now===i?`<span class="tag">${esc(t('now'))}</span>`:''}${x.d?`<br><small class="muted">${esc(x.d)}</small>`:''}</span></label>`).join('')||'<p class="muted">—</p>'; }
 function bindTasks(root, re){ root.querySelectorAll('[data-ti]').forEach(c=>c.onchange=async()=>{ try{ await rpc('onb_task',{t:TOK,i:+c.dataset.ti,d:c.checked}); O=await rpc('onb_get',{t:TOK}); if(re) re(); }catch(e){ toast(e.message); c.checked=!c.checked; } }); }
+function invoicesView(){ VIEW='invoices'; window.scrollTo(0,0); const L2=O.invoices||[], E=v=>(+v).toLocaleString(L==='en'?'en-GB':'fr-FR',{style:'currency',currency:'EUR'}), D=d=>d?new Date(d+'T12:00:00').toLocaleDateString(L==='en'?'en-GB':'fr-FR',{day:'numeric',month:'long',year:'numeric'}):'—';
+  app.innerHTML=`<div class="wrap cw"><button class="back" id="bk">${esc(t('back'))}</button><h1>${tr('Mes factures','My invoices')}</h1><p class="lede">${tr('La part de l\'agence, toutes les deux semaines, calculée avec ton contrat. Tes revenus arrivent toujours directement sur ton compte.','The agency\'s share, every two weeks, calculated from your contract. Your earnings always go straight to your account.')}</p>
+   <div class="ivs">${L2.map((x,k)=>{ const due=x.kind==='facture'&&x.status==='émise', late=due&&x.due_at&&x.due_at<new Date().toISOString().slice(0,10); return `<div class="ivc${x.status==='annulée'?' off':''}"><div><b>${esc(x.number)}</b><small>${x.kind==='avoir'?tr('Avoir','Credit note'):tr('Facture','Invoice')}${x.period?` · ${D(x.period.from)} → ${D(x.period.to)}`:''}</small></div><div class="ivm">${x.kind==='avoir'?'−':''}${E(x.total_ttc)}<small class="${x.status==='payée'?'ok':late?'er':''}">${x.status==='payée'?tr('Réglée','Paid'):x.status==='annulée'?tr('Annulée','Cancelled'):x.kind==='avoir'?'':late?tr('En retard','Overdue'):tr('À régler avant le ','To pay by ')+D(x.due_at)}</small></div><button class="btn sm" data-iv="${k}">${ic('doc')}${tr('Ouvrir','Open')}</button></div>`; }).join('')||`<p class="muted">${tr('Aucune facture pour l\'instant.','No invoices yet.')}</p>`}</div></div>`;
+  $('#bk').onclick=home; app.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ const x=L2[+b.dataset.iv]; const w=window.open('','_blank'); if(w){ w.document.write(x.html); w.document.close(); } else { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([x.html],{type:'text/html'})); a.download=x.number+'.html'; document.body.append(a); a.click(); setTimeout(()=>a.remove(),3000); } }); }
 function tasksView(){ VIEW='tasks'; app.innerHTML=`<div class="wrap"><button class="back" id="bk">${esc(t('back'))}</button><h1>${esc(t('tasks'))}</h1><div class="card" id="tk">${tasksHTML()}</div></div>`; $('#bk').onclick=home; bindTasks($('#tk'), tasksView); }
 
 /* ---------- appel vidéo : grille, rail à droite (toi + script + trame + notes), barre d'actions ---------- */
@@ -2238,7 +2245,7 @@ function joinCam(getF,setF){ T0=Date.now();
 
 (async()=>{ await loadOnb();
   if(ROOM) return lobby();
-  if(TOK){ home(); const sig=()=>JSON.stringify([O&&O.push,ctState(),O&&O.ctr&&O.ctr.v,O&&!!O.ag_sign,O&&O.contract_sha]);
+  if(TOK){ home(); const sig=()=>JSON.stringify([O&&O.push,ctState(),O&&O.ctr&&O.ctr.v,O&&!!O.ag_sign,O&&O.contract_sha,O&&(O.invoices||[]).map(x=>x.id+x.status).join()]);
     if(sb){ sb.channel('oe-onb-'+TOK).on('broadcast',{event:'push'},async()=>{ const p=ctState(), s0=sig(); await loadOnb(); if(sig()!==s0) onUpdate(p); }).subscribe(); }
     setInterval(async()=>{ if(document.hidden&&Math.random()<.5) return; const p=ctState(), s0=sig(); await loadOnb(); if(sig()!==s0) onUpdate(p); },12000); return; }
   app.innerHTML=`<div class="wrap">${brandHTML()}<h1>${esc(t('bad'))}</h1></div>`; })();
