@@ -1946,7 +1946,7 @@ function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks(
   // le micro est lu à sa fréquence normale puis ramené à 16 kHz (ce qu'attend Whisper) : ça marche avec tous les micros
   const RATE=16000, ac=new (window.AudioContext||window.webkitAudioContext)(), K=ac.sampleRate/RATE, src=ac.createMediaStreamSource(new MediaStream([at])), proc=ac.createScriptProcessor(4096,1,1), mute=ac.createGain(); mute.gain.value=0;
   src.connect(proc); proc.connect(mute); mute.connect(ac.destination); ac.resume().catch(()=>{});
-  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true, errs=0, local=false, ready=false; const lang=ME.lang==='auto'?null:(WLANG[String(ME.lang||'fr').slice(0,2)]||'french');
+  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true, errs=0, local=false, ready=false, lastI=0, slowT=0, lastDone=0; const lang=ME.lang==='auto'?null:(WLANG[String(ME.lang||'fr').slice(0,2)]||'french');
   const down=x=>{ if(K<=1.001) return new Float32Array(x); const n=Math.floor(x.length/K), o=new Float32Array(n); for(let i=0;i<n;i++){ const s0=Math.floor(i*K), s1=Math.min(x.length,Math.floor((i+1)*K)); let v=0; for(let j=s0;j<s1;j++) v+=x[j]; o[i]=v/Math.max(1,s1-s0); } return o; };
   proc.onaudioprocess=e=>{ if(!alive||!ME.mic) return; const d=down(e.inputBuffer.getChannelData(0)); let q=0; for(let i=0;i<d.length;i+=2) q+=d[i]*d[i]; const r=Math.sqrt(q/Math.max(1,d.length/2));
     if(r<floor*2) floor=floor*.98+r*.02; const talk=r>Math.max(.008,floor*3); if(talk){ voiced+=d.length; quiet=0; } else quiet+=d.length/RATE*1000;
@@ -1958,8 +1958,10 @@ function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks(
   (async()=>{ asrSay(tr('La transcription se prépare… (la toute 1re fois, ça peut prendre 1 à 2 minutes)','Getting transcription ready… (first time can take 1–2 minutes)'));
     for(let k=0;k<4&&alive;k++){ try{ await ask(new Float32Array(RATE)); ready=true; asrSay(''); return; }catch(e){ asrSay(tr('La transcription se prépare encore…','Transcription still getting ready…')); await new Promise(r=>setTimeout(r,2500)); } }
     if(alive) asrSay(tr('La transcription n\'a pas pu démarrer. Coupe et rallume ton micro pour réessayer.','Transcription could not start. Turn your mic off and on to retry.')); })();
-  const run=async final=>{ if(busy||!len||!ready) return; busy=true; const n=len, a=flat();
-    try{ if(voiced>RATE*.25){ const r=await ask(a); const t=String(r&&r.text||'').trim();
+  const run=async final=>{ if(busy||!len||!ready) return; busy=true; const n=len, a=flat(); if(!final) lastI=Date.now();
+    try{ if(voiced>RATE*.25){ const t0=performance.now(); const r=await ask(a); const dt=performance.now()-t0; lastDone=Date.now();
+        // ordinateur lent : on garde seulement les phrases finies pendant 30 s (les sous-titres en cours de phrase mettent la carte graphique à genoux)
+        if(dt>1400) slowT=Date.now()+30000; const t=String(r&&r.text||'').trim();
         if(final){ if(t) sendLine(t); MYLIVE={text:'',at:Date.now()}; bcast('live',{who:ME.name,text:''}); }
         else if(t){ MYLIVE={text:t,at:Date.now()}; bcast('live',{who:ME.name,text:t}); }
         if(ASRST&&t) ASRST=''; paintMine(); if(TAB==='tx') paintTx(); } }catch(_){ }
@@ -1967,7 +1969,7 @@ function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks(
     busy=false; };
   const iv=setInterval(()=>{ if(!alive) return; if(!len) return;
     if(voiced<RATE*.2&&quiet>1600){ seg=[]; len=0; voiced=0; return; }
-    if((quiet>650&&voiced>RATE*.25)||len>RATE*14) run(true); else if(voiced>RATE*.25) run(false); },700);
+    if((quiet>650&&voiced>RATE*.25)||len>RATE*14) run(true); else if(voiced>RATE*.5&&Date.now()>slowT&&Date.now()-lastI>2200&&Date.now()-lastDone>600) run(false); },350);
   REC={ stop(){ alive=false; clearInterval(iv); try{ src.disconnect(); proc.disconnect(); }catch(_){ } ac.close().catch(()=>{}); } }; }
 function startRec(){ if(window.OE_APP&&window.OE_APP.asr) return startRecW(); if(!SR){ if(!startRec.warned){ startRec.warned=1; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } return; } if(recOn||!ME.mic) return; recOn=true;
   REC=new SR(); REC.lang=ME.lang; REC.continuous=true; REC.interimResults=true;
