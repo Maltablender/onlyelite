@@ -1981,21 +1981,21 @@ function stopRec(){ recOn=false; try{ REC&&REC.stop(); }catch(_){ } MYLIVE={text
 /* ---------- traduction automatique : la langue de chaque phrase est détectée, puis traduite dans la langue de chacun ---------- */
 const GTC=new Map(); let GTN=0; const GTQ=[];
 const gtRun=()=>{ while(GTN<4&&GTQ.length){ const j=GTQ.shift(); GTN++; j().finally(()=>{ GTN--; gtRun(); }); } };
-function gt(text,tl){ const q=String(text||'').trim(); if(!q) return Promise.resolve({t:'',src:tl}); const k=tl+'|'+q; if(GTC.has(k)) return GTC.get(k);
-  const p=new Promise((ok,ko)=>{ GTQ.push(async()=>{ try{ const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(q.slice(0,1800))); if(!r.ok) throw new Error('tr '+r.status); const j=await r.json(); ok({t:(j[0]||[]).map(x=>x&&x[0]||'').join('').trim(),src:String(j[2]||'').slice(0,2)}); }catch(e){ GTC.delete(k); ko(e); } }); gtRun(); });
+let GTOFF=0; function gt(text,tl){ const q=String(text||'').trim(); if(!q) return Promise.resolve({t:'',src:tl}); if(Date.now()<GTOFF) return Promise.reject(new Error('pause')); const k=tl+'|'+q; if(GTC.has(k)) return GTC.get(k);
+  const p=new Promise((ok,ko)=>{ GTQ.push(async()=>{ try{ const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(q.slice(0,1800))); if(!r.ok){ GTOFF=Date.now()+60000; throw new Error('tr '+r.status); } const j=await r.json(); ok({t:(j[0]||[]).map(x=>x&&x[0]||'').join('').trim(),src:String(j[2]||'').slice(0,2)}); }catch(e){ if(!/^tr /.test(e.message||'')) GTOFF=Date.now()+60000; GTC.delete(k); ko(e); } }); gtRun(); });
   GTC.set(k,p); if(GTC.size>600) GTC.delete(GTC.keys().next().value); return p; }
 const sameL=(a,b)=>String(a||'').slice(0,2)===String(b||'').slice(0,2);
 // une phrase reçue : traduite dans ta langue si elle n'y est pas déjà
-async function ensureTr(l){ const me=myL(); if(!l||!l.text||l.me||(l.tr&&l.tr[me])||l._trk===me) return; l._trk=me;
+async function ensureTr(l){ const me=myL(); if(!l||!l.text||l.me||(l.tr&&l.tr[me])||l._trk===me||(l.tr&&sameL(l.lang,me))) return; l._trk=me;
   try{ const r=await gt(l.text,me); if(r.src) l.src=r.src; if(r.t&&!sameL(r.src,me)&&r.t.toLowerCase()!==l.text.toLowerCase()) l.tr={...(l.tr||{}),[me]:r.t}; const lv=LIVE.get('L'+l.id); if(lv&&l.tr&&l.tr[me]) lv.tr=l.tr[me]; paintCC(); if(TAB==='tx') paintTx(); }catch(_){ l._trk=''; } }
 // ce qui est en train d'être dit : sous-titres traduits pendant que la personne parle
-const LVT=new Map(); function liveTr(from){ const v=LIVE.get(from); if(!v||!v.text) return; const me=myL(), z=LVT.get(from)||{at:0,t:0}; if(Date.now()-z.at<700){ clearTimeout(z.t); z.t=setTimeout(()=>liveTr(from),720); LVT.set(from,z); return; } z.at=Date.now(); LVT.set(from,z); const txt=v.text;
+const LVT=new Map(); function liveTr(from){ const v=LIVE.get(from); if(!v||!v.text) return; const me=myL(), z=LVT.get(from)||{at:0,t:0}; const last=[...LINES].reverse().find(x=>x.who===v.who&&!x.me&&x.tr); if(last&&sameL(last.lang,me)) return; if(Date.now()-z.at<2500){ clearTimeout(z.t); z.t=setTimeout(()=>liveTr(from),2520); LVT.set(from,z); return; } z.at=Date.now(); LVT.set(from,z); const txt=v.text;
   gt(txt,me).then(r=>{ const w=LIVE.get(from); if(!w||w.text!==txt) return; w.tr=r.t&&!sameL(r.src,me)?r.t:''; paintCC(); if(TAB==='tx') paintTx(); }).catch(()=>{}); }
 // ta phrase : enregistrée avec sa vraie langue et ses traductions, pour le script et le résumé
 async function persistTr(l){ try{ const tg=[...new Set(['fr','en',...others().map(x=>x.lang==='auto'?'fr':String(x.lang||'').slice(0,2))].filter(x=>/^[a-z]{2}$/.test(x)))]; const out={}; let src='';
   await Promise.all(tg.map(async x=>{ const r=await gt(l.text,x); if(r.src) src=r.src; if(r.t&&!sameL(r.src,x)) out[x]=r.t; }));
   if(src) l.lang=src; if(Object.keys(out).length||src){ l.tr={...(l.tr||{}),...out}; await rpc('call_line_tr',{r:ROOM,p_id:l.id,p_lang:src||l.lang,p_tr:out}); bcast('line_tr',{id:l.id,lang:src,tr:out}); } }catch(_){ } }
-async function sendLine(text){ const targets=[...new Set(['fr', ...others().map(x=>String(x.lang||'').slice(0,2))])];
+async function sendLine(text){ const targets=[...new Set(['fr','en', ...others().map(x=>x.lang==='auto'?'fr':String(x.lang||'').slice(0,2))].filter(x=>/^[a-z]{2}$/.test(x)))];
   const tmp={id:'tmp'+Date.now(),who:ME.name,lang:myL(),text,at:new Date().toISOString(),me:true}; LINES.push(tmp); if(TAB==='tx') paintTx(); paintMine();
   try{ const l=CI&&CI.ai ? await ai({op:'line',room:ROOM,who:ME.name,lang:ME.lang,text,targets}) : await rpc('call_line',{r:ROOM,p_who:ME.name,p_lang:myL(),p_text:text}).then(x=>({id:x&&x.id,who:ME.name,lang:myL(),text,tr:null,at:tmp.at}));
     if(l&&l.id){ if(LINES.some(x=>x.id===l.id)) LINES=LINES.filter(x=>x!==tmp); else Object.assign(tmp,{...l,me:true}); paintCC(); if(TAB==='tx') paintTx(); paintMine(); bcast('line',l); if(!(l.tr&&Object.keys(l.tr).length)) persistTr(LINES.find(x=>x.id===l.id)||tmp); } else { LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }catch(e){ console.warn(e); LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }
