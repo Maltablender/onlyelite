@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Only Elite · Le logiciel des agences OFM</title>
+<meta name="description" content="Only Elite : l'OS des agences OFM. Liste du jour pour tes VA, warm-up guidés, relances en un geste et notifications sur ton téléphone. 59 € par mois.">
+<meta name="theme-color" content="#050403">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#050403;--text:#f6efe0;--muted:#b3a689;--dim:#7f7458;--gold:#e9c46a;--hi:#fff1c8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--gold)}a:hover{color:var(--hi)}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,30px) scale(1.12)}100%{transform:translate(0,0) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinR{to{transform:rotate(-360deg)}}
+@keyframes sheen{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes ticker{to{transform:translateX(-50%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(110,231,160,.55)}100%{box-shadow:0 0 0 9px rgba(110,231,160,0)}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@keyframes stack{0%,8%{opacity:0;transform:translateY(-20px) scale(.95)}14%,100%{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(-4deg)}}
+.gold{background:linear-gradient(100deg,#8a6420 0%,#f7e3a3 30%,#d4a640 55%,#fff4cf 75%,#b8862c 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+.glass{background:linear-gradient(180deg,rgba(28,24,17,.72),rgba(12,10,7,.8));border:1px solid rgba(233,196,106,.14);box-shadow:inset 0 1px 0 rgba(255,241,200,.06),0 30px 80px rgba(0,0,0,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.wrap{position:relative;max-width:1160px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bg .orb{position:absolute;width:1000px;height:1000px;left:50%;top:-560px;margin-left:-500px;border-radius:50%;background:radial-gradient(circle,rgba(233,196,106,.26),transparent 60%);filter:blur(30px);animation:drift 20s ease-in-out infinite}
+.bg .grid{position:absolute;inset:0;height:1100px;background-image:linear-gradient(rgba(233,196,106,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(233,196,106,.04) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 10%,#000 15%,transparent 65%);mask-image:radial-gradient(ellipse at 50% 10%,#000 15%,transparent 65%)}
+.st{position:absolute;border-radius:50%;background:#fff1c8;box-shadow:0 0 6px #e9c46a}
+header.top{display:flex;align-items:center;gap:16px;padding:22px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}.logo i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#fff1c8,#d4a640 50%,#7a5518)}.logo b{font:500 italic 22px 'Bodoni Moda',serif}
+header nav{margin-left:auto;display:flex;gap:24px;align-items:center;font-size:14.5px;flex-wrap:wrap}header nav a{color:var(--muted);text-decoration:none}header nav a.lg{color:var(--text);font-weight:600;padding:9px 16px;border-radius:12px;border:1px solid rgba(233,196,106,.3)}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:16px;background:linear-gradient(180deg,#fff1c8,#e9c46a 40%,#c99a3a);color:#1b1306!important;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 18px 50px rgba(212,166,64,.35),inset 0 1px 0 rgba(255,255,255,.7);transition:.2s;border:0;cursor:pointer;font-family:inherit}.cta:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.cta.off{filter:grayscale(.5) brightness(.8);cursor:not-allowed}
+.ghost{display:inline-flex;align-items:center;min-height:58px;padding:0 24px;border-radius:16px;border:1px solid rgba(233,196,106,.3);color:var(--text);text-decoration:none;font-weight:500}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding:80px 0 30px}
+.pill{display:inline-flex;align-items:center;gap:10px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#cfc3a6;padding:9px 16px;border-radius:999px}.pill i{width:7px;height:7px;border-radius:50%;background:#6ee7a0;animation:pulse 1.8s ease-out infinite}
+h1{margin:0;max-width:980px;font:500 clamp(54px,9vw,104px)/.9 'Bodoni Moda',serif;letter-spacing:-.025em}h1 em,h2 em{font-style:italic}
+.lead{margin:0;max-width:620px;font-size:clamp(17px,2vw,20px);line-height:1.55;color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.small{font-size:14px;color:var(--dim)}
+.show{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:56px;padding:40px 0 70px}
+.phone{position:relative;width:290px;height:590px;border-radius:48px;padding:10px;background:linear-gradient(145deg,#3a2e1a,#0b0906 40%,#2a2112);box-shadow:0 50px 120px rgba(0,0,0,.7),0 0 0 1px rgba(233,196,106,.25),0 0 80px rgba(233,196,106,.12);animation:floaty 7s ease-in-out infinite}
+.screen{position:relative;height:100%;border-radius:40px;overflow:hidden;background:radial-gradient(300px 220px at 70% 0%,rgba(233,196,106,.3),transparent 65%),#050403;display:flex;flex-direction:column;gap:10px;padding:44px 14px 14px}
+.notch{position:absolute;top:12px;left:50%;width:90px;height:24px;margin-left:-45px;border-radius:14px;background:#000}
+.screen .k{font:500 9.5px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#9a8b6a}.screen .h{font:500 30px/1 'Bodoni Moda',serif}
+.nt{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:16px;opacity:0;animation:stack 8s ease infinite}.nt i{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;background:#120e08;border:1px solid rgba(233,196,106,.3)}.nt b{display:block;font-size:11.5px}.nt span{font-size:10.5px;color:var(--muted)}
+.orbit{position:relative;width:min(520px,90vw);aspect-ratio:1}
+.orbit .r1{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(233,196,106,.18)}.orbit .r2{position:absolute;inset:17%;border-radius:50%;border:1px solid rgba(233,196,106,.12)}.orbit .r3{position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,rgba(233,196,106,.35),transparent 70%)}
+.orbit .core{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:30%;display:grid;place-items:center;background:linear-gradient(145deg,#fff1c8,#d4a640 50%,#7a5518);box-shadow:0 0 80px rgba(233,196,106,.55)}
+.orbit .rot{position:absolute;inset:0;animation:spin 70s linear infinite}
+.orbit .nd{position:absolute;transform:translate(-50%,-50%)}.orbit .nd>div{animation:spinR 70s linear infinite}
+.chipv{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;white-space:nowrap;font-size:12.5px;color:#e8dcc0}.chipv u{text-decoration:none;width:28px;height:28px;border-radius:50%;padding:2px;display:block}.chipv u span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#120e08;font:500 14px 'Bodoni Moda',serif;color:#fff1c8}
+.tick{position:relative;overflow:hidden;border-top:1px solid rgba(233,196,106,.1);border-bottom:1px solid rgba(233,196,106,.1);background:rgba(12,10,7,.7);padding:18px 0}.tick>div{display:flex;gap:48px;width:max-content;animation:ticker 40s linear infinite;font:500 13px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#9a8b6a}.tick b{color:var(--gold);font-weight:500;margin-right:10px}
+section.blk{padding:100px 0}
+.eb{font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.22em;color:#9a8b6a}
+h2{margin:0;font:500 clamp(40px,5.6vw,64px)/.98 'Bodoni Moda',serif}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:40px}
+.bento article{position:relative;overflow:hidden;border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:12px;min-height:240px}
+.bento .glow{position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;filter:blur(40px)}
+.bento span{position:relative;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.18em}.bento h3{position:relative;margin:0;font:500 30px/1.05 'Bodoni Moda',serif}.bento p{position:relative;margin:0;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:460px}
+.s4{grid-column:span 4}.s2{grid-column:span 2}
+@media (max-width:860px){.bento{grid-template-columns:1fr}.s4,.s2{grid-column:auto}}
+.how{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}.how::before{content:"";position:absolute;left:16%;right:16%;top:44px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,196,106,.6),transparent)}
+.how div{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:0 12px}.how u{text-decoration:none;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#2a2112,#0b0906);border:1px solid rgba(233,196,106,.35);box-shadow:0 0 40px rgba(233,196,106,.18);font:500 38px 'Bodoni Moda',serif}.how h3{margin:0;font-size:20px}.how p{margin:0;color:#a99c80;max-width:300px}
+@media (max-width:760px){.how{grid-template-columns:1fr}.how::before{display:none}}
+.price{position:relative;width:100%;max-width:480px;border-radius:32px;padding:2px;overflow:hidden;margin:30px auto 0}.price .sp{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:conic-gradient(from 0deg,transparent 0 60%,#fff1c8 75%,#d4a640 82%,transparent 92%);animation:spin 5s linear infinite}
+.price>div:last-child{position:relative;border-radius:30px;padding:40px;background:linear-gradient(165deg,#1d170e,#0b0906 60%);display:flex;flex-direction:column;gap:24px}
+.badge{margin-left:auto;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#1b1306;background:linear-gradient(100deg,#fff1c8,#d4a640 50%,#fff1c8);background-size:200% 100%;animation:sheen 5s linear infinite;padding:4px 10px;border-radius:999px}
+.amt{display:flex;align-items:baseline;gap:10px}.amt b{font:500 96px/.9 'Bodoni Moda',serif}.amt span{color:#9a8b6a;font-size:18px}
+ul.inc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}ul.inc li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px}ul.inc i{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(233,196,106,.16);margin-top:1px}
+.faq{max-width:780px;margin:0 auto}.faq div{padding:24px 0;border-top:1px solid rgba(233,196,106,.12)}.faq h3{margin:0 0 8px;font-size:18px}.faq p{margin:0;color:#a99c80;line-height:1.6}
+.final{position:relative;overflow:hidden;border-radius:36px;padding:70px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;margin-bottom:60px}.final .o{position:absolute;width:700px;height:700px;left:50%;top:-420px;margin-left:-350px;border-radius:50%;background:radial-gradient(circle,rgba(233,196,106,.3),transparent 62%)}.final>*{position:relative}
+footer{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:28px 0 44px;border-top:1px solid rgba(233,196,106,.1);font-size:13.5px;color:var(--dim)}footer a{color:var(--dim);text-decoration:none}footer .r{margin-left:auto}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div style="position:relative;overflow:hidden">
+  <div class="bg" aria-hidden="true"><div class="orb"></div><div class="grid"></div><div id="stars"></div></div>
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b1306" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg></i><b>Only Elite</b></a>
+      <nav aria-label="Sections"><a href="#fonctions">Fonctions</a><a href="#prix">Prix</a><a href="#faq">Questions</a><a class="lg" href="/">Se connecter</a></nav>
+    </header>
+    <section class="hero">
+      <span class="pill glass"><i></i>LE PREMIER OS DES AGENCES OFM</span>
+      <h1>Ton agence tourne.<br><em class="gold">Sans toi.</em></h1>
+      <p class="lead">Tes VA savent exactement quoi faire, chaque jour. Toi, tu vois tout en direct, tu relances en un geste, et ton téléphone te prévient quand ça compte.</p>
+      <div class="row"><a href="#prix" class="cta">Prendre mon accès · 59 € / mois</a><a href="#fonctions" class="ghost">Découvrir</a></div>
+      <span class="small">Sans engagement · VA et comptes illimités</span>
+    </section>
+    <section class="show" aria-label="Aperçu">
+      <div class="phone"><div class="screen"><div class="notch" aria-hidden="true"></div><span class="k">21:04 · EN DIRECT</span><span class="h">Bonsoir, <em class="gold">toi.</em></span><div id="pn"></div></div></div>
+      <div class="orbit" aria-hidden="true"><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core"><svg width="50" height="50" viewBox="0 0 24 24" fill="#1b1306"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg></div><div class="rot" id="orb"></div></div>
+    </section>
+  </div>
+  <div class="tick" aria-hidden="true"><div id="tick"></div></div>
+  <div class="wrap">
+    <section class="blk" id="fonctions">
+      <span class="eb">PENSÉ POUR LA GESTION D'ÉQUIPE</span>
+      <h2 style="margin-top:14px;max-width:700px">Une équipe qui avance. <em class="gold">Toute seule.</em></h2>
+      <div class="bento" id="bento"></div>
+    </section>
+    <section style="padding-bottom:100px"><h2 class="center">Prêt en <em class="gold">trois gestes.</em></h2><div class="how" id="how"></div></section>
+    <section id="prix" style="padding-bottom:100px">
+      <h2 class="center">Une offre. <em class="gold">Tout compris.</em></h2>
+      <div class="price"><div class="sp" aria-hidden="true"></div><div>
+        <div style="display:flex;align-items:center;gap:10px"><b style="font-size:18px">Only Elite · Agence</b><span class="badge">ACCÈS FONDATEUR</span></div>
+        <div class="amt"><b class="gold">59 €</b><span>/ mois</span></div>
+        <ul class="inc" id="inc"></ul>
+        <a href="#" class="cta" id="buy">Prendre mon accès</a>
+        <span class="small center" id="buyNote">Paiement sécurisé par Stripe · sans engagement · annulable en un clic</span>
+      </div></div>
+    </section>
+    <section class="faq" id="faq" style="padding-bottom:100px"><h2 style="font-size:48px;margin-bottom:20px">Questions</h2><div id="faqL"></div></section>
+    <section class="final glass"><div class="o" aria-hidden="true"></div><h2>Prends la place du <em class="gold">premier.</em></h2><p class="lead">Configure ton agence en quelques minutes, invite tes VA, et regarde-la tourner.</p><a href="#prix" class="cta">Commencer · 59 € / mois</a></section>
+    <footer><span>© Only Elite</span><a class="r" href="#">Conditions</a><a href="#">Confidentialité</a><a href="mailto:contact@onlyelite.fr">Contact</a></footer>
+  </div>
+</div>
+<script>
+(()=>{ const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let sd=11; const rnd=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  $('#stars').innerHTML=Array.from({length:44},()=>{ const z=1+rnd()*2.2; return `<span class="st" style="left:${rnd()*100}%;top:${rnd()*1100}px;width:${z}px;height:${z}px;animation:twinkle ${2.5+rnd()*4}s ease-in-out ${rnd()*4}s infinite"></span>`; }).join('');
+  const PN=[['🚨 @compte · warm-up pas terminé','Envoyé à ton VA · tâche en bleu'],['✅ Mu a terminé sa journée','2/2 tâches cochées'],['📸 Reel publié','@compte · vérifié automatiquement'],['👀 Jo a ouvert ta notif','il s\'y met maintenant']];
+  $('#pn').innerHTML=PN.map(([t,d],i)=>`<div class="nt glass" style="animation-delay:${i*1.4+.6}s;margin-bottom:10px"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="#e9c46a" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg></i><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('');
+  const O=[['M','a coché sa story',100],['J','warm-up jour 3',43],['T','journée terminée',100],['K','relance envoyée',20],['S','reel publié',80],['A','nouveau compte',10]];
+  $('#orb').innerHTML=O.map(([ini,t,p],i)=>{ const a=(i/O.length)*Math.PI*2-Math.PI/2, x=50+Math.cos(a)*44, y=50+Math.sin(a)*44; return `<div class="nd" style="left:${x}%;top:${y}%"><div><div class="chipv glass"><u style="background:conic-gradient(#e9c46a 0 ${p}%,rgba(255,255,255,.1) ${p}% 100%)"><span>${ini}</span></u>${esc(t)}</div></div></div>`; }).join('');
+  const T=['LISTE DU JOUR POUR CHAQUE VA','WARM-UP GUIDÉS','RÈGLES ANTI-BAN','NOTIFICATIONS IPHONE ET ANDROID','RELANCES WHATSAPP','VÉRIFICATION DES COMPTES','ACCÈS FONDATEUR','CHATS PAR MODÈLE','FORMATION INTÉGRÉE','PAIE ET PLANNING'];
+  $('#tick').innerHTML=T.concat(T).map(t=>`<span><b>✦</b>${t}</span>`).join('');
+  const B=[['s4','POUR TES VA','Une liste claire, chaque matin.','Warm-up étape par étape, règles anti-ban, formation et ressources : ils ouvrent, ils cochent, c\'est fait.','#e9c46a','233,196,106'],['s2','EN DIRECT','Tu vois tout.','Qui est en ligne, qui avance, quel compte bloque.','#6ee7a0','110,231,160'],['s2','RELANCES','Un geste, et c\'est relancé.','Notif ou WhatsApp, déjà écrits. La tâche s\'allume en bleu chez le VA.','#9fd4ff','79,179,255'],['s2','VÉRIFICATION','Les comptes se vérifient tout seuls.','Story, reel, post et warm-up : ce qui est publié se coche sans que personne n\'y touche.','#ffc37d','255,165,58'],['s2','TÉLÉPHONE','Ton agence dans ta poche.','Ton espace Fondateur sur iPhone et Android, avec tes notifications.','#e9c46a','233,196,106']];
+  $('#bento').innerHTML=B.map(([c,k,t,d,col,rgb])=>`<article class="glass ${c}"><div class="glow" style="background:rgba(${rgb},.2)"></div><span style="color:${col}">${k}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('');
+  $('#how').innerHTML=[['1','Crée ton agence','Ton nom, tes modèles, tes comptes. Tout est vide et prêt pour toi.'],['2','Invite tes VA','Chacun reçoit son code personnel et sa liste du jour, sur son téléphone.'],['3','Pilote','Tu suis tout en direct et tu relances en un geste, d\'où tu veux.']].map(([n,t,d])=>`<div><u><b class="gold" style="font:inherit">${n}</b></u><h3>${t}</h3><p>${d}</p></div>`).join('');
+  $('#inc').innerHTML=['VA et comptes illimités','Espace VA avec warm-up guidés','Notifications sur iPhone et Android','Relances WhatsApp et notifs prêtes','Vérification des comptes','Accès Fondateur pour tes associés','Toutes les mises à jour'].map(t=>`<li><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e9c46a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i>${t}</li>`).join('');
+  $('#faqL').innerHTML=[['Je peux arrêter quand je veux ?','Oui. Tu arrêtes quand tu veux et ton accès reste ouvert jusqu\'à la fin du mois payé.'],['Mes VA doivent payer ?','Non. L\'abonnement couvre toute ton agence. Chaque VA se connecte avec son code personnel.'],['Ça marche sur téléphone ?','Oui, sur iPhone et Android. Ajoute-le à ton écran d\'accueil pour l\'ouvrir comme une appli et recevoir les notifications.'],['Comment je reçois mon accès ?','Juste après le paiement, tu reçois ton accès Fondateur pour créer ton agence et inviter tes VA.']].map(([q,a])=>`<div><h3>${q}</h3><p>${a}</p></div>`).join('');
+  // lien de paiement Stripe (réglé par le fondateur dans ses Paramètres)
+  const buy=$('#buy'), set=u=>{ if(u && /^https:\/\/(buy|checkout)\.stripe\.com\//.test(u)){ buy.href=u; buy.target='_blank'; buy.rel='noopener'; } else { buy.href='#prix'; buy.classList.add('off'); buy.textContent='Bientôt disponible'; buy.setAttribute('aria-disabled','true'); $('#buyNote').textContent='Les inscriptions ouvrent très bientôt.'; } };
+  fetch('https://uzfnkxasmnxvemkdzyur.supabase.co/rest/v1/rpc/public_cfg',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Zm5reGFzbW54dmVta2R6eXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTg3OTksImV4cCI6MjEwOTE5NDc5OX0.-ppu53kIB5d7oYnrHal0kGfJsl_06TqxzOzqOLmmDZk',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Zm5reGFzbW54dmVta2R6eXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTg3OTksImV4cCI6MjEwOTE5NDc5OX0.-ppu53kIB5d7oYnrHal0kGfJsl_06TqxzOzqOLmmDZk','Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(c=>set(c&&c.stripe)).catch(()=>set(null));
+})();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="4b0cf927-13fa-4afb-bccf-479bbb785cff" data-app-host="app.netlify.com" data-account-tier="free"></script>
