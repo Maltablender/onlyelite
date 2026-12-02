@@ -1757,11 +1757,11 @@ async function lobby(){
   let saved={}; try{ saved=JSON.parse(localStorage.getItem('oe_call_me')||'{}'); }catch(_){ }
   if(CAMOF) return camLobby();
   const nav=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr-FR']).map(String), pick=nav.map(x=>LANGS.find(([v])=>v.toLowerCase()===x.toLowerCase())||LANGS.find(([v])=>v.slice(0,2)===x.slice(0,2).toLowerCase())).find(Boolean);
-  ME.name = H.n || (O&&O.first) || saved.name || ''; ME.lang = saved.lang || (pick&&pick[0]) || (L==='en'?'en-US':'fr-FR');
+  ME.name = H.n || (O&&O.first) || saved.name || ''; ME.lang = (saved.lang==='auto'&&!(window.OE_APP&&window.OE_APP.asr)?'':saved.lang) || (window.OE_APP&&window.OE_APP.asr?'auto':'') || (pick&&pick[0]) || (L==='en'?'en-US':'fr-FR');
   app.innerHTML=`<div class="lobby">${brandHTML()}<div class="lgrid"><div class="lprev"><video id="pv" autoplay playsinline muted></video><div class="lvu"><i id="lvu"></i></div><span class="lhint" id="lhint">${ic('mic')}${tr('Dis quelques mots : la barre doit bouger','Say a few words: the bar should move')}</span></div>
    <div class="lcard"><p class="eyebrow">${HOST?tr('Tu es l\'hôte','You are the host'):tr('Appel vidéo','Video call')}</p><h1>${esc(CI.title||'Appel')}</h1><p class="lede">${esc(t('allow'))}</p>
     <label class="f"><span>${esc(t('name'))}</span><input class="in" id="nm" value="${esc(ME.name)}" maxlength="40"></label>
-    <label class="f"><span>${esc(t('lang'))}</span><select class="in" id="lg">${LANGS.map(([v,l])=>`<option value="${v}" ${v===ME.lang?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f"><span>${esc(t('lang'))}</span><select class="in" id="lg">${(window.OE_APP&&window.OE_APP.asr?[['auto',tr('🌍 Détection automatique','🌍 Detect automatically')]]:[]).concat(LANGS).map(([v,l])=>`<option value="${v}" ${v===ME.lang?'selected':''}>${l}</option>`).join('')}</select></label>
     <div class="fg2"><label class="f"><span>${esc(t('mic'))}</span><select class="in" id="dMic"></select></label><label class="f"><span>${esc(t('cam'))}</span><select class="in" id="dCam"></select></label></div>
     ${HOST&&window.showDirectoryPicker?`<div class="recdir" id="rdir"></div>`:''}
     <div class="err" id="le"></div><button class="btn gold lgo" id="jn">${ic('video')}${esc(t('join'))}</button></div></div></div>`;
@@ -1857,7 +1857,8 @@ async function join(){ T0=Date.now(); VIEW='call'; if(TOK&&sb&&!join.ob){ join.o
   CH=sb.channel('oe-call-'+ROOM,{config:{broadcast:{self:false,ack:false},presence:{key:ME.id}}});
   CH.on('broadcast',{event:'sig'},({payload:p})=>onSig(p));
   CH.on('broadcast',{event:'line'},({payload:p})=>addLine(p));
-  CH.on('broadcast',{event:'live'},({payload:p})=>{ LIVE.set(p.from,{who:p.who,text:p.text,at:Date.now()}); paintCC(); if(TAB==='tx') paintTx(); });
+  CH.on('broadcast',{event:'live'},({payload:p})=>{ const o=LIVE.get(p.from); LIVE.set(p.from,{who:p.who,text:p.text,tr:o&&o.text&&p.text&&p.text.startsWith(o.text.slice(0,12))?o.tr:'',at:Date.now()}); paintCC(); if(TAB==='tx') paintTx(); liveTr(p.from); });
+  CH.on('broadcast',{event:'line_tr'},({payload:p})=>{ const l=LINES.find(x=>x.id===p.id); if(!l) return; if(p.lang) l.src=p.lang; l.tr={...(l.tr||{}),...(p.tr||{})}; const lv=LIVE.get('L'+l.id); if(lv&&l.tr[myL()]) lv.tr=l.tr[myL()]; paintCC(); if(TAB==='tx') paintTx(); });
   CH.on('broadcast',{event:'state'},({payload:p})=>{ const tl=$('#tl-'+p.from); if(tl){ tl.querySelector('.mu').hidden=p.mic!==false; if(tl.dataset.cam) return; tl.classList.toggle('camoff',p.cam===false); tl.querySelector('.off').hidden=p.cam!==false; } });
   CH.on('broadcast',{event:'camsel'},({payload:p})=>{ CAMSEL[p.from]=!!p.use; const ph=[...PEERS.values()].find(x=>x.camOf===p.from); if(ph){ if(p.use) attachCam(ph); else detachCam(ph); } });
   CH.on('broadcast',{event:'cammic'},({payload:p})=>{ const ph0=PEERS.get(p.from); if(ph0) ph0.mic=!!p.on; if(p.of!==ME.id) return; if(p.on){ if(ME.mic){ ME.mic=false; LS.getAudioTracks().forEach(x=>x.enabled=false); stopRec(); paintMe(); bcast('state',{mic:false,cam:ME.cam}); } toast(tr('Micro du téléphone activé : celui du PC est coupé','Phone mic on: PC mic muted')); } else { if(!ME.mic&&LS.getAudioTracks().length){ ME.mic=true; LS.getAudioTracks().forEach(x=>x.enabled=true); startRec(); paintMe(); bcast('state',{mic:true,cam:ME.cam}); } toast(tr('Micro du PC réactivé','PC mic back on')); } });
@@ -1939,12 +1940,13 @@ const asrSay=x=>{ ASRST=x||''; paintMine(); };
 async function asrLocal(a,lang){ if(!ASRLOC) ASRLOC=(async()=>{ const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/dist/transformers.min.js'); T.env.allowLocalModels=false;
     const gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter().catch(()=>null));
     return T.pipeline('automatic-speech-recognition','onnx-community/whisper-base',gpu?{device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'}}:{device:'wasm',dtype:'q8'}); })().catch(e=>{ ASRLOC=null; throw e; });
-  const asr=await ASRLOC; const out=await asr(a,{language:lang,task:'transcribe'}); return {text:String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').trim()}; }
+  const asr=await ASRLOC; let lg=lang; if(!lg){ if(asrLocal.l&&asrLocal.n++%4) lg=asrLocal.l; else { try{ const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/dist/transformers.min.js'); const {input_features}=await asr.processor(a); const gc=asr.model.generation_config; const o2=await asr.model({input_features,decoder_input_ids:new T.Tensor('int64',BigInt64Array.from([BigInt(gc.decoder_start_token_id)]),[1,1])}); const V=o2.logits.dims.at(-1), d=o2.logits.data, off=d.length-V; let b=-1e9; for(const [k,i] of Object.entries(gc.lang_to_id||{})){ if(d[off+i]>b){ b=d[off+i]; lg=k.slice(2,-2); } } asrLocal.l=lg; asrLocal.n=1; }catch(_){ lg=asrLocal.l||'fr'; } } }
+  const out=await asr(a,{language:lg,task:'transcribe'}); return {text:String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').trim()}; }
 function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks()[0]; if(!at) return; recOn=true;
   // le micro est lu à sa fréquence normale puis ramené à 16 kHz (ce qu'attend Whisper) : ça marche avec tous les micros
   const RATE=16000, ac=new (window.AudioContext||window.webkitAudioContext)(), K=ac.sampleRate/RATE, src=ac.createMediaStreamSource(new MediaStream([at])), proc=ac.createScriptProcessor(4096,1,1), mute=ac.createGain(); mute.gain.value=0;
   src.connect(proc); proc.connect(mute); mute.connect(ac.destination); ac.resume().catch(()=>{});
-  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true, errs=0, local=false, ready=false; const lang=WLANG[String(ME.lang||'fr').slice(0,2)]||'french';
+  let seg=[], len=0, voiced=0, quiet=0, busy=false, floor=0.004, alive=true, errs=0, local=false, ready=false; const lang=ME.lang==='auto'?null:(WLANG[String(ME.lang||'fr').slice(0,2)]||'french');
   const down=x=>{ if(K<=1.001) return new Float32Array(x); const n=Math.floor(x.length/K), o=new Float32Array(n); for(let i=0;i<n;i++){ const s0=Math.floor(i*K), s1=Math.min(x.length,Math.floor((i+1)*K)); let v=0; for(let j=s0;j<s1;j++) v+=x[j]; o[i]=v/Math.max(1,s1-s0); } return o; };
   proc.onaudioprocess=e=>{ if(!alive||!ME.mic) return; const d=down(e.inputBuffer.getChannelData(0)); let q=0; for(let i=0;i<d.length;i+=2) q+=d[i]*d[i]; const r=Math.sqrt(q/Math.max(1,d.length/2));
     if(r<floor*2) floor=floor*.98+r*.02; const talk=r>Math.max(.008,floor*3); if(talk){ voiced+=d.length; quiet=0; } else quiet+=d.length/RATE*1000;
@@ -1976,13 +1978,30 @@ function startRec(){ if(window.OE_APP&&window.OE_APP.asr) return startRecW(); if
   REC.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ recOn=false; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } };
   try{ REC.start(); }catch(_){ } }
 function stopRec(){ recOn=false; try{ REC&&REC.stop(); }catch(_){ } MYLIVE={text:'',at:0}; paintMine(); }
+/* ---------- traduction automatique : la langue de chaque phrase est détectée, puis traduite dans la langue de chacun ---------- */
+const GTC=new Map(); let GTN=0; const GTQ=[];
+const gtRun=()=>{ while(GTN<4&&GTQ.length){ const j=GTQ.shift(); GTN++; j().finally(()=>{ GTN--; gtRun(); }); } };
+function gt(text,tl){ const q=String(text||'').trim(); if(!q) return Promise.resolve({t:'',src:tl}); const k=tl+'|'+q; if(GTC.has(k)) return GTC.get(k);
+  const p=new Promise((ok,ko)=>{ GTQ.push(async()=>{ try{ const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(q.slice(0,1800))); if(!r.ok) throw new Error('tr '+r.status); const j=await r.json(); ok({t:(j[0]||[]).map(x=>x&&x[0]||'').join('').trim(),src:String(j[2]||'').slice(0,2)}); }catch(e){ GTC.delete(k); ko(e); } }); gtRun(); });
+  GTC.set(k,p); if(GTC.size>600) GTC.delete(GTC.keys().next().value); return p; }
+const sameL=(a,b)=>String(a||'').slice(0,2)===String(b||'').slice(0,2);
+// une phrase reçue : traduite dans ta langue si elle n'y est pas déjà
+async function ensureTr(l){ const me=myL(); if(!l||!l.text||l.me||(l.tr&&l.tr[me])||l._trk===me) return; l._trk=me;
+  try{ const r=await gt(l.text,me); if(r.src) l.src=r.src; if(r.t&&!sameL(r.src,me)&&r.t.toLowerCase()!==l.text.toLowerCase()) l.tr={...(l.tr||{}),[me]:r.t}; const lv=LIVE.get('L'+l.id); if(lv&&l.tr&&l.tr[me]) lv.tr=l.tr[me]; paintCC(); if(TAB==='tx') paintTx(); }catch(_){ l._trk=''; } }
+// ce qui est en train d'être dit : sous-titres traduits pendant que la personne parle
+const LVT=new Map(); function liveTr(from){ const v=LIVE.get(from); if(!v||!v.text) return; const me=myL(), z=LVT.get(from)||{at:0,t:0}; if(Date.now()-z.at<700){ clearTimeout(z.t); z.t=setTimeout(()=>liveTr(from),720); LVT.set(from,z); return; } z.at=Date.now(); LVT.set(from,z); const txt=v.text;
+  gt(txt,me).then(r=>{ const w=LIVE.get(from); if(!w||w.text!==txt) return; w.tr=r.t&&!sameL(r.src,me)?r.t:''; paintCC(); if(TAB==='tx') paintTx(); }).catch(()=>{}); }
+// ta phrase : enregistrée avec sa vraie langue et ses traductions, pour le script et le résumé
+async function persistTr(l){ try{ const tg=[...new Set(['fr','en',...others().map(x=>x.lang==='auto'?'fr':String(x.lang||'').slice(0,2))].filter(x=>/^[a-z]{2}$/.test(x)))]; const out={}; let src='';
+  await Promise.all(tg.map(async x=>{ const r=await gt(l.text,x); if(r.src) src=r.src; if(r.t&&!sameL(r.src,x)) out[x]=r.t; }));
+  if(src) l.lang=src; if(Object.keys(out).length||src){ l.tr={...(l.tr||{}),...out}; await rpc('call_line_tr',{r:ROOM,p_id:l.id,p_lang:src||l.lang,p_tr:out}); bcast('line_tr',{id:l.id,lang:src,tr:out}); } }catch(_){ } }
 async function sendLine(text){ const targets=[...new Set(['fr', ...others().map(x=>String(x.lang||'').slice(0,2))])];
   const tmp={id:'tmp'+Date.now(),who:ME.name,lang:myL(),text,at:new Date().toISOString(),me:true}; LINES.push(tmp); if(TAB==='tx') paintTx(); paintMine();
   try{ const l=CI&&CI.ai ? await ai({op:'line',room:ROOM,who:ME.name,lang:ME.lang,text,targets}) : await rpc('call_line',{r:ROOM,p_who:ME.name,p_lang:myL(),p_text:text}).then(x=>({id:x&&x.id,who:ME.name,lang:myL(),text,tr:null,at:tmp.at}));
-    if(l&&l.id){ if(LINES.some(x=>x.id===l.id)) LINES=LINES.filter(x=>x!==tmp); else Object.assign(tmp,{...l,me:true}); paintCC(); if(TAB==='tx') paintTx(); paintMine(); bcast('line',l); } else { LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }catch(e){ console.warn(e); LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }
-const myL=()=>ME.lang.slice(0,2);
-function addLine(l, quiet){ if(!l||!l.id||LINES.some(x=>x.id===l.id)) return; if(l.who===ME.name&&!l.me) l.me=true; LINES.push(l); LINES.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
-  if(!quiet && !l.me){ LIVE.set('L'+l.id,{who:l.who,text:l.text,tr:l.tr&&l.lang!==myL()?l.tr[myL()]:'',at:Date.now()}); LIVE.delete(Object.keys(Object.fromEntries(LIVE)).find(k=>!k.startsWith('L')&&LIVE.get(k).who===l.who)); }
+    if(l&&l.id){ if(LINES.some(x=>x.id===l.id)) LINES=LINES.filter(x=>x!==tmp); else Object.assign(tmp,{...l,me:true}); paintCC(); if(TAB==='tx') paintTx(); paintMine(); bcast('line',l); if(!(l.tr&&Object.keys(l.tr).length)) persistTr(LINES.find(x=>x.id===l.id)||tmp); } else { LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }catch(e){ console.warn(e); LINES=LINES.filter(x=>x!==tmp); if(TAB==='tx') paintTx(); } }
+const myL=()=>ME.lang==='auto'?(L==='en'?'en':'fr'):String(ME.lang||'fr').slice(0,2);
+function addLine(l, quiet){ if(!l||!l.id||LINES.some(x=>x.id===l.id)) return; if(l.who===ME.name&&!l.me) l.me=true; LINES.push(l); LINES.sort((a,b)=>String(a.at).localeCompare(String(b.at))); ensureTr(l);
+  if(!quiet && !l.me){ LIVE.set('L'+l.id,{who:l.who,text:l.text,tr:l.tr&&l.tr[myL()]||'',at:Date.now()}); LIVE.delete(Object.keys(Object.fromEntries(LIVE)).find(k=>!k.startsWith('L')&&LIVE.get(k).who===l.who)); }
   paintCC(); if(TAB==='tx') paintTx(); paintMine(); }
 let mineRaf=0; function paintMine(){ if(mineRaf) return; mineRaf=requestAnimationFrame(()=>{ mineRaf=0; paintMine0(); }); }
 function paintMine0(){ const m=$('#mineT'); if(!m) return; if(!ME.mic){ m.className='ph'; m.textContent=tr('Micro coupé','Mic off'); return; }
@@ -2002,8 +2021,8 @@ function paintTx0(force){ const B=$('#rb'); if(!B||TAB!=='tx') return; const sti
   const live=[...LIVE.entries()].filter(([k,v])=>!String(k).startsWith('L')&&v.text&&Date.now()-v.at<7000).map(([,v])=>v);
   let Lw=B.querySelector('#txL'); if(force||!Lw){ B.innerHTML='<div id="txD"></div><div id="txL"></div><div id="txLive"></div>'; Lw=B.querySelector('#txL'); TXSIG=''; TXLV=''; }
   const sig=LINES.length+'|'+LINES.slice(-4).map(l=>l.id+(l.tr?'t':'')).join(',');
-  if(sig!==TXSIG){ TXSIG=sig; B.querySelector('#txD').innerHTML=LINES.length?dlb:''; Lw.innerHTML=LINES.length?LINES.map(l=>{ const trd=l.tr&&l.lang!==myL()&&l.tr[myL()]; return `<div class="ln${l.me?' me':''}"><div class="lh"><b>${esc(l.me?tr('Toi','You'):l.who)}</b><span>${new Date(l.at).toLocaleTimeString(L==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div><p>${esc(trd||l.text)}</p>${trd?`<small>${esc(l.text)}</small>`:''}</div>`; }).join(''):`<div class="empty">${ic('mic')}<b>${tr('Le script de l\'appel s\'écrit ici','The call script is written here')}</b><span>${tr('Tout ce qui est dit, par tout le monde, traduit dans ta langue.','Everything everyone says, translated into your language.')}</span></div>`; }
-  const lvh=live.map(v=>`<div class="ln live"><div class="lh"><b>${esc(v.who)}</b><span>…</span></div><p>${esc(v.text)}</p></div>`).join('')
+  if(sig!==TXSIG){ TXSIG=sig; B.querySelector('#txD').innerHTML=LINES.length?dlb:''; Lw.innerHTML=LINES.length?LINES.map(l=>{ const trd=!l.me&&l.tr&&l.tr[myL()]&&!sameL(l.src||l.lang,myL())?l.tr[myL()]:''; return `<div class="ln${l.me?' me':''}"><div class="lh"><b>${esc(l.me?tr('Toi','You'):l.who)}</b><span>${new Date(l.at).toLocaleTimeString(L==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div><p>${esc(trd||l.text)}</p>${trd?`<small>${esc(l.text)}</small>`:''}</div>`; }).join(''):`<div class="empty">${ic('mic')}<b>${tr('Le script de l\'appel s\'écrit ici','The call script is written here')}</b><span>${tr('Tout ce qui est dit, par tout le monde, traduit dans ta langue.','Everything everyone says, translated into your language.')}</span></div>`; }
+  const lvh=live.map(v=>`<div class="ln live"><div class="lh"><b>${esc(v.who)}</b><span>…</span></div><p>${esc(v.tr||v.text)}</p>${v.tr?`<small>${esc(v.text)}</small>`:''}</div>`).join('')
    + (MYLIVE.text&&Date.now()-MYLIVE.at<6000?`<div class="ln me live"><div class="lh"><b>${tr('Toi','You')}</b><span>…</span></div><p>${esc(MYLIVE.text)}</p></div>`:''); if(lvh!==TXLV){ TXLV=lvh; B.querySelector('#txLive').innerHTML=lvh; }
   if(stick) B.scrollTop=B.scrollHeight; }
 let prepT;
