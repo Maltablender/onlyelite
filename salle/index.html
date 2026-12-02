@@ -1974,7 +1974,7 @@ function startRecW(){ if(recOn||!ME.mic) return; const at=LS&&LS.getAudioTracks(
 function startRec(){ if(window.OE_APP&&window.OE_APP.asr) return startRecW(); if(!SR){ if(!startRec.warned){ startRec.warned=1; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } return; } if(recOn||!ME.mic) return; recOn=true;
   REC=new SR(); REC.lang=ME.lang; REC.continuous=true; REC.interimResults=true;
   REC.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i], txt=r[0].transcript.trim(); if(!txt) continue;
-      if(r.isFinal){ sendLine(txt); MYLIVE={text:'',at:Date.now()}; bcast('live',{who:ME.name,text:''}); } else { MYLIVE={text:txt,at:Date.now()}; bcast('live',{who:ME.name,text:txt}); } }
+      if(r.isFinal){ sendLine(txt); MYLIVE={text:'',at:Date.now()}; } else { MYLIVE={text:txt,at:Date.now()}; bcast('live',{who:ME.name,text:txt}); } }
     paintMine(); if(TAB==='tx') paintTx(); };
   REC.onend=()=>{ if(recOn && ME.mic) setTimeout(()=>{ try{ REC.start(); }catch(_){ } },250); };
   REC.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ recOn=false; const m=$('#mineT'); if(m) m.textContent=t('noSpeech'); } };
@@ -1991,7 +1991,7 @@ const sameL=(a,b)=>String(a||'').slice(0,2)===String(b||'').slice(0,2);
 async function ensureTr(l){ const me=myL(); if(!l||!l.text||l.me||(l.tr&&l.tr[me])||l._trk===me||(l.tr&&sameL(l.lang,me))) return; l._trk=me;
   try{ const r=await gt(l.text,me); if(r.src) l.src=r.src; if(r.t&&!sameL(r.src,me)&&r.t.toLowerCase()!==l.text.toLowerCase()) l.tr={...(l.tr||{}),[me]:r.t}; const lv=LIVE.get('L'+l.id); if(lv&&l.tr&&l.tr[me]) lv.tr=l.tr[me]; paintCC(); if(TAB==='tx') paintTx(); }catch(_){ l._trk=''; } }
 // ce qui est en train d'être dit : sous-titres traduits pendant que la personne parle
-const LVT=new Map(); function liveTr(from){ const v=LIVE.get(from); if(!v||!v.text) return; const me=myL(), z=LVT.get(from)||{at:0,t:0}; const last=[...LINES].reverse().find(x=>x.who===v.who&&!x.me&&x.tr); if(last&&sameL(last.lang,me)) return; if(Date.now()-z.at<2500){ clearTimeout(z.t); z.t=setTimeout(()=>liveTr(from),2520); LVT.set(from,z); return; } z.at=Date.now(); LVT.set(from,z); const txt=v.text;
+const LVT=new Map(); function liveTr(from){ const v=LIVE.get(from); if(!v||!v.text) return; const me=myL(), z=LVT.get(from)||{at:0,t:0}; const last=[...LINES].reverse().find(x=>x.who===v.who&&!x.me&&x.tr); if(last&&sameL(last.lang,me)) return; if(Date.now()-z.at<1000){ clearTimeout(z.t); z.t=setTimeout(()=>liveTr(from),1020); LVT.set(from,z); return; } z.at=Date.now(); LVT.set(from,z); const txt=v.text;
   gt(txt,me).then(r=>{ const w=LIVE.get(from); if(!w||w.text!==txt) return; w.tr=r.t&&!sameL(r.src,me)?r.t:''; paintCC(); if(TAB==='tx') paintTx(); }).catch(()=>{}); }
 // ta phrase : enregistrée avec sa vraie langue et ses traductions, pour le script et le résumé
 async function persistTr(l){ try{ const tg=[...new Set(['fr','en',...others().map(x=>x.lang==='auto'?'fr':String(x.lang||'').slice(0,2))].filter(x=>/^[a-z]{2}$/.test(x)))]; const out={}; let src='';
