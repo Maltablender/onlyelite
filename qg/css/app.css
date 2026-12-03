@@ -462,11 +462,12 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .cc.off:hover,.icon-btn.off:hover{background:rgba(255,107,125,.34)!important}
 .cc.on:hover,.icon-btn[data-call].on:hover{filter:brightness(1.1)}
 .theme-row-label{font-size:12.5px;font-weight:650;color:var(--ink-3);margin:12px 2px 7px} .theme-row-label:first-child{margin-top:2px}
-.share-art{position:relative;height:120px;display:grid;place-items:center;margin:2px 0 10px}
+.share-art{position:relative;height:150px;display:grid;place-items:center;margin:2px 0 10px}
 .share-screen{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);z-index:1}
 .share-screen svg.ic{width:34px;height:34px}
-.share-art i{position:absolute;width:76px;height:76px;border-radius:24px;border:1px solid var(--accent);opacity:0;animation:shareWave 2.4s ease-out infinite} .share-art i:nth-of-type(2){animation-delay:.8s} .share-art i:nth-of-type(3){animation-delay:1.6s}
-@keyframes shareWave{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.3);opacity:0}}
+.share-art i{position:absolute;width:76px;height:76px;border-radius:24px;border:1.5px solid var(--accent);opacity:0;animation:shareWave 2.7s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none} .share-art i:nth-of-type(2){animation-delay:.9s} .share-art i:nth-of-type(3){animation-delay:1.8s}
+@keyframes shareWave{0%{transform:scale(1);opacity:0}12%{opacity:.55}100%{transform:scale(1.75);opacity:0}}
+.vm-sec:empty{padding:0}
 
 .set-banner{position:relative;height:118px;margin:-4px -8px 0;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 40%,#000))}
 .set-banner .btn{position:absolute;right:10px;bottom:10px;z-index:1;background:rgba(0,0,0,.5);backdrop-filter:blur(10px)}

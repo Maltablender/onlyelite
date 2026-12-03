@@ -51,7 +51,7 @@ function applyVolume(pid) {
     a.volume = Math.max(0, Math.min(1, want)); a.muted = !!c.deaf;
   });
 }
-const CAP = { audio: 40000, cam: 650000, screen: 1400000 };
+const CAP = { audio: 40000, music: 128000, cam: 650000, screen: 1400000 };
 async function capSender(sender, kind) {
   try {
     const p = sender.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
@@ -60,7 +60,7 @@ async function capSender(sender, kind) {
   } catch (_) { /* le navigateur garde ses réglages */ }
 }
 function capPeer(p) {
-  p.pc.getSenders().forEach((s) => { if (!s.track) return; const kind = s.track.kind === 'audio' ? 'audio' : p.screenSenders.includes(s) ? 'screen' : 'cam'; capSender(s, kind); });
+  p.pc.getSenders().forEach((s) => { if (!s.track) return; const kind = s.track.kind === 'audio' ? (p.screenSenders.includes(s) ? 'music' : 'audio') : p.screenSenders.includes(s) ? 'screen' : 'cam'; capSender(s, kind); });
 }
 const speakers = new Map(); let speakTimer = null;
 
@@ -224,8 +224,8 @@ function askShare() {
     const m = openModal({
       title: 'Partager ton écran', width: 430,
       body: `<div class="share-art" aria-hidden="true"><span class="share-screen">${icon('screen')}</span><i></i><i></i><i></i></div>
-        <p class="hint" style="text-align:center;margin:0 0 16px">Tout ton écran sera visible dans l'appel. Tu peux arrêter à tout moment avec le même bouton.</p>
-        <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Partager aussi le son du PC</b><small>Musique, vidéos, jeux</small></div><button class="switch ${sound ? 'on' : ''}" id="shSound" aria-label="Partager le son"></button></div>`,
+        <p class="hint" style="text-align:center;margin:0 0 16px">${window.QG_PICKER ? "Windows va te demander quoi montrer : tout l'écran ou une seule fenêtre. Tu peux arrêter à tout moment avec le même bouton." : "Tout ton écran sera visible dans l'appel. Tu peux arrêter à tout moment avec le même bouton."}</p>
+        <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Partager aussi le son du PC</b><small>${window.QG_PICKER ? "Musique, vidéos, jeux. Dans la fenêtre de Windows, choisis « Écran entier » et laisse le partage de l'audio activé." : window.QG_APP ? "Musique, vidéos, jeux. Demande la dernière version de l'application QG." : 'Musique, vidéos, jeux'}</small></div><button class="switch ${sound ? 'on' : ''}" id="shSound" aria-label="Partager le son"></button></div>`,
       foot: `<button class="btn" data-close>Annuler</button><button class="btn primary" id="shGo">${icon('screen')}Partager l'écran</button>`,
       onMount(w, close) {
         w.querySelector('#shSound').onclick = (e) => { sound = !sound; e.currentTarget.classList.toggle('on', sound); store.set('shareSound', sound); Sound.play(sound ? 'on' : 'off'); };
@@ -235,20 +235,47 @@ function askShare() {
     const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!done) res(null); } }); obs.observe($('#modalHost'), { childList: true });
   });
 }
+/* ---------- partage d'écran ---------- */
+function stopShare(c) {
+  c.peers.forEach((p) => { p.screenSenders.forEach((s) => { try { p.pc.removeTrack(s); } catch (_) { /* fermé */ } }); p.screenSenders = []; });
+  c.screenStream?.getTracks().forEach((t) => { t.onended = null; t.stop(); }); c.screenStream = null; c.screen = false;
+}
+/* fluidité (jeux, vidéos) ou netteté (texte, bureau) : l'encodeur privilégie l'un ou l'autre */
+function applyShareMode(c) {
+  const mode = store.get('shareMode', 'detail'), v = c.screenStream?.getVideoTracks()[0]; if (!v) return;
+  try { v.contentHint = mode === 'motion' ? 'motion' : 'detail'; } catch (_) { /* non géré */ }
+  v.applyConstraints({ frameRate: mode === 'motion' ? { ideal: 30, max: 30 } : { ideal: 15, max: 24 } }).catch(() => {});
+  CAP.screen = mode === 'motion' ? 2500000 : 1400000; c.peers.forEach((p) => capPeer(p));
+}
+async function startShare(c, sound) {
+  /* le son du PC : sans traitement « voix » (qui abîme la musique), et sans y remettre le son de l'appel lui-même */
+  const audio = sound ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true } : false;
+  let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 30 } }, audio, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', surfaceSwitching: 'include', systemAudio: sound ? 'include' : 'exclude' }); } catch (_) { toast("Le partage d'écran n'a pas démarré."); return false; }
+  if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return false; }
+  c.screenStream = s; c.screen = true; c.shareSound = sound; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
+  c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); applyShareMode(c); Sound.play('success');
+  if (sound && !s.getAudioTracks().length) toast(window.QG_PICKER ? "Écran partagé, mais sans le son : dans la fenêtre de Windows, choisis « Écran entier » et active le partage de l'audio du système." : "Écran partagé, mais sans le son : il faut la dernière version de l'application QG pour partager le son du PC.", 'err');
+  else toast(sound ? 'Ton écran est partagé, avec le son du PC' : 'Ton écran est partagé');
+  return true;
+}
 async function toggleScreen() {
   const c = S.call; if (!c) return;
-  if (c.screen) {
-    c.peers.forEach((p) => { p.screenSenders.forEach((s) => { try { p.pc.removeTrack(s); } catch (_) { /* fermé */ } }); p.screenSenders = []; });
-    c.screenStream?.getTracks().forEach((t) => t.stop()); c.screenStream = null; c.screen = false; Sound.play('off');
-  } else {
+  if (c.screen) { stopShare(c); Sound.play('off'); }
+  else {
     if (!navigator.mediaDevices.getDisplayMedia) return toast("Le partage d'écran n'est pas disponible sur cet appareil.", 'err');
     const ask = await askShare(); if (!ask || S.call !== c) return;
-    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 24 } }, audio: ask.sound, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', systemAudio: ask.sound ? 'include' : 'exclude' }); } catch (_) { return toast("Le partage d'écran n'a pas démarré."); }
-    if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return; }
-    c.screenStream = s; c.screen = true; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
-    c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); Sound.play('success'); toast("Ton écran est partagé");
+    if (!await startShare(c, ask.sound)) return;
   }
   publish(); renderSide(); renderStage();
+}
+/* changer ce qui est partagé, ou relancer avec ou sans le son, sans repasser par la fenêtre de QG */
+async function restartShare(sound) {
+  const c = S.call; if (!c || !c.screen) return; const keep = sound == null ? !!c.shareSound : sound;
+  stopShare(c); publish(); renderStage(); await startShare(c, keep); if (S.call === c) { publish(); renderSide(); renderStage(); }
+}
+function toggleShareSound() {
+  const c = S.call, a = c?.screenStream?.getAudioTracks() || []; if (!a.length) return restartShare(true);
+  const on = !a[0].enabled; a.forEach((t) => { t.enabled = on; }); Sound.play(on ? 'on' : 'off'); toast(on ? 'Le son de ton partage est réactivé' : 'Le son de ton partage est coupé');
 }
 function callAction(a) {
   if (!S.call) return; S.call.last = a;
