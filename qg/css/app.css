@@ -495,6 +495,26 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .app.add.wide{width:auto;padding:0 12px 0 9px;display:inline-flex;gap:6px;font-size:12.500px;font-weight:600;white-space:nowrap}
 .pop.ctx{min-width:230px}
 
+/* la barre d'outils au survol d'un message est retirée : tout passe par le clic droit */
+.msg-tools{display:none!important}
+.ctx-rx{display:flex;gap:2px;padding:2px 2px 6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.ctx-rx button{flex:1;height:36px;border-radius:10px;font-size:19px;transition:transform .2s var(--spring),background .15s} .ctx-rx button:hover{background:var(--glass-3);transform:scale(1.2)}
+.gif-btn{height:26px;padding:0 8px;margin:0 2px 5px 0;border-radius:8px;border:1.5px solid var(--ink-3);color:var(--ink-2);font:800 11px/1 var(--font);letter-spacing:.04em;transition:all .2s var(--spring);align-self:flex-end}
+.gif-btn:hover{color:#0a0c14;background:var(--accent);border-color:var(--accent);transform:scale(1.06)}
+.gif-search{display:flex;gap:8px;margin-bottom:12px}
+.gif-body{height:min(52vh,470px);overflow-y:auto;border-radius:14px;padding-right:2px}
+.gif-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gif-cat{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--glass-2);border:1px solid var(--line);transition:transform .25s var(--spring)}
+.gif-cat:hover{transform:scale(1.03)} .gif-cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gif-cat span{position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font-weight:700;font-size:15px;text-transform:capitalize;background:rgba(0,0,0,.42);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.gif-cat.trend{background:linear-gradient(135deg,var(--b1),var(--b2))} .gif-cat.trend span{background:none}
+.gif-grid{columns:3;column-gap:8px}
+.gif-item{display:block;width:100%;margin:0 0 8px;border-radius:12px;overflow:hidden;background:var(--glass-2);break-inside:avoid;transition:transform .2s var(--spring),box-shadow .2s}
+.gif-item:hover{transform:scale(1.03);box-shadow:0 0 0 2px var(--accent)} .gif-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gif-credit{text-align:right;font-size:11px;color:var(--ink-3);margin-top:8px}
+.gif-steps{margin:0 0 16px 18px;color:var(--ink-2);font-size:14px;display:grid;gap:6px}
+@media (max-width:560px){.gif-cats,.gif-grid{grid-template-columns:repeat(2,1fr);columns:2}}
+
 /* ---------- micro-animations ---------- */
 .btn,.cc,.send,.icon-btn,.chip,.rx{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 62%);pointer-events:none;transform:scale(0);animation:rip .6s var(--ease) forwards;z-index:0}

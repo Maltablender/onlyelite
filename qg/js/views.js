@@ -289,11 +289,11 @@ async function pickMedia(input, shape) {
 }
 /* menu sur une image déjà en place : changer, recadrer, supprimer */
 function mediaMenu(anchor, url, shape, { change, set }) {
-  if (!url || !mediaParts(url)) return change();
+  if (!url || !mediaParts(url)) return change(anchor);
   const p = openPop(anchor, `<button class="mi" data-a="change">${icon('edit')}Changer</button><button class="mi" data-a="crop">${icon('screen')}Recadrer</button><button class="mi danger" data-a="del">${icon('trash')}Supprimer</button>`);
   p.onclick = async (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops();
-    if (a === 'change') return change(); if (a === 'del') { Sound.play('off'); return set(null); }
+    if (a === 'change') return setTimeout(() => change(anchor), 30); if (a === 'del') { Sound.play('off'); return set(null); }
     const m = mediaParts(url), crop = await cropModal({ url: m.src, video: m.video, crop: m }, shape); if (crop) set(mediaTag(m.src, crop, m.poster));
   };
 }
@@ -340,10 +340,12 @@ function settingsModal() {
       let bannerUrl = me.banner_url;
       const paintAv = () => { $('#setAvBox', w).innerHTML = avatar({ ...me, avatar_url: avatarUrl }, 92); };
       const paintBanner = () => { const box = $('#setBannerBox', w); box.querySelector('.av-m')?.remove(); if (bannerUrl) box.insertAdjacentHTML('afterbegin', `<span class="av-m">${mediaHTML(bannerUrl)}</span>`); };
-      $('#setAvatarBtn', w).onclick = () => $('#setAvatar', w).click();
-      $('#setBannerBtn', w).onclick = (e) => { e.stopPropagation(); $('#setBanner', w).click(); };
-      $('#setAvBox', w).onclick = (e) => mediaMenu(e.currentTarget, avatarUrl, 'round', { change: () => $('#setAvatar', w).click(), set: (u) => { avatarUrl = u; paintAv(); } });
-      $('#setBannerBox', w).onclick = (e) => { if (e.target.closest('button,input')) return; mediaMenu(e.currentTarget, bannerUrl, 'banner', { change: () => $('#setBanner', w).click(), set: (u) => { bannerUrl = u; paintBanner(); } }); };
+      const setAv = (u) => { avatarUrl = u; paintAv(); }, setBn = (u) => { bannerUrl = u; paintBanner(); };
+      const chAv = (anchor) => chooseMedia(anchor || $('#setAvatarBtn', w), 'round', $('#setAvatar', w), setAv), chBn = (anchor) => chooseMedia(anchor || $('#setBannerBtn', w), 'banner', $('#setBanner', w), setBn);
+      $('#setAvatarBtn', w).onclick = (e) => chAv(e.currentTarget);
+      $('#setBannerBtn', w).onclick = (e) => { e.stopPropagation(); chBn(e.currentTarget); };
+      $('#setAvBox', w).onclick = (e) => mediaMenu(e.currentTarget, avatarUrl, 'round', { change: chAv, set: setAv });
+      $('#setBannerBox', w).onclick = (e) => { if (e.target.closest('button,input')) return; mediaMenu(e.currentTarget, bannerUrl, 'banner', { change: chBn, set: setBn }); };
       $('#setAvatar', w).onchange = async (e) => { const u = await pickMedia(e.target, 'round'); if (u) { avatarUrl = u; paintAv(); } };
       $('#setBanner', w).onchange = async (e) => { const u = await pickMedia(e.target, 'banner'); if (u) { bannerUrl = u; paintBanner(); } };
       $('#setOut', w).onclick = signOut;
@@ -443,9 +445,9 @@ function serverSettingsModal(sid) {
       $('#ssTabs', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; $$('#ssTabs button', w).forEach((x, i) => { x.classList.toggle('on', x === b); if (x === b) $('#ssTabs', w).style.setProperty('--i', i); }); Sound.play('tick'); paint(); };
       w.addEventListener('click', async (e) => {
         const t = e.target;
-        if (admin && t.closest('#srvIcon')) return mediaMenu(t.closest('#srvIcon'), iconUrl, 'round', { change: () => $('#srvIconIn', w).click(), set: (u) => { iconUrl = u; paint(); } });
-        if (t.closest('#srvBgBtn')) return $('#srvBgIn', w).click();
-        if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: () => $('#srvBgIn', w).click(), set: (u) => { bgUrl = u; paint(); } });
+        if (admin && t.closest('#srvIcon')) return mediaMenu(t.closest('#srvIcon'), iconUrl, 'round', { change: (an) => chooseMedia(an || t.closest('#srvIcon') || $('#srvIcon', w), 'round', $('#srvIconIn', w), (u) => { iconUrl = u; paint(); }), set: (u) => { iconUrl = u; paint(); } });
+        if (t.closest('#srvBgBtn')) return chooseMedia(t.closest('#srvBgBtn'), 'wide', $('#srvBgIn', w), (u) => { bgUrl = u; paint(); });
+        if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: (an) => chooseMedia(an || $('#srvBgBtn', w), 'wide', $('#srvBgIn', w), (u) => { bgUrl = u; paint(); }), set: (u) => { bgUrl = u; paint(); } });
         if (t.closest('#srvLock')) { const on = !s.locked; s.locked = on; t.closest('#srvLock').classList.toggle('on', on); return setServerLocked(sid, on); }
         if (t.closest('#srvCopy')) { navigator.clipboard?.writeText(s.invite_code); toast('Code copié'); return Sound.play('pop'); }
         if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl, bg_url: bgUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }

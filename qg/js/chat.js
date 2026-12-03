@@ -49,7 +49,7 @@ function renderMain() {
     ${locked ? '<div class="locked">Ton rôle ne permet pas d\'écrire dans ce serveur.</div>' : `<div class="composer"><div id="replyBar"></div><div class="tray" id="tray" hidden></div>
       <div class="composer-row"><button class="icon-btn" data-attach title="Joindre un fichier">${icon('clip')}</button><input type="file" id="fileIn" multiple hidden>
       <textarea id="composerInput" rows="1" placeholder="${esc(ph)}" maxlength="4000"></textarea>
-      <button class="icon-btn" data-emoji data-pop title="Émojis">${icon('smile')}</button><button class="send" id="sendBtn" disabled aria-label="Envoyer">${icon('send')}</button></div></div>`}
+      <button class="gif-btn" data-gif title="Envoyer un GIF">GIF</button><button class="icon-btn" data-emoji data-pop title="Émojis">${icon('smile')}</button><button class="send" id="sendBtn" disabled aria-label="Envoyer">${icon('send')}</button></div></div>`}
   </div>`;
   if (S.call?.id === v.id) renderStage();
   bindComposer();
@@ -284,6 +284,7 @@ $('#main').addEventListener('click', async (e) => {
   if (t.closest('[data-toggle-members]')) { store.set('showMembers', !store.get('showMembers', true)); renderMembers(); refreshHead(); return Sound.play('tick'); }
   const dc = t.closest('[data-dmcall]'); if (dc) return startDmCall(dc.dataset.dmcall === 'video');
   if (t.closest('[data-attach]')) return $('#fileIn').click();
+  if (t.closest('[data-gif]')) return openGifPicker(sendGif);
   if (t.closest('#sendBtn')) return sendMessage();
   if (t.closest('[data-noreply]')) { S.replyTo = null; return renderReplyBar(); }
   const rm = t.closest('[data-rm]'); if (rm) { const f = S.pending.splice(+rm.dataset.rm, 1)[0]; if (f?.preview) URL.revokeObjectURL(f.preview); return renderTray(); }

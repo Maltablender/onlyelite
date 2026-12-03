@@ -100,7 +100,7 @@ function ctxItems(t) {
     const m = S.messages.find((x) => x.id === msg.dataset.id); if (!m) return null; const mine = m.author_id === uid(), sid = S.view.serverId, url = (m.content.match(URL_RE) || [])[0], img = t.closest('[data-zoom]');
     return [
       ['Répondre', 'reply', () => { S.replyTo = m; renderReplyBar(); $('#composerInput')?.focus(); }],
-      ['Réagir 👍', 'smile', () => toggleRx(m.id, '👍')],
+      ['Réagir', 'smile', (pos) => { msg.classList.add('menu-open'); emojiPop(pos, (em) => toggleRx(m.id, em)); }],
       [m.pinned ? 'Retirer l\'épingle' : 'Épingler', 'pin', () => togglePin(m.id)],
       img && ['Ouvrir l\'image', 'screen', () => img.click()],
       m.content && ['Copier le texte', 'copy', () => copyText(m.content, 'Texte copié')],
@@ -170,7 +170,12 @@ document.addEventListener('contextmenu', (e) => {
   const items = (ctxItems(t) || []).filter(Boolean);
   if (!items.length) { if (window.QG_APP) e.preventDefault(); return; }
   e.preventDefault();
-  const p = openPop({ left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 }, items.map((it, i) => `<button class="mi ${it[3] ? 'danger' : ''}" data-i="${i}">${icon(it[1])}${esc(it[0])}</button>`).join(''), { cls: 'ctx' });
-  t.closest('.msg')?.classList.add('menu-open');
-  p.onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (!b) return; closePops(); items[+b.dataset.i][2](); };
+  const pos = { left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 }, mEl = t.closest('#feed .msg');
+  const quick = mEl ? `<div class="ctx-rx">${['👍', '❤️', '😂', '🔥', '😮', '😢'].map((x) => `<button data-rxq="${x}">${x}</button>`).join('')}</div>` : '';
+  const p = openPop(pos, quick + items.map((it, i) => `<button class="mi ${it[3] ? 'danger' : ''}" data-i="${i}">${icon(it[1])}${esc(it[0])}</button>`).join(''), { cls: 'ctx' });
+  mEl?.classList.add('menu-open');
+  p.onclick = (ev) => {
+    const r = ev.target.closest('[data-rxq]'); if (r) { closePops(); return toggleRx(mEl.dataset.id, r.dataset.rxq); }
+    const b = ev.target.closest('[data-i]'); if (!b) return; closePops(); items[+b.dataset.i][2](pos);
+  };
 });
