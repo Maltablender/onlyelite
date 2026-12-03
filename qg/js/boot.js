@@ -32,10 +32,7 @@
     } finally { go.disabled = false; paintAuth.keep = err.textContent; paintAuth(); err.textContent = paintAuth.keep; }
   });
 
-  async function enter(session) {
-    S.session = session;
-    await Promise.all([loadAll(), loadActivity().catch(() => {})]);
-    if (!S.me) { await sb.auth.signOut(); throw new Error("Ce compte n'existe pas sur QG."); }
+  function show() {
     applyPrefs(); syncRooms(); startRealtime();
     $('#auth').hidden = true; $('#shell').hidden = false;
     const saved = store.get('view:' + uid(), null);
@@ -43,6 +40,23 @@
     setView(valid ? saved : { type: 'home' });
     const prevBuild = store.get('build', null); store.set('build', window.QG_BUILD);
     if (prevBuild && prevBuild !== window.QG_BUILD) setTimeout(() => toast('QG a été mis à jour'), 900);
+  }
+  async function enter(session) {
+    S.session = session;
+    const fresh = Promise.all([loadAll(), loadActivity().catch(() => {})]);   /* part tout de suite sur le réseau */
+    if (hydrateSnap(session.user.id)) {
+      /* lancement instantané : on affiche la copie locale, puis on met à jour dès que le serveur a répondu */
+      show();
+      fresh.then(() => {
+        if (!S.me) { sb.auth.signOut().finally(() => location.reload()); return; }
+        const v = S.view; if ((['channel', 'voice'].includes(v.type) && !channelOf(v.id)) || (v.type === 'dm' && !S.dms.some((d) => d.id === v.id))) goHome();
+        syncRooms(); renderDock(); renderSide(); renderMembers(); refreshHead(); if (S.view.type === 'home') renderMain(); applyPrefs();
+      }).catch(() => {});
+      return;
+    }
+    await fresh;
+    if (!S.me) { await sb.auth.signOut(); throw new Error("Ce compte n'existe pas sur QG."); }
+    show();
   }
   sb.auth.onAuthStateChange((ev, session) => {
     if (session) S.session = session;

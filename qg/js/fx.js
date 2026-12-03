@@ -161,7 +161,8 @@ const Wall = (() => {
     const my = ++token, poster = videoUrl(id, 'thumb-1080-0.jpg'), src = videoUrl(id, (S.prefs.videoHD ? '1080' : '720') + '.mp4');
     photo.style.backgroundImage = `url("${poster}")`; photo.dataset.id = 'v' + id; photo.classList.add('on'); vbox.classList.add('on');
     if (still.matches) return;
-    vids.forEach((v) => { v.src = src; }); vcur = 0; const a = vids[0];
+    vcur = 0; const a = vids[0]; const begin = () => { if (my === token) vids.forEach((v) => { v.src = src; }); };
+    if (performance.now() < 4000) setTimeout(begin, 1800); else begin();
     a.oncanplay = () => { if (my !== token) return; a.oncanplay = null; a.play().then(() => a.classList.add('on')).catch(() => {}); };
     a.onerror = () => { if (my === token && S.prefs.videoHD) { vids.forEach((v) => { v.src = videoUrl(id, '720.mp4'); }); } };
     vtimer = setInterval(() => {
