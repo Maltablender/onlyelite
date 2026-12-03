@@ -571,6 +571,16 @@ img.emoji{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;
 .vm-sec{padding:9px 10px 4px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.02em} .vm-sec:not(:first-child){border-top:1px solid var(--line);margin-top:6px}
 .pop.dev{width:310px;max-height:min(520px,80vh);overflow-y:auto} .pop.dev .mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pop.dev .mi.sel{color:var(--ink);background:var(--glass-2)}
 
+/* ambiance noir et blanc : la couleur revient là où elle porte du sens (profil, aperçus, liens) */
+html[data-look="mono"] .card-pop{--ok:#4ade80} html[data-look="mono"] .card-pop .av,html[data-look="mono"] .nt .av,html[data-look="mono"] .vm-head .av{filter:none}
+html[data-look="mono"] .card-pop .av{box-shadow:0 0 0 3px #16171c,0 0 0 5px var(--c),0 0 22px -4px var(--c)}
+html[data-look="mono"] .me.person:hover .av,html[data-look="mono"] .row.person:hover .av{filter:none!important}
+html[data-look="mono"] .embed{--mono-ec:var(--me,#7fd4ff);border-color:color-mix(in srgb,var(--ec,var(--mono-ec)) 45%,transparent);box-shadow:inset 3px 0 0 var(--mono-ec),0 14px 34px -22px rgba(0,0,0,.8)}
+html[data-look="mono"] .embed small,html[data-look="mono"] .msg-text a{color:var(--me,#7fd4ff)}
+html[data-look="mono"] .embed:hover{box-shadow:inset 3px 0 0 var(--mono-ec),0 22px 44px -22px #000,0 0 26px -8px var(--mono-ec)}
+html[data-look="mono"] .yt{border-color:color-mix(in srgb,var(--me,#7fd4ff) 55%,transparent);box-shadow:0 0 26px -12px var(--me,#7fd4ff)} html[data-look="mono"] .yt .play{background:var(--me,#7fd4ff);color:#000}
+html[data-look="mono"] .att-vid{box-shadow:0 0 0 1px color-mix(in srgb,var(--me,#7fd4ff) 50%,transparent),0 0 26px -12px var(--me,#7fd4ff)}
+
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
 .pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}

@@ -139,6 +139,7 @@ function ctxItems(t) {
       url && ['Ouvrir le lien', 'screen', () => (window.qgOpenExternal ? window.qgOpenExternal(url) : window.open(url, '_blank', 'noopener'))],
       url && window.qgOpenPrivate && ['Ouvrir en navigation privée', 'lock', async () => { let ok = false; try { ok = await window.qgOpenPrivate(url); } catch (_) { /* application fermée */ } if (!ok) toast("Impossible d'ouvrir une fenêtre privée sur ce PC.", 'err'); }],
       mine && t.closest('.att-file') && ['Choisir le logo de ce fichier', 'eye', () => pickLogo(m, +t.closest('.att-file').dataset.ai)],
+      mine && t.closest('.att-app') && ['Changer le nom affiché', 'edit', () => { const i = +t.closest('.att-app').dataset.ai, at = m.attachments[i]; quickRename('Nom affiché', at.label || at.name.replace(/\.[a-z0-9]{1,6}$/i, ''), 40, async (v) => { const atts = m.attachments.map((x, j) => (j === i ? { ...x, label: v } : x)); const { error } = await sb.from('alc_messages').update({ attachments: atts }).eq('id', m.id); if (error) return toast('Modification impossible.', 'err'); m.attachments = atts; rerenderMsg(m.id); }); }],
       (mine || (sid && isAdmin(sid))) && ['Supprimer', 'trash', () => msg.querySelector('[data-del]')?.click(), true],
     ];
   }

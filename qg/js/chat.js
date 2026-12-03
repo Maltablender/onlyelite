@@ -78,7 +78,7 @@ function attHTML(a, i) {
   if (t.startsWith('audio/')) return `<audio class="att-aud" src="${esc(url)}" controls preload="metadata"></audio>`;
   /* un logiciel : juste son logo et son nom, comme une icône d'application ; un clic le télécharge */
   if (isProgram(a.name)) {
-    const lg = logo || Logos.get(a.name), label = String(a.name).replace(/\.[a-z0-9]{1,6}$/i, ''), dl = /\/storage\/v1\/object\/public\//.test(url) && !url.includes('?') ? `${url}?download=${encodeURIComponent(a.name)}` : url;
+    const lg = logo || Logos.get(a.name), label = a.label || String(a.name).replace(/\.[a-z0-9]{1,6}$/i, ''), dl = /\/storage\/v1\/object\/public\//.test(url) && !url.includes('?') ? `${url}?download=${encodeURIComponent(a.name)}` : url;
     return `<a class="att-file att-app" data-ai="${i}" href="${esc(dl)}" target="_blank" rel="noopener" download="${esc(a.name)}" title="Télécharger ${esc(a.name)}"><span class="app-logo">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(label.slice(0, 1).toUpperCase())}'))">` : esc(label.slice(0, 1).toUpperCase())}</span><b>${esc(label)}</b></a>`;
   }
   return `<a class="att-file" data-ai="${i}" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi ${logo ? 'logo' : ''}">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.remove()">` : icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
@@ -88,7 +88,7 @@ function embedHTML(e) {
   const url = safeUrl(e.url); if (!url) return '';
   if (e.type === 'image') return `<img class="att-img" src="${esc(url)}" alt="" loading="lazy" data-zoom>`;
   const img = safeUrl(e.image); let host = '', path = ''; try { const u = new URL(url); host = u.hostname.replace(/^www\./, ''); path = u.pathname.length > 1 ? u.pathname : ''; } catch (_) { /* adresse inhabituelle */ }
-  return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--accent)')}">
+  return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--me, var(--accent))')}">
     ${img ? `<span class="embed-cover"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ''}
     <span class="embed-body"><small><img class="fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()">${esc(e.site || host)}</small>
     <b>${esc(e.title || host || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}<span class="embed-url">${esc((host + path).slice(0, 60))}</span></span></a>`;
@@ -224,11 +224,18 @@ function renderTray() {
   t.innerHTML = S.pending.map((f, i) => { const ty = f.file.type; return `<div class="tray-item" data-i="${i}">${ty.startsWith('image/') ? `<img src="${f.preview}" alt="">` : ty.startsWith('video/') ? `<video src="${f.preview}" muted></video>` : icon('file')}<span class="nm">${esc(f.file.name)}</span><button class="rm" data-rm="${i}" aria-label="Retirer">${icon('x')}</button><i class="bar"></i></div>`; }).join('');
   refreshSend();
 }
+function systemHostNotice(name) {
+  openModal({ title: "Ce n'est pas ton logiciel", width: 460,
+    body: `<p class="hint" style="margin:0 0 10px">Tu as déposé un raccourci, et Windows l'a remplacé par l'outil qu'il lance : <b>${esc(name)}</b>, un programme de Windows lui-même.</p><p class="hint" style="margin:0">Envoyer ce fichier ne donnerait pas ton logiciel à ton ami, et QG ne peut pas deviner de quel logiciel il s'agit : le raccourci n'arrive jamais jusqu'ici. Il faut envoyer le vrai fichier du logiciel (son installeur, son .exe ou son dossier compressé).</p>`,
+    foot: '<button class="btn primary" data-close>Compris</button>' });
+}
 function addFiles(list) {
   if (!$('#composerInput')) return;
   for (const file of list) {
     if (file.size > MAX_FILE) { toast(`« ${file.name} » dépasse 50 Mo.`, 'err'); continue; }
     if (S.pending.length >= 10) { toast('10 fichiers maximum par message.', 'err'); break; }
+    /* Windows remplace un raccourci par le programme qu'il lance : si c'est un outil de Windows, ce n'est pas le logiciel voulu */
+    if (/^(wscript|cscript|cmd|powershell|pwsh|mshta|rundll32|explorer|conhost|msiexec|pythonw?|javaw?|node)\.exe$/i.test(file.name)) { systemHostNotice(file.name); continue; }
     S.pending.push({ file, preview: /^(image|video)\//.test(file.type) ? URL.createObjectURL(file) : '' });
   }
   renderTray(); Sound.play('pop'); $('#composerInput').focus();

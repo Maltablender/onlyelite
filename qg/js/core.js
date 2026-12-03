@@ -262,7 +262,7 @@ function applyPrefs() {
   de.dataset.motion = S.prefs.motion === false ? 'off' : 'on'; de.dataset.theme = key2; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
   ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
-  if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));
+  if (S.me) { de.style.setProperty('--accent', safeColor(S.me.accent)); de.style.setProperty('--me', safeColor(S.me.accent)); }
   if (typeof Wall !== 'undefined') Wall.set(t);
   syncChrome(key2, t);
 }
