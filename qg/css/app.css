@@ -168,8 +168,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-3)}
 .row.unread::after{content:"";position:absolute;left:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--ink)}
 .row .gear{opacity:0;color:var(--ink-3);display:grid;place-items:center;width:24px;height:24px;border-radius:7px} .row:hover .gear{opacity:1} .row .gear:hover{color:var(--ink);background:var(--glass-2)}
 .row .gear svg.ic{width:15px;height:15px}
-.voice-peers{padding:2px 0 6px 34px;display:grid;gap:2px}
-.voice-peer{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:3px 6px;border-radius:9px;animation:rowIn .35s var(--spring) both}
+.voice-peers{padding:4px 0 8px 26px;display:grid;gap:6px}
+.voice-peer{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:6px 12px 6px 8px;border-radius:12px;transition:background .18s;animation:rowIn .35s var(--spring) both}
 .voice-peer svg.ic{width:14px;height:14px;color:var(--danger);margin-left:auto}
 @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}}
 
@@ -554,6 +554,13 @@ img.emoji{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;
 
 .theme-pop{width:min(440px,calc(100vw - 40px));padding:8px 8px 10px} .theme-pop .theme-row-label:first-child{margin-top:0}
 .bg-name{position:absolute;left:14px;bottom:12px;font-weight:700;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+
+.pop.vm{width:290px;padding:8px}
+.vm-head{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:6px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px} .vm-head .av{grid-row:span 2} .vm-head b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .vm-head span{font-size:12px;color:var(--ink-3)}
+.vm-row{display:grid;gap:9px;padding:8px 10px 12px} .vm-row span{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2)} .vm-row b{color:var(--ink);font-variant-numeric:tabular-nums}
+.vm-row input[type=range]{width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(255,255,255,.18) var(--p,50%))}
+.vm-note{margin:2px 10px 8px;font-size:12px;line-height:1.35;color:var(--ink-3)}
+.tile .tag .lv{color:var(--ink-3);font-weight:600}
 
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}

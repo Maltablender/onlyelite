@@ -186,8 +186,8 @@ function ctxItems(t) {
     ['Se déconnecter', 'out', () => signOut(), true],
   ];
   if (t.closest('[data-notes]')) return [['Ouvrir mes notes', 'chat', () => openNotes()]];
-  const dmRow = t.closest('[data-dm]'), card = t.closest('[data-card]'), fr = t.closest('[data-person]');
-  const pid = dmRow ? dmOther(S.dms.find((d) => d.id === dmRow.dataset.dm) || {}).id : card ? card.dataset.card : fr ? fr.dataset.person : null;
+  const dmRow = t.closest('[data-dm]'), card = t.closest('[data-card]') || t.closest('[data-vp]'), fr = t.closest('[data-person]');
+  const pid = dmRow ? dmOther(S.dms.find((d) => d.id === dmRow.dataset.dm) || {}).id : card ? card.dataset.card || card.dataset.vp : fr ? fr.dataset.person : null;
   if (pid) {
     if (pid === uid()) return [['Modifier mon profil', 'edit', () => settingsModal()]];
     const p = prof(pid), friend = friendsOf().some((f) => f.id === pid), anchor = dmRow || card || fr;
@@ -207,8 +207,37 @@ function ctxItems(t) {
   if (t.closest('#dock')) return [['Créer ou rejoindre un serveur', 'plus', () => serverModal()], ['Réglages', 'gear', () => settingsModal()]];
   return null;
 }
+/* pendant un appel : clic droit sur quelqu'un (sa vignette ou son nom dans le salon vocal) pour régler son volume chez soi */
+function voiceMenu(e) {
+  const c = S.call, n = e.target.closest?.('#stage .tile[data-uid], #side [data-vp]'); if (!c || !n || e.target.closest('.pop')) return false;
+  const pid = n.dataset.uid || n.dataset.vp, inRoom = roomPeers(c.id).find((x) => x.uid === pid); if (!inRoom && pid !== uid()) return false;
+  e.preventDefault(); const p = prof(pid), pos = { left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 };
+  if (pid === uid()) {
+    const pop = openPop(pos, `<div class="vm-head">${avatar(p, 30)}<b>${esc(p.display_name)}</b><span>Toi</span></div><button class="mi" data-a="mute">${icon(c.muted ? 'mic' : 'micOff')}${c.muted ? 'Réactiver mon micro' : 'Couper mon micro'}</button><button class="mi" data-a="deaf">${icon('head')}${c.deaf ? 'Réentendre tout le monde' : 'Ne plus rien entendre'}</button>`, { cls: 'ctx vm' });
+    pop.onclick = (ev) => { const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops(); if (a === 'mute') toggleMute(); else toggleDeaf(); };
+    return true;
+  }
+  const v = Vol.get(pid), pct = (x) => Math.round(x * 100) + ' %', hasScreen = !!inRoom.screen;
+  const slider = (key, label, val) => `<label class="vm-row"><span>${label}<b data-out="${key}">${pct(val)}</b></span><input type="range" min="0" max="2" step="0.05" value="${val}" data-vol="${key}" style="--p:${val * 50}%"></label>`;
+  const pop = openPop(pos, `<div class="vm-head">${avatar(p, 30)}<b>${esc(p.display_name)}</b><span>Réglages pour toi seul</span></div>
+    ${slider('mic', 'Volume de son micro', v.mic)}
+    <button class="mi" data-a="mute">${icon(v.muted ? 'mic' : 'micOff')}<span>${v.muted ? 'Le réentendre' : 'Le rendre muet pour moi'}</span></button>
+    ${hasScreen ? slider('screen', "Son de son partage d'écran", v.screen) : '<p class="vm-note">Le réglage du son de son partage d\'écran apparaît ici quand il partage son écran.</p>'}
+    <button class="mi" data-a="reset">${icon('check')}<span>Remettre à 100 %</span></button><button class="mi" data-a="profile">${icon('users')}<span>Voir le profil</span></button>`, { cls: 'ctx vm' });
+  pop.oninput = (ev) => { const r = ev.target.closest('[data-vol]'); if (!r) return; const val = +r.value; r.style.setProperty('--p', val * 50 + '%'); pop.querySelector(`[data-out="${r.dataset.vol}"]`).textContent = pct(val); Vol.set(pid, { [r.dataset.vol]: val, ...(r.dataset.vol === 'mic' && val > 0 ? { muted: false } : {}) }); };
+  pop.onclick = (ev) => {
+    const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'profile') { closePops(); return profileCard(pid, n); }
+    if (a === 'mute') { Vol.set(pid, { muted: !Vol.get(pid).muted }); Sound.play(Vol.get(pid).muted ? 'mute' : 'unmute'); }
+    if (a === 'reset') { Vol.set(pid, { mic: 1, screen: 1, muted: false }); Sound.play('on'); }
+    closePops(); renderStage();
+  };
+  return true;
+}
 document.addEventListener('contextmenu', (e) => {
-  const t = e.target; if (!S.me || t.closest('input,textarea,.modal,.pop,video,.yt')) return;
+  const t = e.target; if (!S.me) return;
+  if (voiceMenu(e)) return;
+  if (t.closest('input,textarea,.modal,.pop,video,.yt')) return;
   const items = (ctxItems(t) || []).filter(Boolean);
   if (!items.length) { if (window.QG_APP) e.preventDefault(); return; }
   e.preventDefault();

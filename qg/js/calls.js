@@ -3,6 +3,28 @@
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:global.stun.twilio.com:3478' },
   { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
 /* débits plafonnés pour consommer très peu de données (4G) */
+/* volume de chaque personne, réglé par celui qui écoute (micro et son du partage d'écran séparés), retenu sur l'appareil */
+const Vol = {
+  all: () => store.get('vol:' + uid(), {}) || {},
+  get(pid) { const v = Vol.all()[pid] || {}; return { mic: Number.isFinite(v.mic) ? v.mic : 1, screen: Number.isFinite(v.screen) ? v.screen : 1, muted: !!v.muted }; },
+  set(pid, patch) { const m = Vol.all(); m[pid] = { ...Vol.get(pid), ...patch }; store.set('vol:' + uid(), m); applyVolume(pid); },
+};
+let boostCtx = null;
+function applyVolume(pid) {
+  const c = S.call, p = c && c.peers.get(pid); if (!p) return; const v = Vol.get(pid), meta = roomPeers(c.id).find((x) => x.uid === pid) || {};
+  p.audios.forEach((a, sid) => {
+    const want = sid === meta.screen ? v.screen : v.muted ? 0 : v.mic;
+    if (want > 1) {
+      /* au-delà de 100 % : amplification, le lecteur reste branché mais silencieux */
+      try {
+        if (!a._gain) { boostCtx = boostCtx || new (window.AudioContext || window.webkitAudioContext)(); const src = boostCtx.createMediaStreamSource(a.srcObject); a._gain = boostCtx.createGain(); src.connect(a._gain); a._gain.connect(boostCtx.destination); }
+        boostCtx.resume?.(); a._gain.gain.value = c.deaf ? 0 : want; a.muted = true; return;
+      } catch (_) { /* amplification indisponible : on reste à 100 % */ }
+    }
+    if (a._gain) a._gain.gain.value = 0;
+    a.volume = Math.max(0, Math.min(1, want)); a.muted = !!c.deaf;
+  });
+}
 const CAP = { audio: 40000, cam: 650000, screen: 1400000 };
 async function capSender(sender, kind) {
   try {
@@ -71,7 +93,7 @@ function connectPeer(pid) {
     p.streams.set(s.id, s); s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
     if (e.track.kind === 'audio' && !p.audios.has(s.id)) {
       const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; $('#audioSink').append(a); a.play().catch(() => {});
-      p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s);
+      p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s); applyVolume(pid);
     }
     renderStage();
   };
@@ -154,7 +176,7 @@ window.addEventListener('pagehide', () => { if (S.call) { try { S.rooms.get(S.ca
 
 /* ---------- commandes ---------- */
 function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic?.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
-function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p) => p.audios.forEach((a) => { a.muted = c.deaf; })); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
+function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p, id) => applyVolume(id)); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
 async function toggleCam() {
   const c = S.call; if (!c) return;
   if (c.cam) {
@@ -251,6 +273,7 @@ function renderStage() {
     if (m.screen) tiles.push({ key: 's:' + m.uid, uid: m.uid, screen: true, stream: live(p?.streams.get(m.screen)) });
   });
   if (c.kind === 'dm' && !others.length && c.other) tiles.push({ key: 'w:' + c.other, uid: c.other, wait: true });
+  c.peers.forEach((p, id) => applyVolume(id));
   const box = st.querySelector('.tiles'), seen = new Set();
   tiles.forEach((t) => {
     seen.add(t.key); let n = box.querySelector(`.tile[data-key="${t.key}"]`); const p = prof(t.uid);
