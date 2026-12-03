@@ -9,11 +9,32 @@ async function togglePin(id) {
 async function pinsPop(anchor) {
   const conv = convId(); if (!conv) return; const col = S.view.type === 'dm' ? 'dm_id' : 'channel_id';
   const p = openPop(anchor, '<div class="pins"><b class="pins-title">Messages épinglés</b><div class="pins-list"><p class="pins-empty">Chargement…</p></div></div>', { align: 'right', cls: 'pins-pop' });
-  const { data } = await sb.from('alc_messages').select('id,author_id,content,attachments,created_at').eq(col, conv).eq('pinned', true).order('created_at', { ascending: false }).limit(50);
+  const { data } = await sb.from('alc_messages').select('id,author_id,content,attachments,embeds,created_at').eq(col, conv).eq('pinned', true).order('created_at', { ascending: false }).limit(50);
   const box = p.querySelector('.pins-list'); if (!box) return;
-  box.innerHTML = (data || []).length ? data.map((m) => `<button class="pin-item" data-jump="${m.id}">${avatar(prof(m.author_id), 28, false, false)}<span><b>${esc(prof(m.author_id).display_name)}</b><small>${fmtDay(m.created_at)}</small><span class="pin-text">${esc((m.content || ((m.attachments || [])[0] || {}).name || 'Pièce jointe').slice(0, 220))}</span></span></button>`).join('')
+  const thumb = (m) => {
+    const a = (m.attachments || []).find((x) => /^(image|video)\//.test(x.type || '')), e = (m.embeds || [])[0];
+    if (a && safeUrl(a.url)) return a.type.startsWith('image/') ? `<img class="pin-thumb" src="${esc(a.url)}" alt="" data-view="${esc(a.url)}" loading="lazy">` : `<video class="pin-thumb" src="${esc(a.url)}#t=0.5" muted preload="metadata" playsinline></video>`;
+    if (e && e.type === 'youtube') return `<img class="pin-thumb" src="https://i.ytimg.com/vi/${esc(e.id)}/mqdefault.jpg" alt="" loading="lazy">`;
+    if (e && safeUrl(e.type === 'image' ? e.url : e.image)) return `<img class="pin-thumb" src="${esc(e.type === 'image' ? e.url : e.image)}" alt="" loading="lazy" onerror="this.remove()">`;
+    return '';
+  };
+  const label = (m) => m.content || (((m.attachments || [])[0] || {}).type || '').replace(/^image\/.*/, 'Photo').replace(/^video\/.*/, 'Vidéo').replace(/^audio\/.*/, 'Audio').replace(/^.*\/.*$/, ((m.attachments || [])[0] || {}).name || 'Fichier') || 'Pièce jointe';
+  box.innerHTML = (data || []).length ? data.map((m) => `<div class="pin-item" data-jump="${m.id}" role="button" tabindex="0">${avatar(prof(m.author_id), 28, false, false)}<span class="pin-main"><b>${esc(prof(m.author_id).display_name)}</b><small>${fmtDay(m.created_at)} à ${fmtTime(m.created_at)}</small><span class="pin-text">${esc(label(m).slice(0, 220))}</span>${thumb(m)}</span><button class="icon-btn pin-off" data-unpin="${m.id}" title="Retirer l'épingle">${icon('x')}</button></div>`).join('')
     : '<p class="pins-empty">Rien d\'épinglé ici. Fais un clic droit sur un message, puis « Épingler ».</p>';
-  p.onclick = (e) => { const b = e.target.closest('[data-jump]'); if (!b) return; closePops(); const n = $(`#feed .msg[data-id="${b.dataset.jump}"]`); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } else toast('Ce message est plus haut dans le salon : remonte pour le retrouver.'); };
+  p.onclick = async (e) => {
+    const un = e.target.closest('[data-unpin]');
+    if (un) { const id = un.dataset.unpin, { error } = await sb.rpc('alc_pin', { p_msg: id, p_on: false }); if (error) return toast('Impossible de retirer cette épingle.', 'err'); const m = S.messages.find((x) => x.id === id); if (m) { m.pinned = false; rerenderMsg(id); } un.closest('.pin-item').remove(); if (!box.querySelector('.pin-item')) box.innerHTML = '<p class="pins-empty">Plus rien d\'épinglé ici.</p>'; return Sound.play('off'); }
+    const view = e.target.closest('[data-view]');
+    if (view) { closePops(); const lb = $('#lightbox'); lb.innerHTML = `<img src="${esc(view.dataset.view)}" alt=""><a class="btn" href="${esc(view.dataset.view)}" target="_blank" rel="noopener" download>${icon('down')}Ouvrir l'original</a>`; lb.hidden = false; return Sound.play('open'); }
+    const b = e.target.closest('[data-jump]'); if (!b) return; closePops(); jumpToMessage(b.dataset.jump);
+  };
+}
+/* amène un message à l'écran et le fait briller ; s'il est plus haut que ce qui est chargé, on remonte le chercher */
+async function jumpToMessage(id) {
+  let n = $(`#feed .msg[data-id="${id}"]`);
+  for (let i = 0; !n && i < 8 && S.hasMore; i++) { await loadMore(); n = $(`#feed .msg[data-id="${id}"]`); }
+  if (!n) return toast('Ce message est introuvable dans ce salon.', 'err');
+  n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash', 'spot'); void n.offsetWidth; n.classList.add('flash', 'spot'); Sound.play('pop'); setTimeout(() => n.classList.remove('spot'), 2600);
 }
 async function deleteChannel(c) {
   if (!c || !await confirmBox('Supprimer ce salon ?', `« ${c.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;
