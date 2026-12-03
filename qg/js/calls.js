@@ -150,15 +150,15 @@ async function toggleScreen() {
     c.screenStream?.getTracks().forEach((t) => t.stop()); c.screenStream = null; c.screen = false; Sound.play('off');
   } else {
     if (!navigator.mediaDevices.getDisplayMedia) return toast("Le partage d'écran n'est pas disponible sur cet appareil.", 'err');
-    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 24 } }, audio: true }); } catch (_) { return; }
+    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 24 } }, audio: true, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', systemAudio: 'include' }); } catch (_) { return; }
     if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return; }
     c.screenStream = s; c.screen = true; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
-    c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); Sound.play('on');
+    c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); Sound.play('success'); toast("Ton écran est partagé");
   }
   publish(); renderSide(); renderStage();
 }
 function callAction(a) {
-  if (!S.call) return;
+  if (!S.call) return; S.call.last = a;
   if (a === 'mute') toggleMute(); else if (a === 'deaf') toggleDeaf(); else if (a === 'cam') toggleCam(); else if (a === 'screen') toggleScreen(); else if (a === 'end') leaveCall();
 }
 function gotoCall() { const c = S.call; if (!c) return; if (c.kind === 'dm') setView({ type: 'dm', id: c.id }); else { const ch = channelOf(c.id); if (ch) setView({ type: 'voice', id: c.id, serverId: ch.server_id }); } }
@@ -224,6 +224,7 @@ function renderStage() {
     <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
     <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
     <button class="cc end" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>`;
+  if (c.last) { st.querySelector(`.stage-ctl [data-call="${c.last}"]`)?.classList.add('bump'); c.last = null; }
 }
 
 /* ---------- appels privés : sonnerie ---------- */

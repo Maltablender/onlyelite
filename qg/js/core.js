@@ -170,6 +170,14 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); window.qgOpenExternal(a.href);
 });
 
+/* onde au clic sur les boutons */
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest?.('.btn,.cc,.dock-item,.theme,.send,.icon-btn,.chip,.rx'); if (!b || S.prefs.motion === false) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+  s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.append(s); setTimeout(() => s.remove(), 650);
+}, { passive: true });
+
 /* le fond photo suit très légèrement la souris (profondeur) */
 (() => {
   let raf = 0, x = 0, y = 0;
@@ -196,6 +204,23 @@ function applyPrefs() {
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
   if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));
   if (typeof Wall !== 'undefined') Wall.set(t);
+  syncChrome(key, t);
+}
+/* dans l'application Windows : la barre de titre prend la couleur du haut de l'ambiance */
+const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+function syncChrome(key, t) {
+  if (!window.qgChrome) return; const send = (c) => { try { window.qgChrome(c); } catch (_) { /* hors application */ } };
+  const base = t.bg || { aurore: '#0d1020', braise: '#160d10', lagon: '#06161c', graphite: '#111216' }[key] || '#0d1020';
+  if (t.kind === 'blobs') return send(mixHex(base, t.sw[0], 0.45));
+  send(t.bar || base); if (t.kind !== 'photo') return;
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { try {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 20; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 32, 20);
+    const d = g.getImageData(0, 0, 32, 2).data; let r = 0, gr = 0, b = 0; const n = d.length / 4; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
+    const hex = '#' + [r, gr, b].map((v) => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+    if (S.prefs.theme === key) send(mixHex(hex, '#040806', t.look === 'immersif' ? 0.1 : 0.13));
+  } catch (_) { /* image protégée : on garde la couleur de base */ } };
+  im.src = photoUrl(t.img, 64);
 }
 function savePrefs() { store.set('prefs', S.prefs); applyPrefs(); }
 Object.assign(S.prefs, store.get('prefs', {}));
@@ -221,14 +246,14 @@ const THEMES = {
   lac: { name: 'Lac', kind: 'photo', look: 'immersif', fx: 'pollen', img: '1597097458412-7dbb35fa1fcf', bg: '#0a1826', b1: '#2f7fd0', b2: '#2e7d4a', b3: '#9cc9ee' },
   crepuscule: { name: 'Crépuscule', kind: 'photo', look: 'immersif', fx: 'motes', img: '1541757617970-f33144dbec38', bg: '#1a0c18', b1: '#e2553f', b2: '#6a3a9a', b3: '#f2a05a' },
   neons: { name: 'Néons', kind: 'photo', look: 'immersif', fx: 'pluie', img: '1622767803667-ac7623421256', bg: '#0a0812', b1: '#d83a8a', b2: '#2a6ad8', b3: '#f0b03a' },
-  pinede: { name: 'Pinède', kind: 'video', vid: 50847, bg: '#0b120d', b1: '#3f6b4a', b2: '#8a7a3a', b3: '#1f3a2a' },
-  vitre: { name: 'Vitre', kind: 'video', vid: 2846, bg: '#0d1114', b1: '#5a6a76', b2: '#c8782a', b3: '#27343c' },
-  feu: { name: 'Feu de camp', kind: 'video', vid: 1243, bg: '#120c08', b1: '#e2702a', b2: '#7a3a1a', b3: '#f2b04a' },
-  nuages: { name: 'Nuages', kind: 'video', vid: 26112, bg: '#0d1a2a', b1: '#3d7bd6', b2: '#8cc4ee', b3: '#2a5aa8' },
-  ecume: { name: 'Écume', kind: 'video', look: 'immersif', vid: 2091, bg: '#08181a', b1: '#2a9a9a', b2: '#1a5a6a', b3: '#9adada' },
-  rivage: { name: 'Rivage', kind: 'video', look: 'immersif', vid: 5016, bg: '#0a1a2a', b1: '#2a7ad0', b2: '#e0c89a', b3: '#7abaea' },
-  horizon: { name: 'Horizon', kind: 'video', look: 'immersif', vid: 4695, bg: '#0a1020', b1: '#3a5aa8', b2: '#e28a4a', b3: '#8aa8d8' },
-  averse: { name: 'Averse', kind: 'video', look: 'immersif', vid: 4331, bg: '#0a0810', b1: '#6a4ad8', b2: '#d87a2a', b3: '#2a6ad8' },
+  pinede: { name: 'Pinède', kind: 'video', bar: '#2c3a22', vid: 50847, bg: '#0b120d', b1: '#3f6b4a', b2: '#8a7a3a', b3: '#1f3a2a' },
+  vitre: { name: 'Vitre', kind: 'video', bar: '#4a5458', vid: 2846, bg: '#0d1114', b1: '#5a6a76', b2: '#c8782a', b3: '#27343c' },
+  feu: { name: 'Feu de camp', kind: 'video', bar: '#17120d', vid: 1243, bg: '#120c08', b1: '#e2702a', b2: '#7a3a1a', b3: '#f2b04a' },
+  nuages: { name: 'Nuages', kind: 'video', bar: '#3f6fb5', vid: 26112, bg: '#0d1a2a', b1: '#3d7bd6', b2: '#8cc4ee', b3: '#2a5aa8' },
+  ecume: { name: 'Écume', kind: 'video', bar: '#2b6a68', look: 'immersif', vid: 2091, bg: '#08181a', b1: '#2a9a9a', b2: '#1a5a6a', b3: '#9adada' },
+  rivage: { name: 'Rivage', kind: 'video', bar: '#7aaedb', look: 'immersif', vid: 5016, bg: '#0a1a2a', b1: '#2a7ad0', b2: '#e0c89a', b3: '#7abaea' },
+  horizon: { name: 'Horizon', kind: 'video', bar: '#4c628a', look: 'immersif', vid: 4695, bg: '#0a1020', b1: '#3a5aa8', b2: '#e28a4a', b3: '#8aa8d8' },
+  averse: { name: 'Averse', kind: 'video', bar: '#0c0a12', look: 'immersif', vid: 4331, bg: '#0a0810', b1: '#6a4ad8', b2: '#d87a2a', b3: '#2a6ad8' },
   encre: { name: 'Encre', kind: 'fx', look: 'mono', fx: 'encre', bg: '#060606', b1: '#5c5c5c', b2: '#1e1e1e', b3: '#8a8a8a', thumb: 'repeating-linear-gradient(115deg,#0a0a0a 0 7px,#2b2b2b 7px 8px),#060606' },
   ondes: { name: 'Ondes', kind: 'fx', look: 'mono', fx: 'ondes', bg: '#050505', b1: '#6a6a6a', b2: '#1a1a1a', b3: '#9a9a9a', thumb: 'repeating-linear-gradient(0deg,#050505 0 6px,#8d8d8d 6px 7px),#050505' },
   cosmos: { name: 'Cosmos', kind: 'fx', look: 'mono', fx: 'cosmos', bg: '#040405', b1: '#4a4a55', b2: '#17171c', b3: '#7a7a85', thumb: 'radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 70%,#ddd 50%,transparent 51%),radial-gradient(1px 1px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 85%,#bbb 50%,transparent 51%),#040405' },

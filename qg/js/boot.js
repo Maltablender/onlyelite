@@ -34,9 +34,8 @@
 
   async function enter(session) {
     S.session = session;
-    await loadAll();
+    await Promise.all([loadAll(), loadActivity().catch(() => {})]);
     if (!S.me) { await sb.auth.signOut(); throw new Error("Ce compte n'existe pas sur QG."); }
-    await loadActivity();
     applyPrefs(); syncRooms(); startRealtime();
     $('#auth').hidden = true; $('#shell').hidden = false;
     const saved = store.get('view:' + uid(), null);
@@ -58,6 +57,7 @@
       const v = (await r.json()).v; if (!v || !window.QG_BUILD || v === window.QG_BUILD) return false;
       if (sessionStorage.getItem('qg-upd') === v) return false;
       if (!atLaunch && (S.call || S.incoming || S.pending.length || $('#composerInput')?.value || $('.modal-wrap'))) return false;
+      if ('caches' in window) { try { const c = await caches.open('qg-shell-v1'); await Promise.all((await c.keys()).map((k) => c.delete(k))); } catch (_) { /* cache indisponible */ } }
       sessionStorage.setItem('qg-upd', v); location.replace(location.pathname + '?v=' + encodeURIComponent(v)); return true;
     } catch (_) { return false; }
   }
@@ -65,7 +65,8 @@
   setInterval(() => { if (document.hidden) checkUpdate(false); }, 10 * 60000);
 
   (async () => {
-    if (await checkUpdate(true)) return;
+    checkUpdate(true);   /* en arrière-plan : le démarrage n'attend plus le réseau */
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     try {
       const { data } = await sb.auth.getSession();
       if (data.session) { await enter(data.session); }

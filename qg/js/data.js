@@ -44,12 +44,12 @@ async function loadAll() {
   if (S.session) S.me = S.profiles.get(S.session.user.id) || null;
 }
 async function loadActivity() {
-  const { data } = await sb.rpc('alc_last_activity');
-  S.lastRead = store.get('read:' + uid(), {});
+  const me = S.session.user.id, { data } = await sb.rpc('alc_last_activity');
+  S.lastRead = store.get('read:' + me, {});
   S.unread = {};
   (data || []).forEach((r) => {
     const seen = S.lastRead[r.conv];
-    if (r.last_author !== uid() && (!seen || new Date(r.last_at) > new Date(seen))) S.unread[r.conv] = S.unread[r.conv] || 1;
+    if (r.last_author !== me && (!seen || new Date(r.last_at) > new Date(seen))) S.unread[r.conv] = S.unread[r.conv] || 1;
   });
 }
 function markRead(conv) {

@@ -5,6 +5,7 @@ function setView(v) {
   store.set('view:' + uid(), v);
   $('#shell').classList.remove('nav-open');
   renderDock(); renderSide(); renderMain(); renderMembers();
+  const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
 }
 function goHome() { setView({ type: 'home' }); }
 function openServer(sid) {
