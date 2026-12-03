@@ -139,6 +139,8 @@ async function signalUser(target, event, payload) {
 
 function notifyDesktop(title, body, onClick) {
   if (window.qgFlash && !document.hasFocus()) { try { window.qgFlash(); } catch (_) { /* hors application */ } }
+  /* application Windows récente : vraie notification Windows quand QG n'est pas devant (ou rangé près de l'horloge) */
+  if (window.qgNotify) { try { window.qgNotify(String(title).replace(/[\u0000-\u001f]/g, ' ').slice(0, 60), String(body).replace(/\s+/g, ' ').slice(0, 200)); } catch (_) { /* hors application */ } return; }
   if (!S.prefs.notif || !('Notification' in window) || Notification.permission !== 'granted' || document.hasFocus()) return;
   try { const n = new Notification(title, { body, icon: 'icon-192.png', tag: 'alcove' }); n.onclick = () => { window.focus(); onClick?.(); n.close(); }; } catch (_) { /* notifications refusées */ }
 }
