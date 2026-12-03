@@ -14,7 +14,7 @@ const S = {
   view: { type: 'home' },            // home | dm | channel | voice
   messages: [], hasMore: false, loadingMore: false, replyTo: null, pending: [],
   online: new Set(), typing: new Map(), unread: {}, lastRead: {},
-  call: null, rooms: new Map(), incoming: null,
+  call: null, rooms: new Map(), incoming: null, msgCache: new Map(),
   prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true, videoHD: true, motion: true },
 };
 

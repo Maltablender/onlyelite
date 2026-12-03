@@ -17,6 +17,21 @@ function headHTML() {
 }
 function refreshHead() { const h = $('#main .main-head'); if (h) h.outerHTML = headHTML(); }
 
+/* passage d'une conversation à une autre sans tout reconstruire : seul le fil change, en fondu */
+function swapMain(prev, v) {
+  const chat = (x) => ['dm', 'channel'].includes(x.type) && x.id, feed = $('#feed'), ta = $('#composerInput');
+  if (!chat(prev) || !chat(v) || !feed || !ta) return false;
+  if (v.type === 'channel' && !canSend(v.serverId)) return false;
+  if (S.call && (S.call.id === prev.id || S.call.id === v.id)) return false;
+  refreshHead(); ta.value = ''; autosize(ta); renderReplyBar(); renderTray(); renderTyping();
+  ta.placeholder = v.type === 'dm' ? `Écrire à ${dmOther(S.dms.find((d) => d.id === v.id) || {}).display_name}` : `Écrire dans ${channelOf(v.id)?.name || ''}`;
+  const my = v.id, cached = S.msgCache.get(v.id), reveal = () => { if (convId() === my) requestAnimationFrame(() => feed.classList.remove('swap')); };
+  feed.classList.add('swap');
+  if (cached) { S.messages = cached.messages; S.hasMore = cached.hasMore; setTimeout(() => { if (convId() !== my) return; renderFeed(true); reveal(); }, 85); loadMessages(false, true); }
+  else { S.messages = []; S.hasMore = false; setTimeout(() => { if (convId() === my && !S.messages.length) feed.innerHTML = ''; }, 90); loadMessages().then(reveal); setTimeout(reveal, 1500); }
+  if (!matchMedia('(max-width:860px)').matches) ta.focus();
+  return true;
+}
 function renderMain() {
   const v = S.view, main = $('#main');
   if (v.type === 'home') { main.innerHTML = headHTML() + friendsView(); bindFriends($('.friends', main)); return; }
@@ -33,7 +48,9 @@ function renderMain() {
       <button class="icon-btn" data-emoji data-pop title="Émojis">${icon('smile')}</button><button class="send" id="sendBtn" disabled aria-label="Envoyer">${icon('send')}</button></div></div>`}
   </div>`;
   if (S.call?.id === v.id) renderStage();
-  bindComposer(); loadMessages();
+  bindComposer();
+  const cached = S.msgCache.get(v.id);
+  if (cached) { S.messages = cached.messages; S.hasMore = cached.hasMore; renderFeed(true); loadMessages(false, true); } else { S.messages = []; S.hasMore = false; loadMessages(); }
   if (!matchMedia('(max-width:860px)').matches) $('#composerInput')?.focus();
 }
 
@@ -106,11 +123,14 @@ async function fetchReplies(list) {
   const ids = [...new Set(list.map((m) => m.reply_to).filter((id) => id && !S.messages.some((x) => x.id === id) && !replyCache.has(id)))];
   if (!ids.length) return; const { data } = await sb.from('alc_messages').select('id,author_id,content').in('id', ids); (data || []).forEach((r) => replyCache.set(r.id, r));
 }
-async function loadMessages(keepScroll = false) {
+const msgSig = (l) => l.map((m) => m.id + (m.edited_at || '') + (m.embeds || []).length + (m.alc_reactions || []).map((r) => r.user_id + r.emoji).join('')).join('|');
+async function loadMessages(keepScroll = false, quiet = false) {
   const conv = convId(); if (!conv) return; const col = S.view.type === 'dm' ? 'dm_id' : 'channel_id';
   const { data, error } = await sb.from('alc_messages').select('*, alc_reactions(user_id,emoji)').eq(col, conv).order('created_at', { ascending: false }).limit(50);
-  if (conv !== convId()) return; if (error) return toast('Impossible de charger les messages.', 'err');
-  S.messages = data.reverse(); S.hasMore = data.length === 50; await fetchReplies(S.messages);
+  if (conv !== convId()) return; if (error) { if (!quiet) toast('Impossible de charger les messages.', 'err'); return; }
+  const fresh = data.reverse(), same = quiet && !!$('#feed .msg') && msgSig(fresh) === msgSig(S.messages.slice(-fresh.length)) && S.messages.length >= fresh.length;
+  if (same) { if (document.hasFocus()) markRead(conv); return; }      /* rien de neuf : on ne touche pas à l'affichage */
+  S.messages = fresh; S.hasMore = data.length === 50; await fetchReplies(S.messages);
   if (conv !== convId()) return; renderFeed(!keepScroll); if (document.hasFocus()) markRead(conv);
 }
 async function loadMore() {

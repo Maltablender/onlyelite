@@ -1,11 +1,37 @@
 /* QG — navigation, colonnes, amis, réglages, serveurs */
 function setView(v) {
+  const prev = S.view, oldConv = convId();
+  if (oldConv) S.msgCache.set(oldConv, { messages: S.messages, hasMore: S.hasMore });   /* pour un retour instantané */
   S.view = v; S.replyTo = null; S.pending = [];
   if (v.serverId) store.set('lastChan:' + v.serverId, v.id);
   store.set('view:' + uid(), v);
   $('#shell').classList.remove('nav-open');
-  renderDock(); renderSide(); renderMain(); renderMembers();
-  const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
+  const sameCtx = (prev.serverId || null) === (v.serverId || null) && !!$('#side .side-list');
+  if ($('#dock .dock-item')) markDock(); else renderDock();
+  if (sameCtx) markSide();          /* même serveur : rien n'est redessiné, la sélection glisse simplement */
+  else {
+    renderSide(); renderMembers();
+    const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
+  }
+  if (!swapMain(prev, v)) renderMain();
+}
+function markDock() {
+  const v = S.view, home = v.type === 'home' || v.type === 'dm';
+  $$('#dock .dock-item').forEach((b) => { if (b.dataset.home != null) b.classList.toggle('on', home); else if (b.dataset.server) b.classList.toggle('on', v.serverId === b.dataset.server); });
+}
+function markSide() {
+  const v = S.view;
+  $$('#side .side-list .row').forEach((r) => r.classList.toggle('on', r.dataset.friends != null ? v.type === 'home' : (r.dataset.dm || r.dataset.chan) === v.id));
+  placePill(true);
+}
+/* la surbrillance du salon actif est un seul élément qui glisse d'une ligne à l'autre */
+function placePill(anim) {
+  const list = $('#side .side-list'); if (!list) return; let pill = list.querySelector('.side-pill');
+  if (!pill) { pill = el('<i class="side-pill"></i>'); list.prepend(pill); anim = false; }
+  const on = list.querySelector('.row.on'); if (!on) { pill.style.opacity = 0; return; }
+  if (!anim) pill.style.transition = 'none';
+  pill.style.opacity = 1; pill.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`; pill.style.width = on.offsetWidth + 'px'; pill.style.height = on.offsetHeight + 'px';
+  if (!anim) { void pill.offsetWidth; pill.style.transition = ''; }
 }
 function goHome() { setView({ type: 'home' }); }
 function openServer(sid) {
@@ -81,6 +107,7 @@ function renderSide() {
   $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
     <div class="me person" style="--c:${safeColor(S.me.accent)}">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
     <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`;
+  placePill(false);
 }
 $('#side').addEventListener('click', (e) => {
   const t = e.target;
