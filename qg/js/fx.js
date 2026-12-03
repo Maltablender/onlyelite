@@ -21,6 +21,61 @@ const Wall = (() => {
         ctx.globalCompositeOperation = 'source-over';
       },
     },
+    /* lucioles : petits points lumineux qui errent et clignotent */
+    lucioles: {
+      fps: 30,
+      init() { P = Array.from({ length: 26 }, () => ({ x: rnd(0, W), y: rnd(H * 0.15, H), a: rnd(0, 6.28), s: rnd(0.15, 0.5), ph: rnd(0, 6.28), sp: rnd(0.6, 1.6) })); },
+      draw() {
+        ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        for (const p of P) {
+          p.a += rnd(-0.12, 0.12); p.x += Math.cos(p.a) * p.s; p.y += Math.sin(p.a) * p.s * 0.7;
+          if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < H * 0.05) p.a = 1.57; if (p.y > H + 20) p.y = H * 0.2;
+          const k = Math.max(0, Math.sin(t * p.sp + p.ph)) ** 3; if (k < 0.02) continue;
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16); g.addColorStop(0, `rgba(240,255,170,${0.95 * k})`); g.addColorStop(0.18, `rgba(210,250,120,${0.5 * k})`); g.addColorStop(1, 'rgba(190,240,90,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, 6.2832); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      },
+    },
+    /* pollen : fines particules claires portées par le vent */
+    pollen: {
+      fps: 30,
+      init() { P = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.7, 2.4), z: rnd(0.3, 1), ph: rnd(0, 6.28) })); },
+      draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of P) {
+          p.x += (0.35 + Math.sin(t * 0.3 + p.ph) * 0.25) * p.z; p.y += Math.sin(t * 0.7 + p.ph) * 0.22 - 0.05 * p.z;
+          if (p.x > W + 6) { p.x = -6; p.y = rnd(0, H); } if (p.y < -6) p.y = H + 6; if (p.y > H + 6) p.y = -6;
+          ctx.fillStyle = `rgba(255,255,245,${(0.25 + 0.55 * p.z) * (0.7 + 0.3 * Math.sin(t * 1.3 + p.ph))})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, 6.2832); ctx.fill();
+        }
+      },
+    },
+    /* brouillard : nappes de brume qui glissent lentement */
+    brouillard: {
+      fps: 24,
+      init() { P = Array.from({ length: 9 }, (_, i) => ({ x: rnd(-W * 0.3, W), y: H * (0.25 + 0.08 * i) + rnd(-40, 40), w: rnd(W * 0.5, W * 0.95), h: rnd(H * 0.16, H * 0.3), v: rnd(0.12, 0.38) * (i % 2 ? 1 : -1), a: rnd(0.05, 0.11) })); },
+      draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of P) {
+          p.x += p.v; if (p.x > W + p.w * 0.5) p.x = -p.w * 1.2; if (p.x < -p.w * 1.3) p.x = W + p.w * 0.4;
+          ctx.save(); ctx.translate(p.x + p.w / 2, p.y); ctx.scale(1, p.h / p.w);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.w / 2); g.addColorStop(0, `rgba(235,240,245,${p.a})`); g.addColorStop(0.6, `rgba(235,240,245,${p.a * 0.45})`); g.addColorStop(1, 'rgba(235,240,245,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.2832); ctx.fill(); ctx.restore();
+        }
+      },
+    },
+    /* pluie : fins traits obliques, comme derrière une vitre la nuit */
+    pluie: {
+      fps: 40,
+      init() { P = Array.from({ length: 150 }, () => ({ x: rnd(-W * 0.1, W * 1.1), y: rnd(-H, H), l: rnd(10, 26), v: rnd(11, 19), a: rnd(0.06, 0.22) })); },
+      draw() {
+        ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1; ctx.lineCap = 'round';
+        for (const p of P) {
+          p.y += p.v; p.x -= p.v * 0.16; if (p.y > H + 30) { p.y = rnd(-120, -10); p.x = rnd(0, W * 1.15); }
+          ctx.strokeStyle = `rgba(210,225,255,${p.a})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.l * 0.16, p.y - p.l); ctx.stroke();
+        }
+      },
+    },
     /* encre : des filets blancs qui suivent un courant invisible */
     encre: {
       fps: 40,
@@ -88,7 +143,7 @@ const Wall = (() => {
   function setPhoto(id) {
     const el = document.querySelector('.wp-photo'); if (!el) return; const my = ++token;
     if (!id) { el.classList.remove('on'); return; }
-    const url = photoUrl(id, innerWidth * (window.devicePixelRatio || 1) > 2000 ? 2800 : 1920);
+    const url = photoUrl(id, Math.min(3840, Math.max(1920, Math.ceil(innerWidth * (window.devicePixelRatio || 1) / 640) * 640)));
     if (el.dataset.id === id) { el.classList.add('on'); return; }
     el.classList.remove('on'); const img = new Image();
     img.onload = () => { if (my !== token) return; el.style.backgroundImage = `url("${url}")`; el.dataset.id = id; requestAnimationFrame(() => el.classList.add('on')); };

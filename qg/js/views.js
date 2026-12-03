@@ -77,7 +77,7 @@ function renderSide() {
       <button class="icon-btn ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
       <button class="icon-btn off" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>
     </div></div>` : '';
-  $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div>${callbar}
+  $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
     <div class="me">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
     <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`;
 }
@@ -182,7 +182,7 @@ function settingsModal() {
       <label class="field"><span>Nom affiché</span><input id="setName" maxlength="32" value="${esc(me.display_name)}"></label>
       <label class="field"><span>À propos</span><textarea id="setBio" rows="2" maxlength="190" placeholder="Quelques mots sur toi">${esc(me.bio)}</textarea></label>
       <div class="field"><span>Ta couleur</span><div class="swatches" id="setAccent">${ACCENTS.map((c) => `<button class="sw ${me.accent === c ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
-      <div class="field"><span>Ambiance · visible seulement par toi</span><div class="themes" id="setTheme">${Object.entries(THEMES).map(([k, t]) => `<button class="theme ${S.prefs.theme === k ? 'on' : ''}" data-t="${k}" style="background:${themeThumb(t)}"><span>${t.name}</span></button>`).join('')}</div></div>
+      <div class="field"><span>Ambiance · visible seulement par toi · certaines changent aussi la forme des panneaux</span><div class="themes" id="setTheme">${Object.entries(THEMES).map(([k, t]) => `<button class="theme ${S.prefs.theme === k ? 'on' : ''}" data-t="${k}" style="background:${themeThumb(t)}"><span>${t.name}</span></button>`).join('')}</div></div>
       <div class="set-row"><div class="grow"><b>Sons</b><small>Envoi, réception, appels</small></div><input type="range" id="setVol" min="0" max="1" step="0.05" value="${S.prefs.volume}"><button class="switch ${S.prefs.sound ? 'on' : ''}" id="setSound" aria-label="Sons"></button></div>
       <div class="set-row"><div class="grow"><b>Alléger les photos</b><small>Compresse chaque photo avant l'envoi pour économiser la place et la 4G</small></div><button class="switch ${S.prefs.compress ? 'on' : ''}" id="setCompress" aria-label="Alléger les photos"></button></div>
       <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
