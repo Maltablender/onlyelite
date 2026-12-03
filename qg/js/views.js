@@ -79,9 +79,9 @@ const Folders = {
 };
 function renderDock() {
   const v = S.view, homeOn = v.type === 'home' || v.type === 'dm';
-  const dmUnread = S.dms.reduce((n, d) => n + (S.unread[d.id] ? 1 : 0), 0);
+  const dmUnread = S.dms.reduce((n, d) => n + (unreadOn(d.id) ? 1 : 0), 0);
   const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
-  const unreadOf = (s) => S.channels.some((c) => c.server_id === s.id && S.unread[c.id]);
+  const unreadOf = (s) => S.channels.some((c) => c.server_id === s.id && unreadOn(c.id));
   const inner = (s, live = true) => (s.icon_url && safeUrl(s.icon_url) ? `<span class="av-m">${mediaHTML(s.icon_url, live)}</span>` : esc(s.name.trim().slice(0, 2).toUpperCase()));
   const tile = (s) => `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner(s)}${unreadOf(s) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
   const folders = Folders.list(), done = new Set(); let srv = '';
@@ -147,7 +147,7 @@ function renderSide() {
     const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
     const row = (c) => {
       const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
-      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+      return `<button class="row ${on ? 'on' : ''} ${unreadOn(c.id) ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${pipHTML(c.id)}${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
         (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
@@ -155,12 +155,12 @@ function renderSide() {
       <div class="side-label"><span>Vocal</span>${manage ? `<button data-add-chan="voice" title="Nouveau salon vocal">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'voice').map(row).join('')}`;
   } else {
     const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
-    const dms = S.dms.filter((d) => d.user_a !== d.user_b).map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (S.unread[b.d.id] ? 1 : 0) - (S.unread[a.d.id] ? 1 : 0));
+    const dms = S.dms.filter((d) => d.user_a !== d.user_b).map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (unreadOn(b.d.id) ? 1 : 0) - (unreadOn(a.d.id) ? 1 : 0));
     head = '<span class="logo-tile mini">QG</span><h2>QG</h2>';
     list = `<button class="row ${v.type === 'home' ? 'on' : ''}" data-friends><span class="emo">${icon('users')}</span><span class="name">Amis</span>${pend ? `<i class="badge">${pend}</i>` : ''}</button>
       <button class="row ${v.type === 'dm' && isNotes(v.id) ? 'on' : ''}" data-notes><span class="emo">📝</span><span class="name">Mes notes</span></button>
       <div class="side-label"><span>Messages privés</span></div>
-      ${dms.map(({ d, o }) => `<button class="row person ${v.id === d.id ? 'on' : ''} ${S.unread[d.id] ? 'unread' : ''}" data-dm="${d.id}" style="--c:${safeColor(o.accent)}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span></button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
+      ${dms.map(({ d, o }) => `<button class="row person ${v.id === d.id ? 'on' : ''} ${unreadOn(d.id) ? 'unread' : ''}" data-dm="${d.id}" style="--c:${safeColor(o.accent)}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span>${pipHTML(d.id)}</button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
   }
   const c = S.call;
   const callbar = c ? `<div class="callbar"><div class="callbar-top" data-goto-call><i class="pulse"></i><div style="min-width:0"><b>Appel en cours</b><span>${esc(c.title)}</span></div></div>
@@ -246,9 +246,9 @@ function renderMembers() {
   const roles = S.roles.filter((r) => r.server_id === sid);
   const groups = [...roles.map((r) => ({ r, list: mem.filter((m) => m.role_id === r.id) })), { r: { name: 'Sans rôle', color: '#9aa4b8' }, list: mem.filter((m) => !roles.some((r) => r.id === m.role_id)) }];
   box.innerHTML = groups.filter((g) => g.list.length).map((g) => `<div class="side-label"><span>${esc(g.r.name)} · ${g.list.length}</span></div>` +
-    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row person" data-card="${p.id}" style="--c:${safeColor(p.accent)}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span></button>`; }).join('')).join('');
+    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row person" data-card="${p.id}" style="--c:${safeColor(p.accent)}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span>${p.id !== uid() && dmWith(p.id) ? pipHTML(dmWith(p.id).id, true) : ''}</button>`; }).join('')).join('');
 }
-$('#members').addEventListener('click', (e) => { const r = e.target.closest('[data-card]'); if (r) profileCard(r.dataset.card, r); });
+$('#members').addEventListener('click', (e) => { const r = e.target.closest('[data-card]'); if (!r) return; if (e.target.closest('.pip')) { closePops(); return openDm(r.dataset.card); } profileCard(r.dataset.card, r); });
 
 function profileCard(id, anchor) {
   const p = prof(id), me = id === uid(), friend = friendsOf().some((f) => f.id === id);
@@ -379,6 +379,7 @@ function settingsModal() {
       <div class="set-row"><div class="grow"><b>Animations</b><small>Fonds animés, vidéos, transitions</small></div><button class="switch ${S.prefs.motion !== false ? 'on' : ''}" id="setMotion" aria-label="Animations"></button></div>
       <div class="set-row"><div class="grow"><b>Ambiances vidéo en haute définition</b><small>Plus net, mais plus lourd à charger. À couper sur une connexion 4G.</small></div><button class="switch ${S.prefs.videoHD ? 'on' : ''}" id="setHD" aria-label="Vidéos en haute définition"></button></div>
       <div class="set-row"><div class="grow"><b>Alléger les photos</b><small>Compresse chaque photo avant l'envoi pour économiser la place et la 4G</small></div><button class="switch ${S.prefs.compress ? 'on' : ''}" id="setCompress" aria-label="Alléger les photos"></button></div>
+      <div class="set-row"><div class="grow"><b>Ne pas déranger</b><small>Plus aucun son ni aucune fenêtre de notification. Les petits voyants restent visibles.</small></div><button class="switch ${Mute.get().all ? 'on' : ''}" id="setQuiet" aria-label="Ne pas déranger"></button></div>
       <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
       <div class="set-row" style="display:block"><b>Code d'invitation</b><small style="display:block;color:var(--ink-3);font-size:12.5px;margin-bottom:8px">À donner à ton ami pour qu'il crée son compte.</small>
         <div class="codebox"><span id="setCode">········</span><button class="btn sm" id="setCopy">${icon('copy')}Copier</button></div></div>
@@ -395,6 +396,7 @@ function settingsModal() {
       $('#setHD', w).onclick = (e) => { S.prefs.videoHD = !S.prefs.videoHD; e.currentTarget.classList.toggle('on', S.prefs.videoHD); savePrefs(); document.documentElement.style.setProperty('--accent', accent); Sound.play(S.prefs.videoHD ? 'on' : 'off'); };
       $('#setCompress', w).onclick = (e) => { S.prefs.compress = !S.prefs.compress; e.currentTarget.classList.toggle('on', S.prefs.compress); savePrefs(); Sound.play(S.prefs.compress ? 'on' : 'off'); };
       $('#setVol', w).onchange = (e) => { S.prefs.volume = +e.target.value; savePrefs(); Sound.play('receive'); };
+      $('#setQuiet', w).onclick = (e) => { const m = Mute.get(); m.all = !m.all; Mute.set(m); e.currentTarget.classList.toggle('on', m.all); Sound.play(m.all ? 'off' : 'on'); };
       $('#setNotif', w).onclick = async (e) => {
         const b = e.currentTarget;
         if (!S.prefs.notif) { if (!('Notification' in window)) return toast('Ce navigateur ne gère pas les notifications.', 'err'); const p = await Notification.requestPermission(); if (p !== 'granted') return toast('Notifications bloquées par le navigateur.', 'err'); }

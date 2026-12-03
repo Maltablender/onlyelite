@@ -166,17 +166,20 @@ function rerenderMsg(id) {
 }
 function onMessageChange(p) {
   if (p.eventType === 'DELETE') {
+    Notif.drop(p.old.id);
     const i = S.messages.findIndex((x) => x.id === p.old.id); if (i < 0) return;
     S.messages.splice(i, 1); $(`#feed .msg[data-id="${p.old.id}"]`)?.remove(); if (S.messages[i]) rerenderMsg(S.messages[i].id); return;
   }
   const m = p.new, conv = m.channel_id || m.dm_id, mine = m.author_id === uid();
-  if (p.eventType === 'UPDATE') { const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); m.alc_reactions = S.messages[i].alc_reactions; S.messages[i] = m; rerenderMsg(m.id); if (stick) scrollBottom(true); } return; }
+  if (p.eventType === 'UPDATE') { Notif.update(m); const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); m.alc_reactions = S.messages[i].alc_reactions; S.messages[i] = m; rerenderMsg(m.id); if (stick) scrollBottom(true); } return; }
   if (conv === convId()) {
     addMessage(m, mine); if (mine) return;
     S.typing.forEach((t, k) => { if (k === conv + '|' + m.author_id) { clearTimeout(t); S.typing.delete(k); } }); renderTyping();
     if (document.hasFocus()) { Sound.play('receive'); markRead(conv); return; }
   } else if (mine) return;
-  S.unread[conv] = (S.unread[conv] || 0) + 1; renderDock(); renderSide(); Sound.play('notify');
+  S.unread[conv] = (S.unread[conv] || 0) + 1; renderDock(); renderSide(); renderMembers();
+  if (Mute.get().all || Mute.conv(conv)) return;                       /* en sourdine : ni son, ni fenêtre */
+  Sound.play('notify'); Notif.show(m);
   const a = prof(m.author_id), c = m.channel_id ? channelOf(m.channel_id) : null;
   notifyDesktop(c ? `${a.display_name} · ${c.name}` : a.display_name, m.content || 'A envoyé un fichier', () => (c ? setView({ type: 'channel', id: c.id, serverId: c.server_id }) : setView({ type: 'dm', id: m.dm_id })));
 }

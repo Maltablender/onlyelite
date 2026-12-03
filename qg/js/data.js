@@ -62,7 +62,8 @@ async function loadActivity() {
 function markRead(conv) {
   if (!conv) return;
   S.lastRead[conv] = new Date().toISOString(); store.set('read:' + uid(), S.lastRead);
-  if (S.unread[conv]) { delete S.unread[conv]; renderDock(); renderSide(); }
+  Notif.clear(conv);
+  if (S.unread[conv]) { delete S.unread[conv]; renderDock(); renderSide(); renderMembers(); }
 }
 
 /* ---------- accès pratiques ---------- */

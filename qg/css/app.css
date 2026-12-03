@@ -535,6 +535,32 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .card-pop.hover-card{animation:cardGrow .34s var(--spring) both}
 @keyframes cardGrow{from{opacity:0;transform:scale(.7)}}
 
+/* ---------- voyants et notifications ---------- */
+.row.unread::after{display:none}
+.pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}
+.pip.num{width:auto;min-width:19px;height:19px;padding:0 6px;border-radius:10px;font:700 11px/19px var(--font);color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#members .pip{cursor:pointer} #members .pip:hover{transform:scale(1.25)}
+@keyframes pipIn{from{transform:scale(0)}} @keyframes pipGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 10%,transparent),0 0 16px var(--accent)}}
+html[data-look="mono"] .pip{background:#fff;color:#000;box-shadow:0 0 0 3px rgba(255,255,255,.2),0 0 12px #fff} html[data-look="mono"] .pip.num{color:#000;text-shadow:none}
+.notifs{position:fixed;z-index:96;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;width:min(340px,calc(100vw - 32px));pointer-events:none}
+.nt{position:relative;pointer-events:auto;cursor:pointer;padding:13px 14px 14px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--line);box-shadow:0 24px 60px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12),inset 3px 0 0 var(--c);animation:ntIn .5s var(--spring) both;transition:transform .25s var(--spring),box-shadow .25s}
+.nt:hover{transform:translateY(-2px) scale(1.015);box-shadow:0 28px 64px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.16),inset 3px 0 0 var(--c),0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent)}
+.nt.out{animation:ntOut .28s ease forwards}
+@keyframes ntIn{from{opacity:0;transform:translateX(40px) scale(.92)}} @keyframes ntOut{to{opacity:0;transform:translateX(30px) scale(.96)}}
+.nt-head{display:flex;align-items:center;gap:10px;padding-right:22px}
+.nt-who{min-width:0;display:grid} .nt-who b{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nt-who span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-body{margin-top:9px;display:grid;gap:8px}
+.nt-text{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nt-media{position:relative;display:block;border-radius:12px;overflow:hidden;max-height:150px;background:rgba(0,0,0,.3)} .nt-media img{display:block;width:100%;max-height:150px;object-fit:cover}
+.nt-media i{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:9px;background:rgba(0,0,0,.6);font:700 12px/18px var(--font);font-style:normal}
+.nt-file{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--glass-2);font-size:13px;min-width:0} .nt-file b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nt-file svg.ic{width:17px;height:17px;flex:none}
+.nt-link{display:flex;gap:10px;align-items:center;padding:7px;border-radius:12px;background:var(--glass-2);min-width:0}
+.nt-cover{flex:none;width:76px;height:50px;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.3)} .nt-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.nt-meta{min-width:0;display:grid;gap:1px} .nt-meta small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nt-meta b{font-size:13px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt-x{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3);opacity:0;transition:opacity .2s,background .2s} .nt:hover .nt-x,.nt-x:focus-visible{opacity:1} .nt-x:hover{background:var(--glass-2);color:var(--ink)} .nt-x svg.ic{width:14px;height:14px}
+.nt-bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--c);opacity:.7;transform-origin:left;transform:scaleX(var(--left,1));transition:transform .25s linear}
+@media (max-width:560px){.notifs{right:12px;bottom:84px}}
+
 /* ---------- micro-animations ---------- */
 .btn,.cc,.send,.icon-btn,.chip,.rx{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 62%);pointer-events:none;transform:scale(0);animation:rip .6s var(--ease) forwards;z-index:0}

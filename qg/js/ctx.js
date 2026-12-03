@@ -57,7 +57,7 @@ async function leaveServer(sid) {
   if (!await confirmBox('Quitter ce serveur ?', 'Il te faudra le code pour revenir.', 'Quitter')) return;
   await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', uid()); await loadAll(); goHome(); renderDock();
 }
-function markManyRead(ids) { ids.forEach((id) => { S.lastRead[id] = new Date().toISOString(); delete S.unread[id]; }); store.set('read:' + uid(), S.lastRead); renderDock(); renderSide(); }
+function markManyRead(ids) { ids.forEach((id) => { S.lastRead[id] = new Date().toISOString(); delete S.unread[id]; }); store.set('read:' + uid(), S.lastRead); ids.forEach((id) => Notif.clear(id)); renderDock(); renderSide(); renderMembers(); }
 const copyText = (t, msg = 'Copié') => { navigator.clipboard?.writeText(t); toast(msg); Sound.play('pop'); };
 async function quickRename(title, value, max, save) {
   openModal({ title, width: 400, body: `<input id="qrIn" maxlength="${max}" value="${esc(value)}" autofocus>`, foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="qrOk">Enregistrer</button>',
@@ -117,6 +117,7 @@ function ctxItems(t) {
     return [
       ['Ouvrir', c.kind === 'voice' ? 'volume' : 'hash', () => ch.click()],
       c.kind === 'text' && ['Marquer comme lu', 'check', () => markManyRead([c.id])],
+      c.kind === 'text' && (Mute.get().ch[c.id] ? ['Réactiver les notifications du salon', 'bell', () => Mute.toggle('ch', c.id, c.name)] : ['Couper les notifications du salon', 'belloff', () => Mute.toggle('ch', c.id, c.name)]),
       manage && ['Modifier le salon', 'edit', () => channelModal(c)],
       manage && ['Renommer', 'edit', () => quickRename('Renommer le salon', c.name, 32, async (v) => { const { error } = await sb.from('alc_channels').update({ name: v }).eq('id', c.id); if (error) toast('Modification refusée.', 'err'); softReload(); })],
       manage && [c.private ? 'Rendre visible aux membres' : 'Rendre privé (toi seul)', 'lock', () => setChannelPrivate(c, !c.private)],
@@ -137,6 +138,7 @@ function ctxItems(t) {
       Folders.of(sid) && ['Sortir du groupe', 'out', () => Folders.remove(sid)],
       ['Ouvrir', 'hash', () => openServer(sid)],
       ['Marquer comme lu', 'check', () => markManyRead(S.channels.filter((c) => c.server_id === sid).map((c) => c.id))],
+      Mute.get().sv[sid] ? ['Réactiver les notifications du serveur', 'bell', () => Mute.toggle('sv', sid, s.name)] : ['Couper les notifications de tout le serveur', 'belloff', () => Mute.toggle('sv', sid, s.name)],
       ['Copier le code d\'invitation', 'copy', () => copyText(s.invite_code, 'Code copié')],
       admin && ['Réglages du serveur', 'gear', () => { if (S.view.serverId !== sid) openServer(sid); serverSettingsModal(sid); }],
       admin && ['Renommer', 'edit', () => quickRename('Renommer le serveur', s.name, 40, async (v) => { const { error } = await sb.from('alc_servers').update({ name: v }).eq('id', sid); if (error) toast('Modification refusée.', 'err'); softReload(); })],
@@ -163,6 +165,7 @@ function ctxItems(t) {
       friend && ['Appeler', 'phone', async () => { await openDm(pid); startDmCall(); }],
       ['Copier son pseudo', 'copy', () => copyText(p.username, 'Pseudo copié')],
       dmRow && ['Marquer comme lu', 'check', () => markManyRead([dmRow.dataset.dm])],
+      dmWith(pid) && (Mute.get().dm[dmWith(pid).id] ? ['Réactiver ses notifications', 'bell', () => Mute.toggle('dm', dmWith(pid).id, p.display_name)] : ['Couper ses notifications', 'belloff', () => Mute.toggle('dm', dmWith(pid).id, p.display_name)]),
       !friend && ['Ajouter en ami', 'plus', () => addFriend(p.username)],
       friend && ['Retirer des amis', 'x', async () => { if (!await confirmBox('Retirer cet ami ?', `${p.display_name} ne sera plus dans ta liste. Vos messages restent.`, 'Retirer')) return; const f = S.friendships.find((x) => [x.requester, x.addressee].includes(pid)); if (f) answerFriend(f.id, false); }, true],
     ];
