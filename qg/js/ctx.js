@@ -34,7 +34,24 @@ async function jumpToMessage(id) {
   let n = $(`#feed .msg[data-id="${id}"]`);
   for (let i = 0; !n && i < 8 && S.hasMore; i++) { await loadMore(); n = $(`#feed .msg[data-id="${id}"]`); }
   if (!n) return toast('Ce message est introuvable dans ce salon.', 'err');
-  n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash', 'spot'); void n.offsetWidth; n.classList.add('flash', 'spot'); Sound.play('pop'); setTimeout(() => n.classList.remove('spot'), 2600);
+  glideTo(n, () => { n.classList.remove('flash', 'spot'); void n.offsetWidth; n.classList.add('flash', 'spot'); Sound.play('pop'); setTimeout(() => n.classList.remove('spot'), 2600); });
+}
+/* défilement animé jusqu'à un message : départ et arrivée en douceur, durée selon la distance.
+   Fait à la main, car Windows coupe le défilement doux du navigateur quand ses propres animations sont désactivées. */
+function glideTo(n, done) {
+  const f = $('#feed'); if (!f || !n) return; cancelAnimationFrame(glideTo.raf); glideTo.stop?.();
+  const goal = () => { const a = n.getBoundingClientRect(), b = f.getBoundingClientRect(); return Math.max(0, Math.min(f.scrollHeight - f.clientHeight, f.scrollTop + (a.top + a.height / 2) - (b.top + b.height / 2))); };
+  const from = f.scrollTop, dist = Math.abs(goal() - from);
+  if (dist < 4 || S.prefs.motion === false) { f.scrollTop = goal(); return done?.(); }
+  const dur = Math.max(520, Math.min(1500, 420 + dist * 0.22)), t0 = performance.now(), ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  let stopped = false; const stop = () => { stopped = true; f.classList.remove('gliding'); f.removeEventListener('wheel', stop); f.removeEventListener('pointerdown', stop); };
+  glideTo.stop = stop; f.addEventListener('wheel', stop, { passive: true, once: true }); f.addEventListener('pointerdown', stop, { passive: true, once: true }); f.classList.add('gliding');
+  const step = (now) => {
+    if (stopped || !n.isConnected) return stop();
+    const p = Math.min(1, (now - t0) / dur); f.scrollTop = from + (goal() - from) * ease(p);
+    if (p < 1) glideTo.raf = requestAnimationFrame(step); else { stop(); done?.(); }
+  };
+  glideTo.raf = requestAnimationFrame(step);
 }
 async function deleteChannel(c) {
   if (!c || !await confirmBox('Supprimer ce salon ?', `« ${c.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;

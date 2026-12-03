@@ -133,7 +133,7 @@ function renderFeed(stick = true) {
   S.messages.forEach((m) => { if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) html += `<div class="day">${fmtDay(m.created_at)}</div>`; html += msgHTML(m, prev); prev = m; });
   feed.innerHTML = html; if (stick) scrollBottom(true);
 }
-function scrollBottom(force) { const f = $('#feed'); if (!f) return; const go = () => { f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 900); } }
+function scrollBottom(force) { const f = $('#feed'); if (!f) return; const go = () => { if (!f.classList.contains('gliding')) f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 900); } }
 const nearBottom = () => { const f = $('#feed'); return !f || f.scrollHeight - f.scrollTop - f.clientHeight < 180; };
 
 /* ---------- chargement ---------- */
@@ -276,7 +276,7 @@ function bindComposer() {
   });
   ta.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
   $('#fileIn').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
-  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120) loadMore(); if (nearBottom() && S.unread[convId()]) markRead(convId()); }, { passive: true });
+  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120 && !f.classList.contains('gliding')) loadMore(); if (nearBottom() && S.unread[convId()]) markRead(convId()); }, { passive: true });
 }
 function startEdit(id) {
   const m = S.messages.find((x) => x.id === id), body = $(`#feed .msg[data-id="${id}"] .msg-body`); if (!m || !body) return;
@@ -312,7 +312,7 @@ $('#main').addEventListener('click', async (e) => {
   const yt = t.closest('[data-yt]'); if (yt && Priv.on(convId())) return Priv.open('https://www.youtube.com/watch?v=' + yt.dataset.yt);
   if (yt && !yt.querySelector('iframe')) { yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt.dataset.yt}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vidéo YouTube"></iframe>`; return; }
   const card = t.closest('[data-card]'); if (card) return profileCard(card.dataset.card, card);
-  const jump = t.closest('[data-jump]'); if (jump) { const n = $(`#feed .msg[data-id="${jump.dataset.jump}"]`); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } return; }
+  const jump = t.closest('[data-jump]'); if (jump) { const n = $(`#feed .msg[data-id="${jump.dataset.jump}"]`); if (n) glideTo(n, () => { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); }); return; }
   const msg = t.closest('.msg'); if (!msg) return; const id = msg.dataset.id, m = S.messages.find((x) => x.id === id); if (!m) return;
   const rx = t.closest('[data-rx]'); if (rx) return toggleRx(id, rx.dataset.rx);
   const quick = t.closest('[data-quick]'); if (quick) return toggleRx(id, quick.dataset.quick);
