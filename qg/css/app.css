@@ -399,11 +399,16 @@ html[data-look="immersif"] .modal-head h3,html[data-look="immersif"] .auth-title
 html[data-look="immersif"] .composer{background:rgba(0,0,0,.34)}
 @media (min-width:1100px){
   html[data-look="immersif"] .shell{padding:30px 46px;gap:28px}
-  html[data-look="immersif"] .dock,html[data-look="immersif"] .side,html[data-look="immersif"] .members{transition:transform .7s var(--ease),box-shadow .5s;will-change:transform}
-  html[data-look="immersif"] .dock{transform:perspective(1500px) rotateY(16deg);transform-origin:right center}
-  html[data-look="immersif"] .side{transform:perspective(2000px) rotateY(9deg);transform-origin:right center}
-  html[data-look="immersif"] .members{transform:perspective(2000px) rotateY(-10deg);transform-origin:left center}
-  html[data-look="immersif"] .dock:hover{transform:perspective(1500px) rotateY(0deg)}html[data-look="immersif"] .side:hover,html[data-look="immersif"] .side:focus-within,html[data-look="immersif"] .members:hover{transform:perspective(2000px) rotateY(0deg)}
+  /* seul le verre est incliné en 3D ; le contenu reste à plat, donc parfaitement net */
+  html[data-look="immersif"] .dock,html[data-look="immersif"] .side,html[data-look="immersif"] .members{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:isolate}
+  html[data-look="immersif"] .dock::after,html[data-look="immersif"] .side::after,html[data-look="immersif"] .members::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--glass);border:1px solid var(--line);
+    backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:transform .7s var(--ease)}
+  html[data-look="immersif"] .dock::after{transform:perspective(1500px) rotateY(18deg);transform-origin:right center}
+  html[data-look="immersif"] .side::after{transform:perspective(2000px) rotateY(11deg);transform-origin:right center}
+  html[data-look="immersif"] .members::after{transform:perspective(2000px) rotateY(-12deg);transform-origin:left center}
+  html[data-look="immersif"] .dock:hover::after,html[data-look="immersif"] .side:hover::after,html[data-look="immersif"] .side:focus-within::after,html[data-look="immersif"] .members:hover::after{transform:perspective(2000px) rotateY(0deg)}
+  html[data-look="immersif"] .dock{padding-left:6px} html[data-look="immersif"] .side-head{padding-left:24px} html[data-look="immersif"] .side-list{padding-left:18px} html[data-look="immersif"] .side .me,html[data-look="immersif"] .side .clock,html[data-look="immersif"] .side .callbar{margin-left:18px} html[data-look="immersif"] .side,html[data-look="immersif"] .members{padding-top:8px;padding-bottom:8px}
+  html[data-look="immersif"] .members{padding-right:20px}
   html[data-look="immersif"] .main{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 50px 110px -40px rgba(0,0,0,.85)}
 }
 
