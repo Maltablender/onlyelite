@@ -178,16 +178,35 @@ document.addEventListener('pointermove', (e) => {
 }, { passive: true });
 
 function applyPrefs() {
-  document.documentElement.dataset.theme = S.prefs.theme;
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  $('meta[name=theme-color]')?.setAttribute('content', bg || '#0d1020');
-  if (S.me) document.documentElement.style.setProperty('--accent', safeColor(S.me.accent));
+  const de = document.documentElement, key = THEMES[S.prefs.theme] ? S.prefs.theme : 'aurore', t = THEMES[key];
+  de.dataset.theme = key; de.dataset.kind = t.kind;
+  ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
+  $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
+  if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));
+  if (typeof Wall !== 'undefined') Wall.set(t);
 }
 function savePrefs() { store.set('prefs', S.prefs); applyPrefs(); }
 Object.assign(S.prefs, store.get('prefs', {}));
-applyPrefs();
+/* applyPrefs() est appelé à la fin de fx.js, une fois les ambiances déclarées */
 
 const EMOJIS = '😀 😄 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😌 🤔 🤨 😐 😴 🥱 😮 😱 😭 😢 😤 😡 🤯 🥶 🥵 🤝 👍 👎 👏 🙌 🙏 💪 👀 🫡 🤞 ✌️ 🤙 👋 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ✨ ⭐ 💯 ✅ ❌ ⚡ 💡 🎉 🎁 🏆 🎮 🎧 🎵 🎬 📸 💻 📱 🌐 🚀 💰 📈 🍕 🍔 ☕ 🍺 🌙 ☀️ 🌈'.split(' ');
 const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️'.split(' ');
 const ACCENTS = ['#7fd4ff', '#8fa7ff', '#c79bff', '#ff8fc7', '#ff8f8f', '#ffb86b', '#ffe07a', '#7ff0b8', '#6fe6e0', '#f4f2fa'];
-const THEMES = { aurore: ['Aurore', '#4b3fd1', '#c2477f'], braise: ['Braise', '#c2410c', '#9f1239'], lagon: ['Lagon', '#0e7490', '#10b981'], graphite: ['Graphite', '#454a59', '#2c3040'] };
+const photoUrl = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
+/* l'ambiance est un réglage personnel, enregistré sur l'appareil */
+const THEMES = {
+  aurore: { name: 'Aurore', kind: 'blobs', sw: ['#4b3fd1', '#c2477f'] },
+  braise: { name: 'Braise', kind: 'blobs', sw: ['#c2410c', '#9f1239'] },
+  lagon: { name: 'Lagon', kind: 'blobs', sw: ['#0e7490', '#10b981'] },
+  graphite: { name: 'Graphite', kind: 'blobs', sw: ['#454a59', '#2c3040'] },
+  sousbois: { name: 'Sous-bois', kind: 'photo', img: '1448375240586-882707db888b', fx: 'motes', bg: '#0b1210', b1: '#3f6b4a', b2: '#8a6a3a', b3: '#1f3a2a' },
+  feuillage: { name: 'Feuillage', kind: 'photo', img: '1745929152258-fd26e1e126ae', fx: 'motes', bg: '#0a130c', b1: '#2f7a3e', b2: '#9bb84a', b3: '#14401f' },
+  brume: { name: 'Brume', kind: 'photo', img: '1464457312035-3d7d0e0c058e', fx: 'motes', bg: '#0d1114', b1: '#4a5a66', b2: '#27343c', b3: '#6d7c85' },
+  jungle: { name: 'Jungle', kind: 'photo', img: '1530049478161-0780526964f4', fx: 'motes', bg: '#07100b', b1: '#1f6b46', b2: '#0f3d2a', b3: '#3f8a5a' },
+  canopee: { name: 'Canopée', kind: 'photo', img: '1552152974-19b9caf99137', fx: 'motes', bg: '#060b09', b1: '#1c3b30', b2: '#0d2019', b3: '#2f5a48' },
+  sommets: { name: 'Sommets', kind: 'photo', img: '1566570634886-3e27e1e0e39b', bg: '#0a0a0b', b1: '#6a6a70', b2: '#2a2a2e', b3: '#8d8d93' },
+  encre: { name: 'Encre', kind: 'fx', fx: 'encre', bg: '#060606', b1: '#5c5c5c', b2: '#1e1e1e', b3: '#8a8a8a', thumb: 'repeating-linear-gradient(115deg,#0a0a0a 0 7px,#2b2b2b 7px 8px),#060606' },
+  ondes: { name: 'Ondes', kind: 'fx', fx: 'ondes', bg: '#050505', b1: '#6a6a6a', b2: '#1a1a1a', b3: '#9a9a9a', thumb: 'repeating-linear-gradient(0deg,#050505 0 6px,#8d8d8d 6px 7px),#050505' },
+  cosmos: { name: 'Cosmos', kind: 'fx', fx: 'cosmos', bg: '#040405', b1: '#4a4a55', b2: '#17171c', b3: '#7a7a85', thumb: 'radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 70%,#ddd 50%,transparent 51%),radial-gradient(1px 1px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 85%,#bbb 50%,transparent 51%),#040405' },
+};
+const themeThumb = (t) => (t.kind === 'photo' ? `url('${photoUrl(t.img, 320)}') center/cover` : t.thumb || `radial-gradient(circle at 20% 20%,${t.sw[0]},transparent 70%),radial-gradient(circle at 90% 90%,${t.sw[1]},#0c0d16 80%)`);
