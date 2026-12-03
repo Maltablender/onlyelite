@@ -127,7 +127,9 @@ const Sound = (() => {
     leave: () => { bell(784, 0, 0.3); bell(587, 0.11, 0.3); bell(440, 0.22, 0.55); },
     peerJoin: () => { bell(659, 0, 0.25, 0.1); bell(880, 0.09, 0.4, 0.1); },
     peerLeave: () => { bell(880, 0, 0.25, 0.1); bell(587, 0.09, 0.4, 0.1); },
-    mute: () => tone(380, 0, 0.1, { gain: 0.1, to: 240 }), unmute: () => tone(300, 0, 0.1, { gain: 0.1, to: 520 }),
+    /* micro coupé : deux notes qui descendent, sourdes. Micro rouvert : deux notes qui montent, claires. Reconnaissables sans regarder l'écran. */
+    mute: () => { tone(520, 0, 0.11, { gain: 0.13 }); tone(330, 0.1, 0.2, { gain: 0.13, to: 290 }); },
+    unmute: () => { tone(520, 0, 0.09, { gain: 0.12 }); tone(784, 0.09, 0.16, { gain: 0.13 }); tone(1568, 0.09, 0.12, { gain: 0.03 }); },
     on: () => tone(520, 0, 0.12, { gain: 0.09, to: 840 }), off: () => tone(700, 0, 0.12, { gain: 0.09, to: 380 }),
     error: () => { tone(220, 0, 0.16, { type: 'triangle', gain: 0.14 }); tone(175, 0.1, 0.24, { type: 'triangle', gain: 0.14 }); },
     success: () => { bell(659, 0, 0.3, 0.11); bell(1047, 0.1, 0.6, 0.11); },

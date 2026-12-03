@@ -201,6 +201,9 @@ async function leaveCall(silent) {
 window.addEventListener('pagehide', () => { if (S.call) { try { S.rooms.get(S.call.id)?.ch.untrack(); } catch (_) { /* fermeture */ } } });
 
 /* ---------- commandes ---------- */
+/* F12 : couper ou rouvrir son micro. Dans l'application Windows récente, la touche marche même quand QG n'est pas au premier plan (en jeu). */
+window.qgHotkey = (k) => { if (k === 'mute' && S.call && S.call.mic) toggleMute(); };
+document.addEventListener('keydown', (e) => { if (e.key !== 'F12') return; e.preventDefault(); if (!window.QG_HOTKEY && !e.repeat) window.qgHotkey('mute'); });
 function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic?.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
 function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p, id) => applyVolume(id)); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
 async function toggleCam() {
@@ -342,7 +345,7 @@ function renderStage() {
   });
   [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
   st.querySelector('.stage-ctl').innerHTML = `
-    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} (F12) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
     <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'} · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
     <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
     <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
