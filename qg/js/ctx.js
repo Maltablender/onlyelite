@@ -102,11 +102,12 @@ function ctxItems(t) {
       ['Répondre', 'reply', () => { S.replyTo = m; renderReplyBar(); $('#composerInput')?.focus(); }],
       ['Réagir 👍', 'smile', () => toggleRx(m.id, '👍')],
       [m.pinned ? 'Retirer l\'épingle' : 'Épingler', 'pin', () => togglePin(m.id)],
+      img && ['Ouvrir l\'image', 'screen', () => img.click()],
       m.content && ['Copier le texte', 'copy', () => copyText(m.content, 'Texte copié')],
       url && ['Copier le lien', 'copy', () => copyText(url, 'Lien copié')],
-      url && ['Ouvrir le lien', 'screen', () => (window.qgOpenExternal ? window.qgOpenExternal(url) : window.open(url, '_blank', 'noopener'))],
-      img && ['Ouvrir l\'image', 'screen', () => img.click()],
       mine && m.content && ['Modifier', 'edit', () => startEdit(m.id)],
+      url && ['Ouvrir le lien', 'screen', () => (window.qgOpenExternal ? window.qgOpenExternal(url) : window.open(url, '_blank', 'noopener'))],
+      url && window.qgOpenPrivate && ['Ouvrir en navigation privée', 'lock', async () => { let ok = false; try { ok = await window.qgOpenPrivate(url); } catch (_) { /* application fermée */ } if (!ok) toast("Impossible d'ouvrir une fenêtre privée sur ce PC.", 'err'); }],
       (mine || (sid && isAdmin(sid))) && ['Supprimer', 'trash', () => msg.querySelector('[data-del]')?.click(), true],
     ];
   }

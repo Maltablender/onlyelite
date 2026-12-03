@@ -100,7 +100,9 @@ function msgHTML(m, prev, fresh = false) {
   const mine = m.author_id === uid(), canDel = mine || (sid && isAdmin(sid));
   let reply = '';
   if (m.reply_to) { const r = S.messages.find((x) => x.id === m.reply_to) || replyCache.get(m.reply_to); reply = r ? `<div class="msg-reply" data-jump="${r.id}">${icon('reply')}<b>${esc(prof(r.author_id).display_name)}</b><span>${esc((r.content || 'Pièce jointe').slice(0, 120))}</span></div>` : `<div class="msg-reply">${icon('reply')}<span>Message supprimé</span></div>`; }
-  const text = m.content ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(m.content)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
+  /* un message qui n'est qu'un lien : on n'affiche que sa carte d'aperçu, pas l'adresse */
+  const onlyLink = !!m.content && (m.embeds || []).length > 0 && !m.content.replace(URL_RE, '').trim();
+  const text = m.content && !onlyLink ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(m.content)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
   const atts = (m.attachments || []).length ? `<div class="atts">${m.attachments.map(attHTML).join('')}</div>` : '';
   const embeds = (m.embeds || []).map(embedHTML).join('');
   return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''} ${m.pinned ? 'pinned' : ''}" data-id="${m.id}">${m.pinned ? `<span class="pin-mark" title="Message épinglé">${icon('pin')}</span>` : ''}
@@ -258,7 +260,8 @@ function bindComposer() {
   $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120) loadMore(); if (nearBottom() && S.unread[convId()]) markRead(convId()); }, { passive: true });
 }
 function startEdit(id) {
-  const m = S.messages.find((x) => x.id === id), node = $(`#feed .msg[data-id="${id}"] .msg-text`); if (!m || !node) return;
+  const m = S.messages.find((x) => x.id === id), body = $(`#feed .msg[data-id="${id}"] .msg-body`); if (!m || !body) return;
+  let node = body.querySelector('.msg-text'); if (!node) { node = document.createElement('div'); node.className = 'msg-text'; (body.querySelector('.msg-top') || body.querySelector('.msg-reply'))?.after(node) || body.prepend(node); if (!node.isConnected) body.prepend(node); }
   const ta = el(`<textarea rows="1" maxlength="4000" style="width:100%"></textarea>`); ta.value = m.content; node.replaceWith(ta); autosize(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
   const done = async (save) => {
     const val = ta.value.trim(); ta.onblur = null;

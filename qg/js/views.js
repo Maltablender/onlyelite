@@ -152,18 +152,18 @@ $('#side').addEventListener('pointerdown', (e) => {
     window.getSelection()?.removeAllRanges();
   };
   /* le déplacement démarre si on maintient le clic, ou dès qu'on tire le salon vers le haut ou le bas */
-  const timer = setTimeout(() => begin(y0), 220);
+  const timer = setTimeout(() => begin(y0), 110);
   const move = (ev) => {
-    if (!active) { if (Math.abs(ev.clientY - y0) > 6) begin(y0); if (!active) return; }
+    if (!active) { if (Math.abs(ev.clientY - y0) > 2) begin(y0); if (!active) return; }
     ev.preventDefault(); const dy = ev.clientY - startY; row.style.transform = `translateY(${dy}px) scale(1.03)`;
     to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
     rows.forEach((r, i) => { if (r === row) return; r.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ''; });
   };
-  const end = async () => {
-    clearTimeout(timer); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+  const end = async (ev) => {
+    end.y = ev && ev.clientY; clearTimeout(timer); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
     if (!active) return; chanDrag.justDropped = true; setTimeout(() => { chanDrag.justDropped = false; }, 400);
     S.dragging = false; $('#side').classList.remove('sorting');
-    if (to === from) { rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('dragging'); placePill(false); return; }
+    if (to === from) { rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('dragging'); placePill(false); if (Math.abs(startY - (end.y ?? startY)) < 4) chanDrag.justDropped = false; return; }
     const ids = rows.map((r) => r.dataset.chan); ids.splice(to, 0, ids.splice(from, 1)[0]);
     const base = kind === 'voice' ? 1000 : 0; ids.forEach((cid, i) => { const c = channelOf(cid); if (c) c.position = base + i; });
     S.channels.sort((a, b) => a.position - b.position); renderSide(); Sound.play('success');
