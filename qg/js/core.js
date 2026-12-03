@@ -15,7 +15,7 @@ const S = {
   messages: [], hasMore: false, loadingMore: false, replyTo: null, pending: [],
   online: new Set(), typing: new Map(), unread: {}, lastRead: {},
   call: null, rooms: new Map(), incoming: null,
-  prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true },
+  prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true, videoHD: true },
 };
 
 /* ---------- utilitaires ---------- */
@@ -191,7 +191,7 @@ document.addEventListener('pointermove', (e) => {
 
 function applyPrefs() {
   const de = document.documentElement, key = THEMES[S.prefs.theme] ? S.prefs.theme : 'aurore', t = THEMES[key];
-  de.dataset.theme = key; de.dataset.kind = t.kind; de.dataset.look = t.look || 'verre';
+  de.dataset.theme = key; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
   ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
   if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));
@@ -221,8 +221,17 @@ const THEMES = {
   lac: { name: 'Lac', kind: 'photo', look: 'immersif', fx: 'pollen', img: '1597097458412-7dbb35fa1fcf', bg: '#0a1826', b1: '#2f7fd0', b2: '#2e7d4a', b3: '#9cc9ee' },
   crepuscule: { name: 'Crépuscule', kind: 'photo', look: 'immersif', fx: 'motes', img: '1541757617970-f33144dbec38', bg: '#1a0c18', b1: '#e2553f', b2: '#6a3a9a', b3: '#f2a05a' },
   neons: { name: 'Néons', kind: 'photo', look: 'immersif', fx: 'pluie', img: '1622767803667-ac7623421256', bg: '#0a0812', b1: '#d83a8a', b2: '#2a6ad8', b3: '#f0b03a' },
+  pinede: { name: 'Pinède', kind: 'video', vid: 50847, bg: '#0b120d', b1: '#3f6b4a', b2: '#8a7a3a', b3: '#1f3a2a' },
+  vitre: { name: 'Vitre', kind: 'video', vid: 2846, bg: '#0d1114', b1: '#5a6a76', b2: '#c8782a', b3: '#27343c' },
+  feu: { name: 'Feu de camp', kind: 'video', vid: 1243, bg: '#120c08', b1: '#e2702a', b2: '#7a3a1a', b3: '#f2b04a' },
+  nuages: { name: 'Nuages', kind: 'video', vid: 26112, bg: '#0d1a2a', b1: '#3d7bd6', b2: '#8cc4ee', b3: '#2a5aa8' },
+  ecume: { name: 'Écume', kind: 'video', look: 'immersif', vid: 2091, bg: '#08181a', b1: '#2a9a9a', b2: '#1a5a6a', b3: '#9adada' },
+  rivage: { name: 'Rivage', kind: 'video', look: 'immersif', vid: 5016, bg: '#0a1a2a', b1: '#2a7ad0', b2: '#e0c89a', b3: '#7abaea' },
+  horizon: { name: 'Horizon', kind: 'video', look: 'immersif', vid: 4695, bg: '#0a1020', b1: '#3a5aa8', b2: '#e28a4a', b3: '#8aa8d8' },
+  averse: { name: 'Averse', kind: 'video', look: 'immersif', vid: 4331, bg: '#0a0810', b1: '#6a4ad8', b2: '#d87a2a', b3: '#2a6ad8' },
   encre: { name: 'Encre', kind: 'fx', look: 'mono', fx: 'encre', bg: '#060606', b1: '#5c5c5c', b2: '#1e1e1e', b3: '#8a8a8a', thumb: 'repeating-linear-gradient(115deg,#0a0a0a 0 7px,#2b2b2b 7px 8px),#060606' },
   ondes: { name: 'Ondes', kind: 'fx', look: 'mono', fx: 'ondes', bg: '#050505', b1: '#6a6a6a', b2: '#1a1a1a', b3: '#9a9a9a', thumb: 'repeating-linear-gradient(0deg,#050505 0 6px,#8d8d8d 6px 7px),#050505' },
   cosmos: { name: 'Cosmos', kind: 'fx', look: 'mono', fx: 'cosmos', bg: '#040405', b1: '#4a4a55', b2: '#17171c', b3: '#7a7a85', thumb: 'radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 70%,#ddd 50%,transparent 51%),radial-gradient(1px 1px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 85%,#bbb 50%,transparent 51%),#040405' },
 };
-const themeThumb = (t) => (t.kind === 'photo' ? `url('${photoUrl(t.img, 400)}') center/cover` : t.thumb || `radial-gradient(circle at 20% 20%,${t.sw[0]},transparent 70%),radial-gradient(circle at 90% 90%,${t.sw[1]},#0c0d16 80%)`);
+const videoUrl = (id, q) => `https://assets.mixkit.co/videos/${id}/${id}-${q}`;
+const themeThumb = (t) => (t.kind === 'video' ? `url('${videoUrl(t.vid, 'thumb-360-0.jpg')}') center/cover` : t.kind === 'photo' ? `url('${photoUrl(t.img, 400)}') center/cover` : t.thumb || `radial-gradient(circle at 20% 20%,${t.sw[0]},transparent 70%),radial-gradient(circle at 90% 90%,${t.sw[1]},#0c0d16 80%)`);

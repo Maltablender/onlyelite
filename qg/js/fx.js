@@ -149,6 +149,26 @@ const Wall = (() => {
     img.onload = () => { if (my !== token) return; el.style.backgroundImage = `url("${url}")`; el.dataset.id = id; requestAnimationFrame(() => el.classList.add('on')); };
     img.src = url;
   }
-  return { set(theme) { setPhoto(theme.kind === 'photo' ? theme.img : null); setFx(theme.fx || null); } };
+  /* fonds vidéo : deux lecteurs qui se relaient en fondu pour une boucle sans coupure */
+  let vbox = null, vids = [], vcur = 0, vid = null, vtimer = 0;
+  function setVideo(id) {
+    const photo = document.querySelector('.wp-photo');
+    if (!vbox) { vbox = document.createElement('div'); vbox.className = 'wp-video'; vids = [0, 1].map(() => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); vbox.append(v); return v; }); photo.after(vbox); }
+    const key = id ? id + (S.prefs.videoHD ? 'h' : 's') : null; if (key === vid) return; vid = key; clearInterval(vtimer);
+    vids.forEach((v) => { v.classList.remove('on'); v.pause(); });
+    if (!id) { vbox.classList.remove('on'); setTimeout(() => { if (!vid) vids.forEach((v) => { v.removeAttribute('src'); v.load(); }); }, 1500); return; }
+    const my = ++token, poster = videoUrl(id, 'thumb-1080-0.jpg'), src = videoUrl(id, (S.prefs.videoHD ? '1080' : '720') + '.mp4');
+    photo.style.backgroundImage = `url("${poster}")`; photo.dataset.id = 'v' + id; photo.classList.add('on'); vbox.classList.add('on');
+    if (still.matches) return;
+    vids.forEach((v) => { v.src = src; }); vcur = 0; const a = vids[0];
+    a.oncanplay = () => { if (my !== token) return; a.oncanplay = null; a.play().then(() => a.classList.add('on')).catch(() => {}); };
+    a.onerror = () => { if (my === token && S.prefs.videoHD) { vids.forEach((v) => { v.src = videoUrl(id, '720.mp4'); }); } };
+    vtimer = setInterval(() => {
+      const cur = vids[vcur], nxt = vids[1 - vcur]; if (!cur.duration || document.hidden) return;
+      if (cur.duration - cur.currentTime < 1.6 && nxt.paused) { nxt.currentTime = 0; nxt.play().then(() => { nxt.classList.add('on'); cur.classList.remove('on'); vcur = 1 - vcur; setTimeout(() => cur.pause(), 1700); }).catch(() => {}); }
+    }, 250);
+  }
+  document.addEventListener('visibilitychange', () => { if (!vid || still.matches) return; const v = vids[vcur]; if (document.hidden) v.pause(); else v.play().catch(() => {}); });
+  return { set(theme) { if (theme.kind === 'video') { ++token; setVideo(theme.vid); } else { setVideo(null); setPhoto(theme.kind === 'photo' ? theme.img : null); } setFx(theme.fx || null); } };
 })();
 applyPrefs();
