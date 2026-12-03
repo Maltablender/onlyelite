@@ -27,7 +27,7 @@ function getRoom(id, isDm = false) {
     onRoomSync(r);
   });
   ch.on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(id, payload));
-  r.ready = new Promise((res) => ch.subscribe((st) => { if (st === 'SUBSCRIBED') { res(true); if (S.call?.id === id) ch.track(callState()); } }));
+  r.ready = new Promise((res) => ch.subscribe((st) => { if (st === 'SUBSCRIBED') { res(true); if (S.call?.id === id && S.call.ready) ch.track(callState()); } }));
   S.rooms.set(id, r); return r;
 }
 function syncRooms() {
@@ -37,7 +37,8 @@ function syncRooms() {
 }
 function onRoomSync(r) {
   const c = S.call;
-  if (c && c.id === r.id) {
+  if (c && c.id === r.id && c.ready) {
+    c.present = r.peers.some((p) => p.uid === uid());
     const others = r.peers.filter((p) => p.uid !== uid());
     others.forEach((p) => { if (!c.peers.has(p.uid)) { connectPeer(p.uid); Sound.play('peerJoin'); } });
     [...c.peers.keys()].forEach((id) => { if (!others.some((p) => p.uid === id)) { dropPeer(id); Sound.play('peerLeave'); } });
@@ -49,7 +50,7 @@ function onRoomSync(r) {
   if (S.view.type === 'voice' && S.view.id === r.id && !(c && c.id === r.id)) renderVoiceView();
 }
 const callState = () => { const c = S.call; return { muted: c.muted, cam: c.cam, camStream: c.camStream?.id || null, screen: c.screenStream?.id || null }; };
-const publish = () => { const c = S.call; if (c) S.rooms.get(c.id)?.ch.track(callState()); };
+const publish = () => { const c = S.call; if (c && c.ready) S.rooms.get(c.id)?.ch.track(callState()); };
 const sig = (to, data) => S.rooms.get(S.call.id)?.ch.send({ type: 'broadcast', event: 'sig', payload: { from: uid(), to, ...data } });
 
 /* ---------- connexions ---------- */
@@ -82,7 +83,7 @@ function dropPeer(pid) {
   try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); speakers.delete(pid); S.call.peers.delete(pid);
 }
 async function onSignal(roomId, m) {
-  const c = S.call; if (!c || c.id !== roomId || !m || m.to !== uid()) return;
+  const c = S.call; if (!c || !c.ready || c.id !== roomId || !m || m.to !== uid()) return;
   if (!c.peers.has(m.from)) connectPeer(m.from);
   const p = c.peers.get(m.from), pc = p.pc;
   try {
@@ -103,19 +104,44 @@ async function onSignal(roomId, m) {
 async function joinCall(id, meta) {
   if (S.call) { if (S.call.id === id) return true; await leaveCall(true); }
   if (!navigator.mediaDevices?.getUserMedia) { toast("Ce navigateur ne permet pas les appels.", 'err'); return false; }
+  /* l'appel s'affiche tout de suite ; le micro et la connexion se branchent juste derrière */
+  const r = getRoom(id, meta.kind === 'dm');
+  const c = S.call = { id, kind: meta.kind, title: meta.title, other: meta.other || null, mic: null, ready: false, camTrack: null, camStream: null, screenStream: null, peers: new Map(), muted: false, deaf: false, cam: false, screen: false, hadPeer: false, ringing: false };
+  Sound.play('join'); renderSide(); mountStage(); refreshHead();
+  const abort = () => { if (S.call === c) { S.call = null; renderSide(); mountStage(); refreshHead(); } };
   let mic;
   try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-  catch (_) { toast('Micro inaccessible. Autorise le micro pour ce site puis réessaie.', 'err'); return false; }
-  const r = getRoom(id, meta.kind === 'dm'); await r.ready;
-  S.call = { id, kind: meta.kind, title: meta.title, other: meta.other || null, mic, camTrack: null, camStream: null, screenStream: null, peers: new Map(), muted: false, deaf: false, cam: false, screen: false, hadPeer: false, ringing: false };
-  await r.ch.track(callState());
-  Sound.play('join'); watchSpeaking(uid(), mic);
-  renderSide(); mountStage(); refreshHead(); onRoomSync(r);
+  catch (_) { abort(); toast('Micro inaccessible. Autorise le micro pour ce site puis réessaie.', 'err'); return false; }
+  if (S.call !== c) { mic.getTracks().forEach((t) => t.stop()); return false; }
+  c.mic = mic; if (c.muted) mic.getAudioTracks().forEach((t) => { t.enabled = false; }); watchSpeaking(uid(), mic);
+  await Promise.race([r.ready, new Promise((res) => setTimeout(res, 4000))]); if (S.call !== c) return false;
+  c.ready = true; keepPresence(c);
+  onRoomSync(S.rooms.get(id) || r);
   if (meta.video) toggleCam();
   return true;
 }
+/* garantit qu'on est réellement dans le salon : tant que les autres ne nous voient pas, on se ré-annonce, et on rouvre le canal s'il est tombé */
+function rebuildRoom(id) {
+  const old = S.rooms.get(id); if (old) { try { sb.removeChannel(old.ch); } catch (_) { /* déjà fermé */ } S.rooms.delete(id); }
+  return getRoom(id, !!old?.dm);
+}
+function keepPresence(c) {
+  clearInterval(c.pt); let misses = 0, busy = false;
+  const tick = async () => {
+    if (S.call !== c) return clearInterval(c.pt); if (busy) return; busy = true;
+    try {
+      const r = S.rooms.get(c.id) || getRoom(c.id, c.kind === 'dm'), here = r.peers.some((p) => p.uid === uid());
+      if (here) { if (!c.present || misses) { c.present = true; misses = 0; renderStage(); renderSide(); } return; }
+      misses++; if (c.present) { c.present = false; renderStage(); }
+      if (r.ch.state === 'joined') { await Promise.race([r.ch.track(callState()), new Promise((res) => setTimeout(res, 3000))]); }
+      else if (misses % 3 === 0 || r.ch.state === 'closed' || r.ch.state === 'errored') rebuildRoom(c.id);
+      if (misses === 8) toast('Connexion au salon difficile, nouvelle tentative…');
+    } catch (_) { /* on réessaie au prochain passage */ } finally { busy = false; }
+  };
+  c.pt = setInterval(tick, 1200); tick();
+}
 async function leaveCall(silent) {
-  const c = S.call; if (!c) return; S.call = null; clearTimeout(c.ringTimer);
+  const c = S.call; if (!c) return; S.call = null; clearTimeout(c.ringTimer); clearInterval(c.pt);
   if (c.kind === 'dm' && c.ringing && c.other) signalUser(c.other, 'cancel', { dmId: c.id });
   [...c.peers.values()].forEach((p) => { try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); });
   [c.mic, c.camStream, c.screenStream].forEach((s) => s?.getTracks().forEach((t) => t.stop()));
@@ -127,7 +153,7 @@ async function leaveCall(silent) {
 window.addEventListener('pagehide', () => { if (S.call) { try { S.rooms.get(S.call.id)?.ch.untrack(); } catch (_) { /* fermeture */ } } });
 
 /* ---------- commandes ---------- */
-function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
+function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic?.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
 function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p) => p.audios.forEach((a) => { a.muted = c.deaf; })); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
 async function toggleCam() {
   const c = S.call; if (!c) return;
@@ -197,7 +223,7 @@ function renderVoiceView() {
 function renderStage() {
   const st = $('#stage'), c = S.call; if (!st || !c) return;
   if (!st.firstElementChild) { st.innerHTML = '<div class="tiles"></div><div class="stage-ctl"></div>'; st.querySelector('.tiles').ondblclick = (e) => { const t = e.target.closest('.tile'); if (!t) return; if (document.fullscreenElement) document.exitFullscreen(); else t.requestFullscreen?.(); }; st.querySelector('.stage-ctl').onclick = (e) => { const b = e.target.closest('[data-call]'); if (b) callAction(b.dataset.call); }; }
-  const tiles = [{ key: 'u:' + uid(), uid: uid(), self: true, stream: c.cam ? c.camStream : null, muted: c.muted }];
+  const tiles = [{ key: 'u:' + uid(), uid: uid(), self: true, joining: !c.present, stream: c.cam ? c.camStream : null, muted: c.muted }];
   if (c.screen) tiles.push({ key: 's:' + uid(), uid: uid(), self: true, screen: true, stream: c.screenStream });
   const others = roomPeers(c.id).filter((p) => p.uid !== uid());
   others.forEach((m) => {
@@ -214,7 +240,7 @@ function renderStage() {
     const vid = n.querySelector('video');
     if (t.stream) { if (vid.srcObject !== t.stream) { vid.srcObject = t.stream; vid.play().catch(() => {}); } vid.hidden = false; } else { vid.hidden = true; if (vid.srcObject) vid.srcObject = null; }
     n.querySelector('.avbox').innerHTML = t.stream ? '' : avatar(p, 96);
-    n.querySelector('.wait').textContent = t.wait ? 'Ça sonne…' : t.screen && !t.stream ? "Chargement de l'écran…" : t.state && !['connected', 'new'].includes(t.state) && !t.self ? 'Connexion…' : '';
+    n.querySelector('.wait').textContent = t.joining ? 'Connexion au salon…' : t.wait ? 'Ça sonne…' : t.screen && !t.stream ? "Chargement de l'écran…" : t.state && !['connected', 'new'].includes(t.state) && !t.self ? 'Connexion…' : '';
     n.querySelector('.tag').innerHTML = `${esc(t.self ? 'Toi' : p.display_name)}${t.screen ? ' · écran' : ''}${t.muted ? icon('micOff') : ''}`;
   });
   [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
