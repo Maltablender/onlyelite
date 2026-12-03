@@ -42,7 +42,7 @@ const Notif = {
   show(m) {
     if (!Notif.host) { Notif.host = el('<div id="notifs" class="notifs" aria-live="polite"></div>'); document.body.append(Notif.host); setInterval(Notif.tick, 250); }
     const a = prof(m.author_id), c = m.channel_id ? channelOf(m.channel_id) : null, s = c ? serverOf(c.server_id) : null, conv = m.channel_id || m.dm_id;
-    const where = c ? `${esc(c.emoji || '#')} ${esc(c.name)}${s ? ' · ' + esc(s.name) : ''}` : 'Message privé';
+    const where = c ? `${emo(c.emoji || '#')} ${esc(c.name)}${s ? ' · ' + esc(s.name) : ''}` : 'Message privé';
     const card = el(`<div class="nt" role="button" tabindex="0" style="--c:${safeColor(a.accent)}"><button class="nt-x" aria-label="Fermer la notification">${icon('x')}</button>
       <div class="nt-head">${avatar(a, 38)}<div class="nt-who"><b>${esc(a.display_name)}</b><span>${where}</span></div></div><div class="nt-body">${Notif.body(m)}</div><i class="nt-bar"></i></div>`);
     const item = { id: m.id, conv, card, left: 7000 };

@@ -14,7 +14,7 @@ function headHTML() {
   }
   const c = channelOf(v.id);
   if (!c) return `<div class="main-head">${menu}<span class="title">${esc(serverOf(v.serverId)?.name || '')}</span><span class="grow"></span></div>`;
-  return `<div class="main-head">${menu}<span style="font-size:20px">${esc(c.emoji)}</span><span class="title">${esc(c.name)}</span>${c.private ? `<span class="lock-tag" title="Salon privé : toi seul le vois">${icon('lock')}Privé</span>` : ''}${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
+  return `<div class="main-head">${menu}<span style="font-size:20px">${emo(c.emoji)}</span><span class="title">${esc(c.name)}</span>${c.private ? `<span class="lock-tag" title="Salon privé : toi seul le vois">${icon('lock')}Privé</span>` : ''}${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
     ${apps}${c.kind === 'text' ? pins : ''}<button class="icon-btn ${store.get('showMembers', true) ? 'on' : ''}" data-toggle-members title="Membres">${icon('users')}</button></div>`;
 }
 function refreshHead() { const h = $('#main .main-head'); if (h) h.outerHTML = headHTML(); }
@@ -66,7 +66,7 @@ function fmtText(src) {
   s = s.replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${c}</code>`));
   s = s.replace(URL_RE, (u) => (safeUrl(u.replace(/&amp;/g, '&')) ? hold(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`) : u));
   s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
+  return emoHTML(s).replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
 }
 const isJumbo = (t) => t.length <= 14 && /\p{Extended_Pictographic}/u.test(t) && /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|‍|️|\s)+$/u.test(t);
 const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u); return m ? m[1] : null; };
@@ -86,11 +86,11 @@ function embedHTML(e) {
   return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--accent)')}">
     ${img ? `<span class="embed-cover"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ''}
     <span class="embed-body"><small><img class="fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()">${esc(e.site || host)}</small>
-    <b>${esc(e.title || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}<span class="embed-url">${esc((host + path).slice(0, 60))}</span></span></a>`;
+    <b>${esc(e.title || host || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}<span class="embed-url">${esc((host + path).slice(0, 60))}</span></span></a>`;
 }
 function rxHTML(m) {
   const g = new Map(); (m.alc_reactions || []).forEach((r) => { const x = g.get(r.emoji) || { n: 0, mine: false, who: [] }; x.n++; x.who.push(prof(r.user_id).display_name); if (r.user_id === uid()) x.mine = true; g.set(r.emoji, x); });
-  return [...g].map(([e, x]) => `<button class="rx ${x.mine ? 'mine' : ''}" data-rx="${esc(e)}" title="${esc(x.who.join(', '))}">${esc(e)} <span>${x.n}</span></button>`).join('');
+  return [...g].map(([e, x]) => `<button class="rx ${x.mine ? 'mine' : ''}" data-rx="${esc(e)}" title="${esc(x.who.join(', '))}">${emo(e)} <span>${x.n}</span></button>`).join('');
 }
 function isHead(m, prev) {
   return !prev || prev.author_id !== m.author_id || !!m.reply_to || new Date(m.created_at) - new Date(prev.created_at) > 5 * 60000 || new Date(m.created_at).toDateString() !== new Date(prev.created_at).toDateString();
@@ -101,10 +101,14 @@ function msgHTML(m, prev, fresh = false) {
   let reply = '';
   if (m.reply_to) { const r = S.messages.find((x) => x.id === m.reply_to) || replyCache.get(m.reply_to); reply = r ? `<div class="msg-reply" data-jump="${r.id}">${icon('reply')}<b>${esc(prof(r.author_id).display_name)}</b><span>${esc((r.content || 'Pièce jointe').slice(0, 120))}</span></div>` : `<div class="msg-reply">${icon('reply')}<span>Message supprimé</span></div>`; }
   /* un message qui n'est qu'un lien : on n'affiche que sa carte d'aperçu, pas l'adresse */
-  const onlyLink = !!m.content && (m.embeds || []).length > 0 && !m.content.replace(URL_RE, '').trim();
+  const urls = m.content ? [...new Set(m.content.match(URL_RE) || [])].filter((u) => safeUrl(u)).slice(0, 2) : [];
+  const bare = urls.length > 0 && !m.content.replace(URL_RE, '').trim();
+  /* l'aperçu enrichi arrive une seconde après l'envoi (ou jamais si le site le refuse) : en attendant, une carte simple, déjà cliquable */
+  const cards = (m.embeds || []).length ? m.embeds : bare ? urls.map((u) => (ytId(u) ? { type: 'youtube', id: ytId(u), url: u } : /\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(u) ? { type: 'image', url: u } : { type: 'link', url: u })) : [];
+  const onlyLink = bare && cards.length > 0;
   const text = m.content && !onlyLink ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(m.content)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
   const atts = (m.attachments || []).length ? `<div class="atts">${m.attachments.map(attHTML).join('')}</div>` : '';
-  const embeds = (m.embeds || []).map(embedHTML).join('');
+  const embeds = cards.map(embedHTML).join('');
   return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''} ${m.pinned ? 'pinned' : ''}" data-id="${m.id}">${m.pinned ? `<span class="pin-mark" title="Message épinglé">${icon('pin')}</span>` : ''}
     ${head ? avatar(p, 40, false, false) : `<span class="gutter">${fmtTime(m.created_at)}</span>`}
     <div class="msg-body">${reply}${head ? `<div class="msg-top"><span class="msg-author" data-card="${p.id}" style="color:${safeColor(role?.color, '#f4f2fa')}">${esc(p.display_name)}</span>${role ? `<span class="role-tag" style="--rc:${safeColor(role.color, '#9aa4b8')}">${esc(role.name)}</span>` : ''}<time>${fmtTime(m.created_at)}</time></div>` : ''}
@@ -118,7 +122,7 @@ function feedStartHTML() {
   const v = S.view;
   if (v.type === 'dm' && isNotes(v.id)) return '<div class="feed-start"><div class="big-emo">📝</div><h3>Mes notes</h3><p>Ton espace à toi : messages, photos, fichiers et liens que tu veux garder. Personne d\'autre ne les voit.</p></div>';
   if (v.type === 'dm') { const o = dmOther(S.dms.find((d) => d.id === v.id) || {}); return `<div class="feed-start">${avatar(o, 68)}<h3 style="margin-top:14px">${esc(o.display_name)}</h3><p>Le début de votre conversation privée.</p></div>`; }
-  const c = channelOf(v.id) || {}; return `<div class="feed-start"><div class="big-emo">${esc(c.emoji || '💬')}</div><h3>${esc(c.name || '')}</h3><p>${esc(c.topic || 'Le tout début de ce salon.')}</p></div>`;
+  const c = channelOf(v.id) || {}; return `<div class="feed-start"><div class="big-emo">${emo(c.emoji || '💬')}</div><h3>${esc(c.name || '')}</h3><p>${esc(c.topic || 'Le tout début de ce salon.')}</p></div>`;
 }
 function renderFeed(stick = true) {
   const feed = $('#feed'); if (!feed) return; let html = S.hasMore ? '' : feedStartHTML(), prev = null;
@@ -248,7 +252,10 @@ async function enrich(m) {
     if (yt) embeds.push({ type: 'youtube', id: yt, url: u, title: meta?.title || '' });
     else if (meta && !meta.none && !meta.error) embeds.push({ type: 'link', url: u, title: meta.title, description: meta.description, image: meta.image, site: meta.site, color: meta.color });
   }
-  if (embeds.length) await sb.from('alc_messages').update({ embeds }).eq('id', m.id);
+  if (!embeds.length) return;
+  /* on l'affiche tout de suite chez soi, sans attendre le retour du serveur */
+  const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); S.messages[i].embeds = embeds; rerenderMsg(m.id); if (stick) scrollBottom(true); }
+  await sb.from('alc_messages').update({ embeds }).eq('id', m.id);
 }
 function bindComposer() {
   const ta = $('#composerInput'); if (!ta) return;

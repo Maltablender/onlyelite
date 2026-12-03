@@ -234,7 +234,7 @@ function renderVoiceView() {
   const box = $('#voiceView'); if (!box) return; const v = S.view, ch = channelOf(v.id); if (!ch) return;
   if (S.call?.id === v.id) { if (!$('#stage', box)) box.innerHTML = '<div class="stage" id="stage"></div>'; return renderStage(); }
   const peers = roomPeers(v.id);
-  box.innerHTML = `<div class="join-voice"><div><div class="big-emo">${esc(ch.emoji)}</div><h3>${esc(ch.name)}</h3>
+  box.innerHTML = `<div class="join-voice"><div><div class="big-emo">${emo(ch.emoji)}</div><h3>${esc(ch.name)}</h3>
     <p>${peers.length ? esc(peers.map((p) => prof(p.uid).display_name).join(', ')) + (peers.length > 1 ? ' sont dans le salon.' : ' est dans le salon.') : 'Personne dans le salon pour le moment.'}</p>
     <button class="btn primary" style="height:46px;padding:0 24px" id="joinVoice">${icon('volume')}Rejoindre le vocal</button></div></div>`;
   $('#joinVoice', box).onclick = () => joinCall(v.id, { kind: 'voice', title: `${ch.name} · ${serverOf(ch.server_id)?.name || ''}` });

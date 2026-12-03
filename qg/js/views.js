@@ -147,7 +147,7 @@ function renderSide() {
     const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
     const row = (c) => {
       const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
-      return `<button class="row ${on ? 'on' : ''} ${unreadOn(c.id) ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${pipHTML(c.id)}${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+      return `<button class="row ${on ? 'on' : ''} ${unreadOn(c.id) ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${emo(c.emoji)}</span><span class="name">${esc(c.name)}</span>${pipHTML(c.id)}${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
         (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;

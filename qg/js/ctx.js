@@ -207,6 +207,6 @@ document.addEventListener('contextmenu', (e) => {
   setInterval(() => {
     if (!live) return; if (!live.el.isConnected) { live = null; return; }
     if (live.el.matches(':hover') || document.querySelector(live.sel + ':hover')) { live.miss = 0; return; }
-    if (++live.miss >= 2) { closePops(); live = null; }
+    if (++live.miss >= 2) { const gone = live.el; live = null; gone.classList.add('closing'); setTimeout(() => gone.remove(), 240); }
   }, 160);
 })();
