@@ -282,8 +282,8 @@ function savePrefs() { store.set('prefs', S.prefs); applyPrefs(); }
 Object.assign(S.prefs, store.get('prefs', {}));
 /* applyPrefs() est appelé à la fin de fx.js, une fois les ambiances déclarées */
 
-const EMOJIS = '😀 😄 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😌 🤔 🤨 😐 😴 🥱 😮 😱 😭 😢 😤 😡 🤯 🥶 🥵 🤝 👍 👎 👏 🙌 🙏 💪 👀 🫡 🤞 ✌️ 🤙 👋 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ✨ ⭐ 💯 ✅ ❌ ⚡ 💡 🎉 🎁 🏆 🎮 🎧 🎵 🎬 📸 💻 📱 🌐 🚀 💰 📈 🍕 🍔 ☕ 🍺 🌙 ☀️ 🌈'.split(' ');
-const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️'.split(' ');
+const EMOJIS = '😀 😄 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😌 🤔 🤨 😐 😴 🥱 😮 😱 😭 😢 😤 😡 🤯 🥶 🥵 🤝 👍 👎 👏 🙌 🙏 💪 👀 🫡 🤞 ✌️ 🤙 👋 👆 👇 👈 👉 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ✨ ⭐ 💯 ✅ ❌ ⚡ 💡 🎉 🎁 🏆 🎮 🎧 🎵 🎬 📸 💻 📱 🌐 🚀 💰 📈 🍕 🍔 ☕ 🍺 🌙 ☀️ 🌈'.split(' ');
+const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️ ✅ 👆 👇 👈 👉'.split(' ');
 const ACCENTS = ['#7fd4ff', '#8fa7ff', '#c79bff', '#ff8fc7', '#ff8f8f', '#ffb86b', '#ffe07a', '#7ff0b8', '#6fe6e0', '#f4f2fa'];
 const photoUrl = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=max&q=${w > 600 ? 88 : 75}&w=${w}`;
 /* l'ambiance est un réglage personnel, enregistré sur l'appareil */
