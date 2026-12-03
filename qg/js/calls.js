@@ -272,6 +272,7 @@ async function startShare(c, sound) {
   if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return false; }
   c.screenStream = s; c.screen = true; c.shareSound = sound; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
   c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); applyShareMode(c); Sound.play('success');
+  if (window.qgHideShareBar) { try { window.qgHideShareBar(); } catch (_) { /* hors application */ } }   /* QG a son propre indicateur de partage */
   if (sound && !s.getAudioTracks().length) toast(window.QG_PICKER ? "Écran partagé, mais sans le son : dans la fenêtre de Windows, choisis « Écran entier » et active le partage de l'audio du système." : "Écran partagé, mais sans le son : il faut la dernière version de l'application QG pour partager le son du PC.", 'err');
   else toast(sound ? 'Ton écran est partagé, avec le son du PC' : 'Ton écran est partagé');
   return true;
