@@ -8,7 +8,9 @@ function setView(v) {
   $('#shell').classList.remove('nav-open');
   const sameCtx = (prev.serverId || null) === (v.serverId || null) && !!$('#side .side-list');
   if ($('#dock .dock-item')) markDock(); else renderDock();
-  if (sameCtx) markSide();          /* même serveur : rien n'est redessiné, la sélection glisse simplement */
+  const rowThere = v.type === 'home' || !v.id || !!$(`#side [data-chan="${v.id}"],#side [data-dm="${v.id}"]`) || (v.type === 'dm' && isNotes(v.id));
+  if (sameCtx && rowThere) markSide();          /* même serveur : rien n'est redessiné, la sélection glisse simplement */
+  else if (sameCtx) renderSide();               /* le salon vient d'être créé : il n'est pas encore dans la liste */
   else {
     renderSide(); renderMembers();
     const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
@@ -140,17 +142,20 @@ async function openNotes() {
 /* ---------- déplacer un salon : maintenir, puis glisser vers le haut ou le bas ---------- */
 const chanDrag = { justDropped: false };
 $('#side').addEventListener('pointerdown', (e) => {
-  const row = e.target.closest('[data-chan]'); if (!row || e.button || e.target.closest('.gear') || !S.view.serverId || !canManageChannels(S.view.serverId)) return;
-  const kind = row.dataset.kind, y0 = e.clientY; let active = false, rows = [], from = 0, to = 0, h = 0;
-  const begin = () => {
-    active = true; S.dragging = true; rows = $$(`#side [data-chan][data-kind="${kind}"]`); from = to = rows.indexOf(row); h = row.offsetHeight + 2;
+  const first = e.target.closest('[data-chan]'); if (!first || e.button || e.target.closest('.gear') || !S.view.serverId || !canManageChannels(S.view.serverId)) return;
+  const id = first.dataset.chan, kind = first.dataset.kind, y0 = e.clientY; let row = first, active = false, rows = [], from = 0, to = 0, h = 0, startY = y0;
+  const begin = (y) => {
+    if (active) return; clearTimeout(timer);
+    row = $(`#side [data-chan="${id}"]`); if (!row) return;            /* la liste a pu être redessinée entre-temps */
+    active = true; S.dragging = true; startY = y; rows = $$(`#side [data-chan][data-kind="${kind}"]`); from = to = rows.indexOf(row); h = row.offsetHeight + 2;
     row.classList.add('dragging'); $('#side').classList.add('sorting'); const pill = $('.side-pill'); if (pill) pill.style.opacity = 0; Sound.play('pop');
-    try { row.setPointerCapture(e.pointerId); } catch (_) { /* pointeur relâché */ }
+    window.getSelection()?.removeAllRanges();
   };
-  const timer = setTimeout(begin, 260);
+  /* le déplacement démarre si on maintient le clic, ou dès qu'on tire le salon vers le haut ou le bas */
+  const timer = setTimeout(() => begin(y0), 220);
   const move = (ev) => {
-    if (!active) { if (Math.abs(ev.clientY - y0) > 7) clearTimeout(timer); return; }
-    const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px) scale(1.03)`;
+    if (!active) { if (Math.abs(ev.clientY - y0) > 6) begin(y0); if (!active) return; }
+    ev.preventDefault(); const dy = ev.clientY - startY; row.style.transform = `translateY(${dy}px) scale(1.03)`;
     to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
     rows.forEach((r, i) => { if (r === row) return; r.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ''; });
   };
@@ -160,13 +165,14 @@ $('#side').addEventListener('pointerdown', (e) => {
     S.dragging = false; $('#side').classList.remove('sorting');
     if (to === from) { rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('dragging'); placePill(false); return; }
     const ids = rows.map((r) => r.dataset.chan); ids.splice(to, 0, ids.splice(from, 1)[0]);
-    const base = kind === 'voice' ? 1000 : 0; ids.forEach((id, i) => { const c = channelOf(id); if (c) c.position = base + i; });
+    const base = kind === 'voice' ? 1000 : 0; ids.forEach((cid, i) => { const c = channelOf(cid); if (c) c.position = base + i; });
     S.channels.sort((a, b) => a.position - b.position); renderSide(); Sound.play('success');
-    const res = await Promise.all(ids.map((id, i) => sb.from('alc_channels').update({ position: base + i }).eq('id', id)));
+    const res = await Promise.all(ids.map((cid, i) => sb.from('alc_channels').update({ position: base + i }).eq('id', cid)));
     if (res.some((r) => r.error)) { toast("L'ordre n'a pas pu être enregistré.", 'err'); softReload(); }
   };
-  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 });
+document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#side')) e.preventDefault(); });
 
 /* ---------- membres ---------- */
 function renderMembers() {
