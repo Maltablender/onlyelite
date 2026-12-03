@@ -143,8 +143,8 @@ const Wall = (() => {
   }
   function setPhoto(id) {
     const el = document.querySelector('.wp-photo'); if (!el) return; const my = ++token;
-    if (!id) { el.classList.remove('on'); return; }
-    const custom = typeof id === 'object' ? id : null; if (custom) id = custom.src;
+    if (!id) { el.classList.remove('on'); Upscale.stop(); return; }
+    const custom = typeof id === 'object' ? id : null; if (custom) { id = custom.src; Upscale.start(custom); } else Upscale.stop();
     const url = custom ? custom.src : photoUrl(id, Math.min(3840, Math.max(1920, Math.ceil(innerWidth * (window.devicePixelRatio || 1) / 640) * 640)));
     el.style.backgroundPosition = custom ? `${custom.x}% ${custom.y}%` : 'center';
     if (el.dataset.id === id) { el.classList.add('on'); return; }

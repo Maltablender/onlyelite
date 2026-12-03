@@ -71,12 +71,12 @@ function fmtText(src) {
 const isJumbo = (t) => t.length <= 14 && /\p{Extended_Pictographic}/u.test(t) && /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|‍|️|\s)+$/u.test(t);
 const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u); return m ? m[1] : null; };
 
-function attHTML(a) {
-  const url = safeUrl(a.url); if (!url) return ''; const t = a.type || '';
+function attHTML(a, i) {
+  const url = safeUrl(a.url); if (!url) return ''; const t = a.type || '', logo = safeUrl(a.icon || '');
   if (t.startsWith('image/')) { const r = a.w && a.h ? ` width="${Math.round(a.w)}" height="${Math.round(a.h)}" style="aspect-ratio:${a.w}/${a.h};height:auto;width:auto"` : ''; return `<img class="att-img" src="${esc(url)}" alt="${esc(a.name)}" loading="lazy" data-zoom${r}>`; }
   if (t.startsWith('video/')) return `<video class="att-vid" src="${esc(url)}" controls preload="metadata" playsinline></video>`;
   if (t.startsWith('audio/')) return `<audio class="att-aud" src="${esc(url)}" controls preload="metadata"></audio>`;
-  return `<a class="att-file" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi">${icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
+  return `<a class="att-file" data-ai="${i}" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi ${logo ? 'logo' : ''}">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.remove()">` : icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
 }
 function embedHTML(e) {
   if (e.type === 'youtube' && /^[\w-]{11}$/.test(e.id || '')) return `<div class="yt" data-yt="${e.id}"><img src="https://i.ytimg.com/vi/${e.id}/hqdefault.jpg" alt="" loading="lazy">${e.title ? `<div class="yt-title">${esc(e.title)}</div>` : ''}<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg></span></div>`;
@@ -236,7 +236,8 @@ async function sendMessage() {
     for (let i = 0; i < files.length; i++) {
       const f = await slimImage(files[i].file), dims = await imageSize(f);
       const url = await uploadFile(f, (p) => $(`#tray .tray-item[data-i="${i}"] .bar`)?.style.setProperty('--p', Math.round(p * 100) + '%'));
-      attachments.push({ url, name: f.name, size: f.size, type: f.type || 'application/octet-stream', ...dims });
+      const logo = await logoFor(f);
+      attachments.push({ url, name: f.name, size: f.size, type: f.type || 'application/octet-stream', ...dims, ...(logo ? { icon: logo } : {}) });
     }
   } catch (_) { sendMessage.busy = false; refreshSend(); return toast("L'envoi du fichier a échoué. Vérifie ta connexion et réessaie.", 'err'); }
   const row = { author_id: uid(), content, attachments, reply_to: reply?.id || null, [type === 'dm' ? 'dm_id' : 'channel_id']: conv };

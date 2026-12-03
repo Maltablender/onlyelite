@@ -30,6 +30,19 @@ async function pinsPop(anchor) {
   };
 }
 /* amène un message à l'écran et le fait briller ; s'il est plus haut que ce qui est chargé, on remonte le chercher */
+/* choisir à la main le logo d'un fichier déjà envoyé ; il est retenu pour les prochains fichiers du même nom */
+function pickLogo(m, i) {
+  const a = (m.attachments || [])[i]; if (!a) return; const inp = el('<input type="file" accept="image/*" hidden>'); document.body.append(inp);
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.remove(); if (!f) return;
+    try {
+      const u = await uploadFile(await slimImage(f)), atts = m.attachments.map((x) => (Logos.key(x.name) === Logos.key(a.name) ? { ...x, icon: u } : x));
+      const { error } = await sb.from('alc_messages').update({ attachments: atts }).eq('id', m.id); if (error) throw error;
+      m.attachments = atts; Logos.set(a.name, u); rerenderMsg(m.id); Sound.play('success'); toast(`Logo enregistré pour ${a.name}`);
+    } catch (_) { toast("Le logo n'a pas pu être enregistré.", 'err'); }
+  };
+  inp.click();
+}
 async function jumpToMessage(id) {
   let n = $(`#feed .msg[data-id="${id}"]`);
   for (let i = 0; !n && i < 8 && S.hasMore; i++) { await loadMore(); n = $(`#feed .msg[data-id="${id}"]`); }
@@ -125,6 +138,7 @@ function ctxItems(t) {
       mine && m.content && ['Modifier', 'edit', () => startEdit(m.id)],
       url && ['Ouvrir le lien', 'screen', () => (window.qgOpenExternal ? window.qgOpenExternal(url) : window.open(url, '_blank', 'noopener'))],
       url && window.qgOpenPrivate && ['Ouvrir en navigation privée', 'lock', async () => { let ok = false; try { ok = await window.qgOpenPrivate(url); } catch (_) { /* application fermée */ } if (!ok) toast("Impossible d'ouvrir une fenêtre privée sur ce PC.", 'err'); }],
+      mine && t.closest('.att-file') && ['Choisir le logo de ce fichier', 'eye', () => pickLogo(m, +t.closest('.att-file').dataset.ai)],
       (mine || (sid && isAdmin(sid))) && ['Supprimer', 'trash', () => msg.querySelector('[data-del]')?.click(), true],
     ];
   }

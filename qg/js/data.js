@@ -193,3 +193,39 @@ function imageSize(file) {
     img.src = u;
   });
 }
+
+/* ---------- logo d'un logiciel envoyé ---------- */
+/* un .exe contient son icône officielle : on la lit dans le fichier, sans l'exécuter, pour l'afficher sur sa carte */
+async function exeIcon(file) {
+  try {
+    const buf = await file.slice(0, Math.min(file.size, 80 * 1024 * 1024)).arrayBuffer(), dv = new DataView(buf), u8 = (o) => dv.getUint8(o), u16 = (o) => dv.getUint16(o, true), u32 = (o) => dv.getUint32(o, true);
+    if (u16(0) !== 0x5A4D) return null; const pe = u32(0x3C); if (u32(pe) !== 0x4550) return null;
+    const nsec = u16(pe + 6), opt = pe + 24, sec0 = opt + u16(pe + 20), rsrc = u32(opt + (u16(opt) === 0x20B ? 112 : 96) + 16); if (!rsrc) return null;
+    const off = (rva) => { for (let i = 0; i < nsec; i++) { const s = sec0 + i * 40, va = u32(s + 12), size = Math.max(u32(s + 8), u32(s + 16)); if (rva >= va && rva < va + size) return rva - va + u32(s + 20); } throw new Error('rva'); };
+    const base = off(rsrc), dir = (o) => { const n = u16(o + 12) + u16(o + 14), out = []; for (let i = 0; i < n; i++) out.push({ id: u32(o + 16 + i * 8), to: u32(o + 20 + i * 8) }); return out; };
+    const sub = (e) => base + (e.to & 0x7fffffff), leaf = (e) => { const d = base + dir(sub(e))[0].to; return { at: off(u32(d)), size: u32(d + 4) }; };
+    const types = dir(base), tIcon = types.find((e) => e.id === 3), tGroup = types.find((e) => e.id === 14); if (!tIcon || !tGroup) return null;
+    const g = leaf(dir(sub(tGroup))[0]), count = u16(g.at + 4); let best = null;
+    for (let i = 0; i < count; i++) { const e = g.at + 6 + i * 14, w = u8(e) || 256, bpp = u16(e + 6), it = { w, h: u8(e + 1) || 256, bpp, planes: u16(e + 4), id: u16(e + 12), score: w * 100 + bpp }; if (!best || it.score > best.score) best = it; }
+    const ent = best && dir(sub(tIcon)).find((x) => x.id === best.id); if (!ent) return null;
+    const d = leaf(ent), bytes = new Uint8Array(buf, d.at, d.size); let blob;
+    if (bytes[0] === 0x89 && bytes[1] === 0x50) blob = new Blob([bytes], { type: 'image/png' });
+    else { const head = new DataView(new ArrayBuffer(22)); head.setUint16(2, 1, true); head.setUint16(4, 1, true); head.setUint8(6, best.w & 255); head.setUint8(7, best.h & 255); head.setUint16(10, best.planes || 1, true); head.setUint16(12, best.bpp || 32, true); head.setUint32(14, d.size, true); head.setUint32(18, 22, true); blob = new Blob([head.buffer, bytes], { type: 'image/x-icon' }); }
+    const url = URL.createObjectURL(blob), img = new Image(); await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+    const side = Math.max(64, Math.min(256, img.naturalWidth || best.w)), cv = document.createElement('canvas'); cv.width = cv.height = side; cv.getContext('2d').drawImage(img, 0, 0, side, side); URL.revokeObjectURL(url);
+    const png = await new Promise((r) => cv.toBlob(r, 'image/png')); return png ? new File([png], 'logo.png', { type: 'image/png' }) : null;
+  } catch (_) { return null; }
+}
+/* les autres lanceurs (.cmd, .bat, .lnk…) ne contiennent pas d'image : on retient le logo choisi une fois pour ce nom de fichier */
+const Logos = {
+  key: (name) => String(name || '').toLowerCase().replace(/\.[a-z0-9]{1,6}$/, '').trim(),
+  all: () => store.get('logos:' + uid(), {}) || {},
+  get: (name) => safeUrl(Logos.all()[Logos.key(name)] || '') || null,
+  set(name, url) { const m = Logos.all(); m[Logos.key(name)] = url; store.set('logos:' + uid(), m); },
+};
+const isProgram = (name) => /\.(exe|msi|cmd|bat|lnk|apk|appx|msix|jar|url)$/i.test(name || '');
+async function logoFor(file) {
+  if (!isProgram(file.name)) return null; const known = Logos.get(file.name);
+  if (/\.exe$/i.test(file.name)) { const ic = await exeIcon(file); if (ic) { try { const u = await uploadFile(ic); Logos.set(file.name, u); return u; } catch (_) { /* envoi du logo impossible */ } } }
+  return known;
+}
