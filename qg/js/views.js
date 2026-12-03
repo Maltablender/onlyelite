@@ -1,0 +1,325 @@
+/* QG — navigation, colonnes, amis, réglages, serveurs */
+function setView(v) {
+  S.view = v; S.replyTo = null; S.pending = [];
+  if (v.serverId) store.set('lastChan:' + v.serverId, v.id);
+  store.set('view:' + uid(), v);
+  $('#shell').classList.remove('nav-open');
+  renderDock(); renderSide(); renderMain(); renderMembers();
+}
+function goHome() { setView({ type: 'home' }); }
+function openServer(sid) {
+  const chans = S.channels.filter((c) => c.server_id === sid);
+  const last = chans.find((c) => c.id === store.get('lastChan:' + sid, null) && c.kind === 'text');
+  const c = last || chans.find((x) => x.kind === 'text') || chans[0];
+  if (c) setView({ type: c.kind === 'voice' ? 'voice' : 'channel', id: c.id, serverId: sid }); else setView({ type: 'channel', id: null, serverId: sid });
+}
+async function openDm(otherId) {
+  let dm = dmWith(otherId);
+  if (!dm) {
+    const { data, error } = await sb.rpc('alc_open_dm', { p_other: otherId });
+    if (error) return toast("Impossible d'ouvrir la conversation.", 'err');
+    await loadAll(); dm = S.dms.find((d) => d.id === data);
+  }
+  if (dm) setView({ type: 'dm', id: dm.id });
+}
+
+/* ---------- dock ---------- */
+function renderDock() {
+  const v = S.view, homeOn = v.type === 'home' || v.type === 'dm';
+  const dmUnread = S.dms.reduce((n, d) => n + (S.unread[d.id] ? 1 : 0), 0);
+  const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
+  const srv = S.servers.map((s) => {
+    const un = S.channels.some((c) => c.server_id === s.id && S.unread[c.id]);
+    const inner = s.icon_url && safeUrl(s.icon_url) ? `<img src="${esc(s.icon_url)}" alt="">` : esc(s.name.trim().slice(0, 2).toUpperCase());
+    return `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner}${un ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
+  }).join('');
+  $('#dock').innerHTML = `
+    <button class="dock-item ${homeOn ? 'on' : ''}" data-home title="Amis et messages privés">${icon('users')}${dmUnread + pend ? `<i class="badge">${dmUnread + pend}</i>` : ''}</button>
+    <i class="dock-sep"></i>${srv}
+    <button class="dock-item ghost" data-new-server title="Créer ou rejoindre un serveur">${icon('plus')}</button>
+    <i class="dock-spacer"></i>
+    <button class="dock-item ghost" data-settings title="Réglages" style="border-style:solid">${icon('gear')}</button>`;
+}
+$('#dock').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; Sound.play('tick');
+  if (b.dataset.home != null) goHome(); else if (b.dataset.server) openServer(b.dataset.server);
+  else if (b.dataset.newServer != null) serverModal(); else if (b.dataset.settings != null) settingsModal();
+});
+
+/* ---------- colonne latérale ---------- */
+function renderSide() {
+  const v = S.view; let head, list;
+  if (v.serverId) {
+    const s = serverOf(v.serverId); if (!s) return;
+    const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
+    const row = (c) => {
+      const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
+      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+        (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
+    };
+    head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
+    list = `<div class="side-label"><span>Salons</span>${manage ? `<button data-add-chan="text" title="Nouveau salon">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'text').map(row).join('')}
+      <div class="side-label"><span>Vocal</span>${manage ? `<button data-add-chan="voice" title="Nouveau salon vocal">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'voice').map(row).join('')}`;
+  } else {
+    const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
+    const dms = S.dms.map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (S.unread[b.d.id] ? 1 : 0) - (S.unread[a.d.id] ? 1 : 0));
+    head = '<span class="logo-tile mini">QG</span><h2>QG</h2>';
+    list = `<button class="row ${v.type === 'home' ? 'on' : ''}" data-friends><span class="emo">${icon('users')}</span><span class="name">Amis</span>${pend ? `<i class="badge">${pend}</i>` : ''}</button>
+      <div class="side-label"><span>Messages privés</span></div>
+      ${dms.map(({ d, o }) => `<button class="row ${v.id === d.id ? 'on' : ''} ${S.unread[d.id] ? 'unread' : ''}" data-dm="${d.id}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span></button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
+  }
+  const c = S.call;
+  const callbar = c ? `<div class="callbar"><div class="callbar-top" data-goto-call><i class="pulse"></i><div style="min-width:0"><b>Appel en cours</b><span>${esc(c.title)}</span></div></div>
+    <div class="callbar-ctl">
+      <button class="icon-btn ${c.muted ? 'off' : ''}" data-call="mute" title="Micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+      <button class="icon-btn ${c.deaf ? 'off' : ''}" data-call="deaf" title="Son">${icon(c.deaf ? 'headOff' : 'head')}</button>
+      <button class="icon-btn ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
+      <button class="icon-btn ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
+      <button class="icon-btn off" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>
+    </div></div>` : '';
+  $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div>${callbar}
+    <div class="me">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
+    <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`;
+}
+$('#side').addEventListener('click', (e) => {
+  const t = e.target;
+  const ec = t.closest('[data-edit-chan]'); if (ec) { e.stopPropagation(); return channelModal(channelOf(ec.dataset.editChan)); }
+  const ac = t.closest('[data-add-chan]'); if (ac) return channelModal(null, ac.dataset.addChan);
+  const cc = t.closest('[data-call]'); if (cc) return callAction(cc.dataset.call);
+  if (t.closest('[data-goto-call]')) return gotoCall();
+  if (t.closest('[data-settings]')) return settingsModal();
+  if (t.closest('[data-server-settings]')) return serverSettingsModal(S.view.serverId);
+  if (t.closest('[data-friends]')) { Sound.play('tick'); return goHome(); }
+  const dm = t.closest('[data-dm]'); if (dm) { Sound.play('tick'); return setView({ type: 'dm', id: dm.dataset.dm }); }
+  const ch = t.closest('[data-chan]'); if (ch) {
+    Sound.play('tick'); const c = channelOf(ch.dataset.chan);
+    setView({ type: c.kind === 'voice' ? 'voice' : 'channel', id: c.id, serverId: c.server_id });
+  }
+});
+$('#scrim').addEventListener('click', () => $('#shell').classList.remove('nav-open'));
+
+/* ---------- membres ---------- */
+function renderMembers() {
+  const sid = S.view.serverId, box = $('#members');
+  const show = !!sid && store.get('showMembers', true);
+  box.hidden = !show; $('#shell').classList.toggle('with-members', show);
+  if (!show) return;
+  const mem = S.members.filter((m) => m.server_id === sid);
+  const roles = S.roles.filter((r) => r.server_id === sid);
+  const groups = [...roles.map((r) => ({ r, list: mem.filter((m) => m.role_id === r.id) })), { r: { name: 'Sans rôle', color: '#9aa4b8' }, list: mem.filter((m) => !roles.some((r) => r.id === m.role_id)) }];
+  box.innerHTML = groups.filter((g) => g.list.length).map((g) => `<div class="side-label"><span>${esc(g.r.name)} · ${g.list.length}</span></div>` +
+    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row" data-card="${p.id}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span></button>`; }).join('')).join('');
+}
+$('#members').addEventListener('click', (e) => { const r = e.target.closest('[data-card]'); if (r) profileCard(r.dataset.card, r); });
+
+function profileCard(id, anchor) {
+  const p = prof(id), me = id === uid(), friend = friendsOf().some((f) => f.id === id);
+  const pop = openPop(anchor, `<div class="card-banner" style="--c:${safeColor(p.accent)}"></div>${avatar(p, 68, true)}
+    <div class="card-info"><b>${esc(p.display_name)}</b><span>@${esc(p.username)} · <span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></span>
+    ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
+    <div style="display:flex;gap:8px;margin-top:14px">${me ? '<button class="btn sm" data-a="edit">Modifier mon profil</button>' : friend ? `<button class="btn sm primary" data-a="msg">${icon('chat')}Message</button><button class="btn sm" data-a="call">${icon('phone')}Appeler</button>` : '<button class="btn sm primary" data-a="add">Ajouter en ami</button>'}</div></div>`, { cls: 'card-pop', align: 'right' });
+  pop.addEventListener('click', async (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops();
+    if (a === 'edit') settingsModal(); if (a === 'msg') openDm(id); if (a === 'call') { await openDm(id); startDmCall(); } if (a === 'add') addFriend(p.username);
+  });
+}
+
+/* ---------- amis ---------- */
+async function addFriend(name) {
+  name = String(name || '').trim().toLowerCase().replace(/^@/, '');
+  if (!name) return;
+  const p = [...S.profiles.values()].find((x) => x.username === name);
+  if (!p) return toast('Aucun compte avec ce pseudo.', 'err');
+  if (p.id === uid()) return toast("C'est ton propre pseudo.", 'err');
+  const ex = S.friendships.find((f) => [f.requester, f.addressee].includes(p.id));
+  if (ex?.status === 'accepted') return toast('Vous êtes déjà amis.');
+  if (ex && ex.addressee === uid()) return answerFriend(ex.id, true);
+  if (ex) return toast('Demande déjà envoyée.');
+  const { error } = await sb.from('alc_friendships').insert({ requester: uid(), addressee: p.id });
+  if (error) return toast("La demande n'est pas partie.", 'err');
+  Sound.play('success'); toast(`Demande envoyée à ${p.display_name}`); softReload();
+}
+async function answerFriend(id, yes) {
+  const q = yes ? sb.from('alc_friendships').update({ status: 'accepted' }).eq('id', id) : sb.from('alc_friendships').delete().eq('id', id);
+  const { error } = await q; if (error) return toast('Action impossible.', 'err');
+  if (yes) { Sound.play('success'); toast('Vous êtes maintenant amis'); } softReload();
+}
+function friendsView() {
+  const fr = friendsOf(), inc = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()), out = S.friendships.filter((f) => f.status === 'pending' && f.requester === uid());
+  const others = [...S.profiles.values()].filter((p) => p.id !== uid() && !S.friendships.some((f) => [f.requester, f.addressee].includes(p.id)));
+  return `<div class="view"><div class="friends">
+    <h3>Amis</h3><p class="lead">Ajoute ton ami avec son pseudo, puis écrivez-vous ou appelez-vous.</p>
+    <form class="add-friend" id="addFriendForm"><input id="addFriendInput" placeholder="Son pseudo" autocapitalize="none" spellcheck="false" maxlength="20"><button class="btn primary">Envoyer la demande</button></form>
+    ${others.length ? `<div class="sect">Déjà au QG</div><div class="fr-list">${others.map((p) => `<div class="fr">${avatar(p, 42, true)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>@${esc(p.username)}</span></div><button class="btn sm primary" data-add="${esc(p.username)}">Ajouter</button></div>`).join('')}</div>` : ''}
+    ${inc.length ? `<div class="sect">Demandes reçues</div><div class="fr-list">${inc.map((f) => { const p = prof(f.requester); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>veut t'ajouter en ami</span></div><button class="btn sm primary" data-yes="${f.id}">Accepter</button><button class="btn sm" data-no="${f.id}">Refuser</button></div>`; }).join('')}</div>` : ''}
+    ${out.length ? `<div class="sect">Demandes envoyées</div><div class="fr-list">${out.map((f) => { const p = prof(f.addressee); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>en attente de sa réponse</span></div><button class="btn sm" data-no="${f.id}">Annuler</button></div>`; }).join('')}</div>` : ''}
+    <div class="sect">Mes amis · ${fr.length}</div>
+    ${fr.length ? `<div class="fr-list">${fr.map((p) => `<div class="fr">${avatar(p, 42, true)}<div class="fr-id"><b>${esc(p.display_name)}</b><span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></div>
+      <button class="icon-btn" data-msg="${p.id}" title="Message">${icon('chat')}</button><button class="icon-btn" data-callf="${p.id}" title="Appeler">${icon('phone')}</button><button class="icon-btn" data-unfriend="${p.id}" title="Retirer">${icon('x')}</button></div>`).join('')}</div>`
+      : '<div class="empty"><b>Personne pour le moment</b>Envoie une demande avec le pseudo de ton ami. Dès qu\'il accepte, il apparaît ici.</div>'}
+  </div></div>`;
+}
+function bindFriends(root) {
+  root.querySelector('#addFriendForm').onsubmit = (e) => { e.preventDefault(); const i = $('#addFriendInput'); addFriend(i.value); i.value = ''; };
+  root.onclick = async (e) => {
+    const d = e.target.closest('button')?.dataset; if (!d) return;
+    if (d.add) addFriend(d.add); if (d.yes) answerFriend(d.yes, true); if (d.no) answerFriend(d.no, false);
+    if (d.msg) openDm(d.msg); if (d.callf) { await openDm(d.callf); startDmCall(); }
+    if (d.unfriend && await confirmBox('Retirer cet ami ?', `${prof(d.unfriend).display_name} ne sera plus dans ta liste. Vos messages restent.`, 'Retirer')) {
+      const f = S.friendships.find((x) => [x.requester, x.addressee].includes(d.unfriend)); if (f) answerFriend(f.id, false);
+    }
+  };
+}
+
+/* ---------- réglages perso ---------- */
+function settingsModal() {
+  const me = S.me;
+  const m = openModal({
+    title: 'Réglages', width: 520,
+    body: `<div class="av-edit"><label title="Changer la photo">${avatar(me, 84)}<input type="file" accept="image/*" hidden id="setAvatar"></label>
+        <div><b style="font-size:18px">${esc(me.display_name)}</b><div style="color:var(--ink-3);font-size:13px">@${esc(me.username)}</div>
+        <button class="btn sm" style="margin-top:8px" onclick="document.getElementById('setAvatar').click()">Changer la photo</button></div></div>
+      <label class="field"><span>Nom affiché</span><input id="setName" maxlength="32" value="${esc(me.display_name)}"></label>
+      <label class="field"><span>À propos</span><textarea id="setBio" rows="2" maxlength="190" placeholder="Quelques mots sur toi">${esc(me.bio)}</textarea></label>
+      <div class="field"><span>Ta couleur</span><div class="swatches" id="setAccent">${ACCENTS.map((c) => `<button class="sw ${me.accent === c ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
+      <div class="field"><span>Ambiance</span><div class="themes" id="setTheme">${Object.entries(THEMES).map(([k, t]) => `<button class="theme ${S.prefs.theme === k ? 'on' : ''}" data-t="${k}" style="background:radial-gradient(circle at 20% 20%,${t[1]},transparent 70%),radial-gradient(circle at 90% 90%,${t[2]},#0c0d16 80%)"><span>${t[0]}</span></button>`).join('')}</div></div>
+      <div class="set-row"><div class="grow"><b>Sons</b><small>Envoi, réception, appels</small></div><input type="range" id="setVol" min="0" max="1" step="0.05" value="${S.prefs.volume}"><button class="switch ${S.prefs.sound ? 'on' : ''}" id="setSound" aria-label="Sons"></button></div>
+      <div class="set-row"><div class="grow"><b>Alléger les photos</b><small>Compresse chaque photo avant l'envoi pour économiser la place et la 4G</small></div><button class="switch ${S.prefs.compress ? 'on' : ''}" id="setCompress" aria-label="Alléger les photos"></button></div>
+      <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
+      <div class="set-row" style="display:block"><b>Code d'invitation</b><small style="display:block;color:var(--ink-3);font-size:12.5px;margin-bottom:8px">À donner à ton ami pour qu'il crée son compte.</small>
+        <div class="codebox"><span id="setCode">········</span><button class="btn sm" id="setCopy">${icon('copy')}Copier</button></div></div>
+      <p style="margin-top:14px;font-size:12px;color:var(--ink-3)">QG version ${esc(window.QG_BUILD || '')} · les mises à jour s'installent toutes seules au lancement.</p>`,
+    foot: `<button class="btn danger" id="setOut" style="margin-right:auto">${icon('out')}Se déconnecter</button><button class="btn primary" id="setSave">Enregistrer</button>`,
+    onMount(w, close) {
+      let accent = me.accent, avatarUrl = me.avatar_url;
+      sb.rpc('alc_invite_code').then(({ data }) => { if (data) $('#setCode', w).textContent = data; });
+      $('#setCopy', w).onclick = () => { navigator.clipboard?.writeText($('#setCode', w).textContent); toast('Code copié'); Sound.play('pop'); };
+      $('#setAccent', w).onclick = (e) => { const b = e.target.closest('.sw'); if (!b) return; accent = b.dataset.c; $$('.sw', w).forEach((x) => x.classList.toggle('on', x === b)); document.documentElement.style.setProperty('--accent', accent); Sound.play('pop'); };
+      $('#setTheme', w).onclick = (e) => { const b = e.target.closest('.theme'); if (!b) return; S.prefs.theme = b.dataset.t; $$('.theme', w).forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); document.documentElement.style.setProperty('--accent', accent); Sound.play('pop'); };
+      $('#setSound', w).onclick = (e) => { S.prefs.sound = !S.prefs.sound; e.currentTarget.classList.toggle('on', S.prefs.sound); savePrefs(); Sound.play('on'); };
+      $('#setCompress', w).onclick = (e) => { S.prefs.compress = !S.prefs.compress; e.currentTarget.classList.toggle('on', S.prefs.compress); savePrefs(); Sound.play(S.prefs.compress ? 'on' : 'off'); };
+      $('#setVol', w).onchange = (e) => { S.prefs.volume = +e.target.value; savePrefs(); Sound.play('receive'); };
+      $('#setNotif', w).onclick = async (e) => {
+        const b = e.currentTarget;
+        if (!S.prefs.notif) { if (!('Notification' in window)) return toast('Ce navigateur ne gère pas les notifications.', 'err'); const p = await Notification.requestPermission(); if (p !== 'granted') return toast('Notifications bloquées par le navigateur.', 'err'); }
+        S.prefs.notif = !S.prefs.notif; b.classList.toggle('on', S.prefs.notif); savePrefs(); Sound.play('on');
+      };
+      $('#setAvatar', w).onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return; if (f.size > 8 * 1048576) return toast('Photo trop lourde (8 Mo maximum).', 'err');
+        try { avatarUrl = await uploadFile(f); $('.av-edit .av', w).innerHTML = `<img src="${esc(avatarUrl)}" alt="">`; Sound.play('pop'); } catch (_) { toast("La photo n'a pas pu être envoyée.", 'err'); }
+      };
+      $('#setOut', w).onclick = signOut;
+      $('#setSave', w).onclick = async () => {
+        const display_name = $('#setName', w).value.trim() || me.username;
+        const { error } = await sb.from('alc_profiles').update({ display_name, bio: $('#setBio', w).value.trim(), accent, avatar_url: avatarUrl }).eq('id', uid());
+        if (error) return toast('Enregistrement impossible.', 'err');
+        Sound.play('success'); toast('Profil enregistré'); close(); softReload();
+      };
+      new MutationObserver((_, o) => { if (!w.isConnected) { o.disconnect(); applyPrefs(); } }).observe($('#modalHost'), { childList: true });
+    },
+  });
+  return m;
+}
+
+/* ---------- serveurs ---------- */
+function serverModal() {
+  openModal({
+    title: 'Nouveau serveur', width: 480,
+    body: `<p class="hint">Un serveur est votre espace à vous : des salons par thème, un salon vocal, des rôles.</p>
+      <label class="field"><span>Créer un serveur</span><div style="display:flex;gap:8px"><input id="srvName" maxlength="40" placeholder="Nom du serveur" autofocus><button class="btn primary" id="srvCreate">Créer</button></div></label>
+      <label class="field" style="margin:0"><span>Ou rejoindre avec un code</span><div style="display:flex;gap:8px"><input id="srvCode" maxlength="12" placeholder="Code du serveur" autocapitalize="characters"><button class="btn" id="srvJoin">Rejoindre</button></div></label>`,
+    onMount(w, close) {
+      const done = async (id) => { close(); await loadAll(); syncRooms(); Sound.play('success'); openServer(id); };
+      $('#srvCreate', w).onclick = async () => {
+        const name = $('#srvName', w).value.trim(); if (!name) return $('#srvName', w).focus();
+        const { data, error } = await sb.rpc('alc_create_server', { p_name: name }); if (error) return toast('Création impossible.', 'err'); done(data);
+      };
+      $('#srvJoin', w).onclick = async () => {
+        const code = $('#srvCode', w).value.trim(); if (!code) return $('#srvCode', w).focus();
+        const { data, error } = await sb.rpc('alc_join_server', { p_code: code }); if (error) return toast('Ce code ne correspond à aucun serveur.', 'err'); done(data);
+      };
+      $('#srvName', w).onkeydown = (e) => { if (e.key === 'Enter') $('#srvCreate', w).click(); };
+      $('#srvCode', w).onkeydown = (e) => { if (e.key === 'Enter') $('#srvJoin', w).click(); };
+    },
+  });
+}
+function channelModal(chan, kind = 'text') {
+  const sid = S.view.serverId, editing = !!chan; kind = chan?.kind || kind; let emoji = chan?.emoji || (kind === 'voice' ? '🎧' : '💬');
+  openModal({
+    title: editing ? 'Modifier le salon' : kind === 'voice' ? 'Nouveau salon vocal' : 'Nouveau salon', width: 440,
+    body: `<div class="emoji-pick" id="chEmo">${CH_EMOJIS.map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}</div>
+      <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
+      ${kind === 'text' ? `<label class="field" style="margin:0"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}`,
+    foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : 'Créer le salon'}</button>`,
+    onMount(w, close) {
+      $('#chEmo', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
+      const save = async () => {
+        const name = $('#chName', w).value.trim(); if (!name) return $('#chName', w).focus();
+        const row = { name, emoji, topic: $('#chTopic', w)?.value.trim() || '' };
+        const { data, error } = editing ? await sb.from('alc_channels').update(row).eq('id', chan.id).select().single()
+          : await sb.from('alc_channels').insert({ ...row, kind, server_id: sid, position: S.channels.filter((c) => c.server_id === sid).length }).select().single();
+        if (error) return toast("Tu n'as pas le droit de gérer les salons.", 'err');
+        close(); Sound.play('success'); await loadAll(); syncRooms();
+        if (!editing && data.kind === 'text') setView({ type: 'channel', id: data.id, serverId: sid }); else { renderSide(); refreshHead(); }
+      };
+      $('#chSave', w).onclick = save; $('#chName', w).onkeydown = (e) => { if (e.key === 'Enter') save(); };
+      if (editing) $('#chDel', w).onclick = async () => {
+        if (!await confirmBox('Supprimer ce salon ?', `« ${chan.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;
+        const { error } = await sb.from('alc_channels').delete().eq('id', chan.id); if (error) return toast('Suppression impossible.', 'err');
+        close(); await loadAll(); if (S.view.id === chan.id) openServer(sid); else renderSide();
+      };
+    },
+  });
+}
+function serverSettingsModal(sid) {
+  const s = serverOf(sid); if (!s) return; const admin = isAdmin(sid), owner = isOwner(sid);
+  let tab = 'general';
+  const body = () => {
+    const roles = S.roles.filter((r) => r.server_id === sid), mem = S.members.filter((m) => m.server_id === sid);
+    if (tab === 'roles') return `<p class="hint">Un rôle donne une couleur au pseudo et des droits. Clique sur un droit pour l'activer.</p>
+      ${roles.map((r) => `<div class="role-row" data-role="${r.id}"><input type="color" value="${safeColor(r.color, '#9aa4b8')}" ${admin ? '' : 'disabled'}><input class="rn" value="${esc(r.name)}" maxlength="24" ${admin ? '' : 'disabled'}>
+        ${admin ? `<button class="icon-btn" data-del-role title="Supprimer">${icon('trash')}</button>` : '<span></span>'}
+        <div class="role-perms">${[['admin', 'Administrateur'], ['manage_channels', 'Gérer les salons'], ['send_messages', 'Écrire des messages']].map(([k, l]) => `<button class="chip ${r[k] ? 'on' : ''}" data-perm="${k}" ${admin ? '' : 'disabled'}>${l}</button>`).join('')}</div></div>`).join('')}
+      ${admin ? `<button class="btn" id="roleAdd">${icon('plus')}Nouveau rôle</button>` : ''}`;
+    if (tab === 'members') return mem.map((m) => { const p = prof(m.user_id); return `<div class="set-row" data-member="${p.id}">${avatar(p, 38)}<div class="grow"><b>${esc(p.display_name)}</b><small>${p.id === s.owner_id ? 'Propriétaire' : '@' + esc(p.username)}</small></div>
+      <select style="width:150px;height:36px" ${admin ? '' : 'disabled'}><option value="">Sans rôle</option>${roles.map((r) => `<option value="${r.id}" ${m.role_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
+      ${admin && p.id !== s.owner_id && p.id !== uid() ? `<button class="icon-btn" data-kick title="Retirer du serveur">${icon('x')}</button>` : ''}</div>`; }).join('');
+    return `<div class="av-edit"><label title="Changer l'icône"><span class="av" style="--s:76px;border-radius:24px;overflow:hidden" id="srvIcon">${s.icon_url ? `<img src="${esc(s.icon_url)}" style="border-radius:0" alt="">` : esc(s.name.slice(0, 2).toUpperCase())}</span>${admin ? '<input type="file" accept="image/*" hidden id="srvIconIn">' : ''}</label>
+      <label class="field" style="flex:1;margin:0"><span>Nom du serveur</span><input id="srvRename" maxlength="40" value="${esc(s.name)}" ${admin ? '' : 'disabled'}></label></div>
+      <div class="field"><span>Code pour inviter ton ami sur ce serveur</span><div class="codebox"><span>${esc(s.invite_code)}</span><button class="btn sm" id="srvCopy">${icon('copy')}Copier</button></div></div>
+      <div style="display:flex;gap:8px;margin-top:20px">${admin ? '<button class="btn primary" id="srvSave">Enregistrer</button>' : ''}<span style="flex:1"></span>
+      ${owner ? '<button class="btn danger" id="srvDelete">Supprimer le serveur</button>' : '<button class="btn danger" id="srvLeave">Quitter le serveur</button>'}</div>`;
+  };
+  openModal({
+    title: s.name, width: 560,
+    body: `<div class="seg" style="--n:3" id="ssTabs"><button class="on" data-t="general">Général</button><button data-t="roles">Rôles</button><button data-t="members">Membres</button><i class="seg-pill"></i></div><div id="ssBody"></div>`,
+    onMount(w, close) {
+      let iconUrl = s.icon_url;
+      const paint = () => { $('#ssBody', w).innerHTML = body(); };
+      const refresh = async () => { await loadAll(); paint(); renderMembers(); renderSide(); renderDock(); };
+      paint();
+      $('#ssTabs', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; $$('#ssTabs button', w).forEach((x, i) => { x.classList.toggle('on', x === b); if (x === b) $('#ssTabs', w).style.setProperty('--i', i); }); Sound.play('tick'); paint(); };
+      w.addEventListener('click', async (e) => {
+        const t = e.target;
+        if (t.closest('#srvCopy')) { navigator.clipboard?.writeText(s.invite_code); toast('Code copié'); return Sound.play('pop'); }
+        if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }
+        if (t.closest('#srvDelete')) { if (!await confirmBox('Supprimer ce serveur ?', 'Tous les salons et messages seront effacés définitivement.', 'Supprimer')) return; await sb.from('alc_servers').delete().eq('id', sid); close(); await loadAll(); return goHome(); }
+        if (t.closest('#srvLeave')) { if (!await confirmBox('Quitter ce serveur ?', 'Il te faudra le code pour revenir.', 'Quitter')) return; await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', uid()); close(); await loadAll(); return goHome(); }
+        if (t.closest('#roleAdd')) { await sb.from('alc_roles').insert({ server_id: sid, name: 'Nouveau rôle', color: '#c79bff', position: 0 }); Sound.play('pop'); return refresh(); }
+        const rr = t.closest('[data-role]');
+        if (rr && t.closest('[data-del-role]')) { await sb.from('alc_roles').delete().eq('id', rr.dataset.role); return refresh(); }
+        const chip = t.closest('[data-perm]');
+        if (rr && chip) { const on = !chip.classList.contains('on'); chip.classList.toggle('on', on); Sound.play(on ? 'on' : 'off'); const { error } = await sb.from('alc_roles').update({ [chip.dataset.perm]: on }).eq('id', rr.dataset.role); if (error) toast('Modification refusée.', 'err'); return refresh(); }
+        const kick = t.closest('[data-kick]');
+        if (kick) { const id = kick.closest('[data-member]').dataset.member; if (!await confirmBox('Retirer ce membre ?', `${prof(id).display_name} ne verra plus ce serveur.`, 'Retirer')) return; await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', id); return refresh(); }
+      });
+      w.addEventListener('change', async (e) => {
+        const t = e.target, rr = t.closest('[data-role]'), mr = t.closest('[data-member]');
+        if (t.id === 'srvIconIn') { const f = t.files[0]; if (!f) return; try { iconUrl = await uploadFile(f); $('#srvIcon', w).innerHTML = `<img src="${esc(iconUrl)}" style="border-radius:0" alt="">`; } catch (_) { toast("L'icône n'a pas pu être envoyée.", 'err'); } return; }
+        if (rr && t.type === 'color') { await sb.from('alc_roles').update({ color: t.value }).eq('id', rr.dataset.role); return refresh(); }
+        if (rr && t.classList.contains('rn')) { await sb.from('alc_roles').update({ name: t.value.trim() || 'Rôle' }).eq('id', rr.dataset.role); return refresh(); }
+        if (mr && t.tagName === 'SELECT') { const { error } = await sb.from('alc_members').update({ role_id: t.value || null }).eq('server_id', sid).eq('user_id', mr.dataset.member); if (error) toast('Modification refusée.', 'err'); else Sound.play('pop'); return refresh(); }
+      });
+    },
+  });
+}
