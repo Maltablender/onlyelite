@@ -3,6 +3,14 @@ const SB_URL = 'https://inmzqkaerclawagbpofr.supabase.co';
 const SB_KEY = 'sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi';
 const BUCKET = 'alcove';
 const MAX_FILE = 50 * 1024 * 1024;
+/* une image qui ne charge pas : réaction décrite par un attribut, traitée ici (aucun code dans le HTML : la page l'interdit) */
+document.addEventListener('error', (e) => {
+  const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.err) return; const how = t.dataset.err;
+  if (how === 'self') t.remove(); else if (how === 'parent') t.parentNode && t.parentNode.remove();
+  else if (how === 'unlogo') { t.parentNode && t.parentNode.classList.remove('logo'); t.remove(); }
+  else if (how === 'text') t.replaceWith(document.createTextNode(t.dataset.alt || ''));
+}, true);
+window.QG_BUILD = window.QG_BUILD || (document.querySelector('meta[name="qg-build"]') || {}).content || '';
 const sb = supabase.createClient(SB_URL, SB_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'alcove-session' },
   realtime: { params: { eventsPerSecond: 20 } },

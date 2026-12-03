@@ -2,7 +2,8 @@
 const emailOf = (u) => `${u}@alcove.local`;
 const AUTH_ERR = {
   username_invalid: 'Pseudo : 3 à 20 caractères, lettres, chiffres, point, tiret ou underscore.',
-  password_short: 'Le mot de passe doit faire au moins 6 caractères.',
+  password_short: 'Le mot de passe doit faire au moins 8 caractères.',
+  too_many: "Trop d'essais. Par sécurité, les inscriptions sont bloquées un moment : réessaie dans 15 minutes.",
   code_invalid: "Ce code d'invitation n'est pas le bon.",
   username_taken: 'Ce pseudo est déjà pris.',
   server: "Le serveur n'a pas répondu. Réessaie dans un instant.",
@@ -106,7 +107,7 @@ function startRealtime() {
   db.on('postgres_changes', { event: '*', schema: 'public', table: 'alc_reactions' }, onReactionChange);
   db.subscribe((st) => { if (st === 'SUBSCRIBED' && startRealtime.was) { softReload(); if (convId()) loadMessages(true); } if (st === 'SUBSCRIBED') startRealtime.was = true; });
 
-  presenceCh = sb.channel('alc-presence', { config: { presence: { key: uid() }, broadcast: { self: false } } });
+  presenceCh = sb.channel('alc-presence', { config: { private: true, presence: { key: uid() }, broadcast: { self: false } } });
   presenceCh.on('presence', { event: 'sync' }, () => {
     S.online = new Set(Object.keys(presenceCh.presenceState()));
     $$('.av .dot').forEach((d) => d.classList.toggle('on', S.online.has(d.parentElement.dataset.uid)));
@@ -121,7 +122,7 @@ function startRealtime() {
   });
   presenceCh.subscribe((st) => { if (st === 'SUBSCRIBED') presenceCh.track({ at: Date.now() }); });
 
-  userCh = sb.channel('alc-user:' + uid(), { config: { broadcast: { self: false } } });
+  userCh = sb.channel('alc-user:' + uid(), { config: { private: true, broadcast: { self: false } } });
   userCh.on('broadcast', { event: 'ring' }, ({ payload }) => onRing(payload));
   userCh.on('broadcast', { event: 'cancel' }, ({ payload }) => onRingCancel(payload));
   userCh.on('broadcast', { event: 'decline' }, ({ payload }) => onRingDeclined(payload));
@@ -131,7 +132,7 @@ const sendTyping = (() => { let last = 0; return () => { const c = convId(); if 
 
 /* envoi d'un signal vers le canal personnel de quelqu'un (sonnerie) */
 async function signalUser(target, event, payload) {
-  const ch = sb.channel('alc-user:' + target, { config: { broadcast: { self: false } } });
+  const ch = sb.channel('alc-user:' + target, { config: { private: true, broadcast: { self: false } } });
   await new Promise((res) => { const t = setTimeout(res, 4000); ch.subscribe((st) => { if (st === 'SUBSCRIBED') { clearTimeout(t); res(); } }); });
   await ch.send({ type: 'broadcast', event, payload });
   setTimeout(() => sb.removeChannel(ch), 800);

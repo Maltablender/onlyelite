@@ -68,7 +68,7 @@ const speakers = new Map(); let speakTimer = null;
 function roomPeers(id) { return S.rooms.get(id)?.peers || []; }
 function getRoom(id, isDm = false) {
   let r = S.rooms.get(id); if (r) { if (isDm) r.dm = true; return r; }
-  const ch = sb.channel('alc-room:' + id, { config: { presence: { key: uid() }, broadcast: { self: false } } });
+  const ch = sb.channel('alc-room:' + id, { config: { private: true, presence: { key: uid() }, broadcast: { self: false } } });
   r = { id, ch, peers: [], dm: isDm };
   ch.on('presence', { event: 'sync' }, () => {
     r.peers = Object.entries(ch.presenceState()).map(([k, metas]) => ({ ...metas[metas.length - 1], uid: k }));

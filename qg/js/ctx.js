@@ -15,7 +15,7 @@ async function pinsPop(anchor) {
     const a = (m.attachments || []).find((x) => /^(image|video)\//.test(x.type || '')), e = (m.embeds || [])[0];
     if (a && safeUrl(a.url)) return a.type.startsWith('image/') ? `<img class="pin-thumb" src="${esc(a.url)}" alt="" data-view="${esc(a.url)}" loading="lazy">` : `<video class="pin-thumb" src="${esc(a.url)}#t=0.5" muted preload="metadata" playsinline></video>`;
     if (e && e.type === 'youtube') return `<img class="pin-thumb" src="https://i.ytimg.com/vi/${esc(e.id)}/mqdefault.jpg" alt="" loading="lazy">`;
-    if (e && safeUrl(e.type === 'image' ? e.url : e.image)) return `<img class="pin-thumb" src="${esc(e.type === 'image' ? e.url : e.image)}" alt="" loading="lazy" onerror="this.remove()">`;
+    if (e && safeUrl(e.type === 'image' ? e.url : e.image)) return `<img class="pin-thumb" src="${esc(e.type === 'image' ? e.url : e.image)}" alt="" loading="lazy" data-err="self">`;
     return '';
   };
   const label = (m) => m.content || (((m.attachments || [])[0] || {}).type || '').replace(/^image\/.*/, 'Photo').replace(/^video\/.*/, 'Vidéo').replace(/^audio\/.*/, 'Audio').replace(/^.*\/.*$/, ((m.attachments || [])[0] || {}).name || 'Fichier') || 'Pièce jointe';

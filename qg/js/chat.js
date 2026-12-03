@@ -79,9 +79,9 @@ function attHTML(a, i) {
   /* un logiciel : juste son logo et son nom, comme une icône d'application ; un clic le télécharge */
   if (isProgram(a.name)) {
     const lg = logo || Logos.get(a.name), label = a.label || String(a.name).replace(/\.[a-z0-9]{1,6}$/i, ''), dl = /\/storage\/v1\/object\/public\//.test(url) && !url.includes('?') ? `${url}?download=${encodeURIComponent(a.name)}` : url;
-    return `<a class="att-file att-app" data-ai="${i}" href="${esc(dl)}" target="_blank" rel="noopener" download="${esc(a.name)}" title="Télécharger ${esc(a.name)}"><span class="app-logo">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(label.slice(0, 1).toUpperCase())}'))">` : esc(label.slice(0, 1).toUpperCase())}</span><b>${esc(label)}</b></a>`;
+    return `<a class="att-file att-app" data-ai="${i}" href="${esc(dl)}" target="_blank" rel="noopener" download="${esc(a.name)}" title="Télécharger ${esc(a.name)}"><span class="app-logo">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" data-err="text" data-alt="${esc(label.slice(0, 1).toUpperCase())}">` : esc(label.slice(0, 1).toUpperCase())}</span><b>${esc(label)}</b></a>`;
   }
-  return `<a class="att-file" data-ai="${i}" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi ${logo ? 'logo' : ''}">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.remove()">` : icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
+  return `<a class="att-file" data-ai="${i}" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi ${logo ? 'logo' : ''}">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" data-err="unlogo">` : icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
 }
 function embedHTML(e) {
   if (e.type === 'youtube' && /^[\w-]{11}$/.test(e.id || '')) return `<div class="yt" data-yt="${e.id}"><img src="https://i.ytimg.com/vi/${e.id}/hqdefault.jpg" alt="" loading="lazy">${e.title ? `<div class="yt-title">${esc(e.title)}</div>` : ''}<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg></span></div>`;
@@ -89,8 +89,8 @@ function embedHTML(e) {
   if (e.type === 'image') return `<img class="att-img" src="${esc(url)}" alt="" loading="lazy" data-zoom>`;
   const img = safeUrl(e.image); let host = '', path = ''; try { const u = new URL(url); host = u.hostname.replace(/^www\./, ''); path = u.pathname.length > 1 ? u.pathname : ''; } catch (_) { /* adresse inhabituelle */ }
   return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--me, var(--accent))')}">
-    ${img ? `<span class="embed-cover"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ''}
-    <span class="embed-body"><small><img class="fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()">${esc(e.site || host)}</small>
+    ${img ? `<span class="embed-cover"><img src="${esc(img)}" alt="" loading="lazy" data-err="parent"></span>` : ''}
+    <span class="embed-body"><small><img class="fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy" data-err="self">${esc(e.site || host)}</small>
     <b>${esc(e.title || host || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}<span class="embed-url">${esc((host + path).slice(0, 60))}</span></span></a>`;
 }
 function rxHTML(m) {

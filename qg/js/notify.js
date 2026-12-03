@@ -35,7 +35,7 @@ const Notif = {
       if (emb.type === 'youtube' && /^[\w-]{11}$/.test(emb.id || '')) media = `<span class="nt-link"><span class="nt-cover"><img src="https://i.ytimg.com/vi/${emb.id}/mqdefault.jpg" alt=""></span><span class="nt-meta"><small>YouTube</small><b>${esc(emb.title || 'Vidéo')}</b></span></span>`;
       else if (emb.type === 'image' && safeUrl(emb.url)) media = `<span class="nt-media"><img src="${esc(safeUrl(emb.url))}" alt=""></span>`;
       else if (safeUrl(emb.url)) { let host = ''; try { host = new URL(emb.url).hostname.replace(/^www\./, ''); } catch (_) { /* adresse inhabituelle */ }
-        media = `<span class="nt-link">${safeUrl(emb.image) ? `<span class="nt-cover"><img src="${esc(safeUrl(emb.image))}" alt="" onerror="this.parentNode.remove()"></span>` : ''}<span class="nt-meta"><small>${esc(emb.site || host)}</small><b>${esc(emb.title || host)}</b></span></span>`; }
+        media = `<span class="nt-link">${safeUrl(emb.image) ? `<span class="nt-cover"><img src="${esc(safeUrl(emb.image))}" alt="" data-err="parent"></span>` : ''}<span class="nt-meta"><small>${esc(emb.site || host)}</small><b>${esc(emb.title || host)}</b></span></span>`; }
     }
     return text + media || '<p class="nt-text">Nouveau message</p>';
   },
