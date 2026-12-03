@@ -54,15 +54,44 @@ async function openDm(otherId) {
 }
 
 /* ---------- dock ---------- */
+/* groupes de serveurs : rangement personnel, enregistré sur l'appareil */
+const Folders = {
+  key: () => 'folders:' + uid(),
+  list() { return store.get(Folders.key(), []).map((f) => ({ ...f, servers: (f.servers || []).filter((id) => serverOf(id)) })).filter((f) => f.servers.length >= 2); },
+  save(l) { store.set(Folders.key(), l.filter((f) => f.servers.length >= 2)); renderDock(); },
+  of: (sid) => Folders.list().find((f) => f.servers.includes(sid)),
+  remove(sid) { Folders.save(Folders.list().map((f) => ({ ...f, servers: f.servers.filter((x) => x !== sid) }))); },
+  edit(f, isNew) {
+    let color = safeColor(f.color, ACCENTS[1]);
+    openModal({
+      title: isNew ? 'Nouveau groupe de serveurs' : 'Modifier le groupe', width: 420,
+      body: `<label class="field"><span>Nom du groupe</span><input id="fdName" maxlength="24" value="${esc(f.name || '')}" placeholder="Jeux, Travail, Perso…" autofocus></label>
+        <div class="field" style="margin:0"><span>Couleur</span><div class="swatches" id="fdColor">${ACCENTS.map((c) => `<button class="sw ${c === color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>`,
+      foot: `${isNew ? '' : '<button class="btn danger" id="fdDel" style="margin-right:auto">Défaire le groupe</button>'}<button class="btn" data-close>Annuler</button><button class="btn primary" id="fdOk">${isNew ? 'Créer le groupe' : 'Enregistrer'}</button>`,
+      onMount(w, close) {
+        $('#fdColor', w).onclick = (e) => { const b = e.target.closest('.sw'); if (!b) return; color = b.dataset.c; $$('.sw', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
+        const ok = () => { const l = Folders.list().filter((x) => x.id !== f.id); l.push({ ...f, name: $('#fdName', w).value.trim() || 'Groupe', color, open: true }); close(); Folders.save(l); Sound.play('success'); };
+        $('#fdOk', w).onclick = ok; $('#fdName', w).onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+        if (!isNew) $('#fdDel', w).onclick = () => { close(); Folders.save(Folders.list().filter((x) => x.id !== f.id)); Sound.play('off'); };
+      },
+    });
+  },
+};
 function renderDock() {
   const v = S.view, homeOn = v.type === 'home' || v.type === 'dm';
   const dmUnread = S.dms.reduce((n, d) => n + (S.unread[d.id] ? 1 : 0), 0);
   const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
-  const srv = S.servers.map((s) => {
-    const un = S.channels.some((c) => c.server_id === s.id && S.unread[c.id]);
-    const inner = s.icon_url && safeUrl(s.icon_url) ? `<span class="av-m">${mediaHTML(s.icon_url)}</span>` : esc(s.name.trim().slice(0, 2).toUpperCase());
-    return `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner}${un ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
-  }).join('');
+  const unreadOf = (s) => S.channels.some((c) => c.server_id === s.id && S.unread[c.id]);
+  const inner = (s, live = true) => (s.icon_url && safeUrl(s.icon_url) ? `<span class="av-m">${mediaHTML(s.icon_url, live)}</span>` : esc(s.name.trim().slice(0, 2).toUpperCase()));
+  const tile = (s) => `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner(s)}${unreadOf(s) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
+  const folders = Folders.list(), done = new Set(); let srv = '';
+  S.servers.forEach((s) => {
+    const f = folders.find((x) => x.servers.includes(s.id)); if (!f) { srv += tile(s); return; }
+    if (done.has(f.id)) return; done.add(f.id); const list = f.servers.map(serverOf).filter(Boolean), c = safeColor(f.color, ACCENTS[1]);
+    srv += f.open
+      ? `<div class="dock-group" style="--fc:${c}"><button class="dock-folder-head" data-folder="${esc(f.id)}" title="${esc(f.name)} · cliquer pour replier"><span>${esc(f.name.slice(0, 7))}</span></button>${list.map(tile).join('')}</div>`
+      : `<button class="dock-folder ${list.some((s2) => s2.id === v.serverId) ? 'on' : ''}" data-folder="${esc(f.id)}" style="--fc:${c}" title="${esc(f.name)} · ${list.length} serveurs"><span class="ff-grid">${list.slice(0, 4).map((s2) => `<i class="ff-i">${inner(s2, false)}</i>`).join('')}</span>${list.some(unreadOf) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
+  });
   $('#dock').innerHTML = `
     <button class="dock-item ${homeOn ? 'on' : ''}" data-home title="Amis et messages privés">${icon('users')}${dmUnread + pend ? `<i class="badge">${dmUnread + pend}</i>` : ''}</button>
     <i class="dock-sep"></i>${srv}
@@ -70,10 +99,43 @@ function renderDock() {
     <i class="dock-spacer"></i>
     <button class="dock-item ghost" data-settings title="Réglages" style="border-style:solid">${icon('gear')}</button>`;
 }
+const dockDrag = { moved: false };
 $('#dock').addEventListener('click', (e) => {
+  if (dockDrag.moved) { dockDrag.moved = false; return; }
   const b = e.target.closest('button'); if (!b) return; Sound.play('tick');
+  if (b.dataset.folder) { const l = Folders.list(), f = l.find((x) => x.id === b.dataset.folder); if (f) { f.open = !f.open; Folders.save(l); } return; }
   if (b.dataset.home != null) goHome(); else if (b.dataset.server) openServer(b.dataset.server);
   else if (b.dataset.newServer != null) serverModal(); else if (b.dataset.settings != null) settingsModal();
+});
+/* glisser un serveur sur un autre pour créer un groupe, sur un groupe pour l'y ajouter, ou hors d'un groupe pour l'en sortir */
+$('#dock').addEventListener('pointerdown', (e) => {
+  const from = e.target.closest('[data-server]'); if (!from || e.button) return;
+  const sid = from.dataset.server, x0 = e.clientX, y0 = e.clientY; let ghost = null, target = null;
+  const move = (ev) => {
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      ghost = from.cloneNode(true); ghost.classList.add('dock-ghost'); document.body.append(ghost); from.classList.add('lifting'); Sound.play('pop');
+    }
+    ev.preventDefault(); ghost.style.left = ev.clientX - 23 + 'px'; ghost.style.top = ev.clientY - 23 + 'px';
+    const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && (el.closest('#dock [data-server]') || el.closest('#dock [data-folder]') || el.closest('#dock .dock-group'));
+    const nt = t && t !== from ? t : null; if (nt !== target) { target?.classList.remove('drop-target'); target = nt; target?.classList.add('drop-target'); }
+  };
+  const end = (ev) => {
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+    if (!ghost) return; ghost.remove(); from.classList.remove('lifting'); target?.classList.remove('drop-target'); dockDrag.moved = true; setTimeout(() => { dockDrag.moved = false; }, 300);
+    const l = Folders.list(), mine = l.find((f) => f.servers.includes(sid));
+    const fid = target && (target.dataset.folder || target.querySelector?.('[data-folder]')?.dataset.folder), tsid = target && target.dataset.server;
+    const strip = () => l.forEach((f) => { f.servers = f.servers.filter((x) => x !== sid); });
+    if (fid) { const f = l.find((x) => x.id === fid); if (f && !f.servers.includes(sid)) { strip(); f.servers.push(sid); f.open = true; Folders.save(l); Sound.play('success'); toast(`Ajouté au groupe ${f.name}`); } return; }
+    if (tsid && tsid !== sid) {
+      const tf = l.find((f) => f.servers.includes(tsid));
+      if (tf) { if (tf !== mine) { strip(); tf.servers.push(sid); Folders.save(l); Sound.play('success'); } return; }
+      strip(); store.set(Folders.key(), l.filter((f) => f.servers.length >= 2)); return Folders.edit({ id: crypto.randomUUID(), name: '', color: ACCENTS[1], servers: [tsid, sid], open: true }, true);
+    }
+    const inDock = ev && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#dock .dock-group');
+    if (mine && !inDock) { strip(); Folders.save(l); Sound.play('off'); toast('Serveur sorti du groupe'); }
+  };
+  document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 });
 
 /* ---------- colonne latérale ---------- */
@@ -193,11 +255,12 @@ function profileCard(id, anchor) {
   const pop = openPop(anchor, `<div class="card-banner" style="--c:${safeColor(p.accent)}">${p.banner_url ? `<span class="av-m">${mediaHTML(p.banner_url)}</span>` : ''}</div>${avatar(p, 68, true)}
     <div class="card-info"><b>${esc(p.display_name)}</b><span>@${esc(p.username)} · <span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></span>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
-    <div style="display:flex;gap:8px;margin-top:14px">${me ? '<button class="btn sm" data-a="edit">Modifier mon profil</button>' : friend ? `<button class="btn sm primary" data-a="msg">${icon('chat')}Message</button><button class="btn sm" data-a="call">${icon('phone')}Appeler</button>` : '<button class="btn sm primary" data-a="add">Ajouter en ami</button>'}</div></div>`, { cls: 'card-pop', align: 'right' });
+    <div style="display:flex;gap:8px;margin-top:14px">${me ? '<button class="btn sm" data-a="edit">Modifier mon profil</button>' : friend ? `<button class="btn sm primary" data-a="msg">${icon('chat')}Message</button><button class="btn sm" data-a="call">${icon('phone')}Appeler</button>` : '<button class="btn sm primary" data-a="add">Ajouter en ami</button>'}</div></div>`, { cls: 'card-pop', align: anchor.closest && anchor.closest('.me') ? 'left' : 'right' });
   pop.addEventListener('click', async (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops();
     if (a === 'edit') settingsModal(); if (a === 'msg') openDm(id); if (a === 'call') { await openDm(id); startDmCall(); } if (a === 'add') addFriend(p.username);
   });
+  return pop;
 }
 
 /* ---------- amis ---------- */

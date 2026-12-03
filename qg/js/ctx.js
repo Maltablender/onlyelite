@@ -124,10 +124,17 @@ function ctxItems(t) {
       manage && ['Supprimer le salon', 'trash', () => deleteChannel(c), true],
     ];
   }
+  const fd = t.closest('#dock [data-folder]');
+  if (fd) { const f = Folders.list().find((x) => x.id === fd.dataset.folder); if (!f) return null; return [
+    [f.open ? 'Replier le groupe' : 'Déplier le groupe', 'hash', () => fd.click()],
+    ['Renommer et changer la couleur', 'edit', () => Folders.edit(f, false)],
+    ['Tout marquer comme lu', 'check', () => markManyRead(S.channels.filter((c) => f.servers.includes(c.server_id)).map((c) => c.id))],
+    ['Défaire le groupe', 'trash', () => Folders.save(Folders.list().filter((x) => x.id !== f.id)), true]]; }
   const sv = t.closest('#dock [data-server]');
   if (sv) {
     const sid = sv.dataset.server, s = serverOf(sid); if (!s) return null; const admin = isAdmin(sid), owner = isOwner(sid);
     return [
+      Folders.of(sid) && ['Sortir du groupe', 'out', () => Folders.remove(sid)],
       ['Ouvrir', 'hash', () => openServer(sid)],
       ['Marquer comme lu', 'check', () => markManyRead(S.channels.filter((c) => c.server_id === sid).map((c) => c.id))],
       ['Copier le code d\'invitation', 'copy', () => copyText(s.invite_code, 'Code copié')],
@@ -179,3 +186,24 @@ document.addEventListener('contextmenu', (e) => {
     const b = ev.target.closest('[data-i]'); if (!b) return; closePops(); items[+b.dataset.i][2](pos);
   };
 });
+
+/* ---------- carte de profil au survol d'un membre ou de soi ---------- */
+(() => {
+  let timer = 0, live = null;
+  document.addEventListener('mouseover', (e) => {
+    const a = e.target.closest?.('#members [data-card], #side .me'); if (!a || S.dragging) return;
+    const sel = a.dataset.card ? `#members [data-card="${a.dataset.card}"]` : '#side .me'; if (live && live.sel === sel && live.el.isConnected) return;
+    clearTimeout(timer); timer = setTimeout(() => {
+      const now = document.querySelector(sel + ':hover'); if (!now) return;
+      if ($('#popHost .pop') && !(live && live.el.isConnected)) return;          /* un menu est déjà ouvert : on ne le remplace pas */
+      if ($('.modal-wrap')) return;
+      const el = profileCard(now.dataset.card || uid(), now); if (!el) return; el.classList.add('hover-card'); live = { sel, el, miss: 0 };
+    }, 380);
+  });
+  document.addEventListener('mouseout', (e) => { if (e.target.closest?.('#members [data-card], #side .me')) clearTimeout(timer); });
+  setInterval(() => {
+    if (!live) return; if (!live.el.isConnected) { live = null; return; }
+    if (live.el.matches(':hover') || document.querySelector(live.sel + ':hover')) { live.miss = 0; return; }
+    if (++live.miss >= 2) { closePops(); live = null; }
+  }, 160);
+})();
