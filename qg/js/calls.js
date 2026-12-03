@@ -203,7 +203,20 @@ window.addEventListener('pagehide', () => { if (S.call) { try { S.rooms.get(S.ca
 /* ---------- commandes ---------- */
 /* F12 : couper ou rouvrir son micro. Dans l'application Windows récente, la touche marche même quand QG n'est pas au premier plan (en jeu). */
 window.qgHotkey = (k) => { if (k === 'mute' && S.call && S.call.mic) toggleMute(); };
-document.addEventListener('keydown', (e) => { if (e.key !== 'F12') return; e.preventDefault(); if (!window.QG_HOTKEY && !e.repeat) window.qgHotkey('mute'); });
+/* la touche se choisit dans les réglages : certains claviers n'envoient pas F12 sans leur touche de fonction */
+const MuteKey = {
+  get: () => store.get('muteKey', null) || { code: 'F12', keyCode: 123, label: 'F12' },
+  set(k) { store.set('muteKey', k); MuteKey.push(); },
+  push() { if (window.qgSetMuteKey) { try { window.qgSetMuteKey(MuteKey.get().keyCode); } catch (_) { /* hors application */ } } },
+  label(e) { const k = e.key === ' ' ? 'Espace' : e.key.length === 1 ? e.key.toUpperCase() : e.key; return /^(Unidentified|Dead|Process)$/.test(k) ? e.code || 'Touche ' + e.keyCode : k; },
+};
+MuteKey.push();
+document.addEventListener('keydown', (e) => {
+  if (MuteKey.capturing) return; const k = MuteKey.get(); if (e.code !== k.code && !(e.keyCode === k.keyCode && !e.code)) { if (e.key === 'F12') e.preventDefault(); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/^F\d+$/.test(e.key) || (S.call && !e.target.closest?.('input,textarea,[contenteditable]'))) e.preventDefault(); else return;   /* une lettre choisie comme touche reste utilisable pour écrire */
+  if (!window.QG_HOTKEY && !e.repeat) window.qgHotkey('mute');
+});
 function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic?.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
 function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p, id) => applyVolume(id)); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
 async function toggleCam() {
@@ -345,7 +358,7 @@ function renderStage() {
   });
   [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
   st.querySelector('.stage-ctl').innerHTML = `
-    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} (F12) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} (${esc(MuteKey.get().label)}) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
     <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'} · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
     <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
     <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>

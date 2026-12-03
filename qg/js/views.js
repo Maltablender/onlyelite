@@ -165,7 +165,7 @@ function renderSide() {
   const c = S.call;
   const callbar = c ? `<div class="callbar"><div class="callbar-top" data-goto-call><i class="pulse"></i><div style="min-width:0"><b>Appel en cours</b><span>${esc(c.title)}</span></div></div>
     <div class="callbar-ctl">
-      <button class="icon-btn ${c.muted ? 'off' : ''}" data-call="mute" title="Micro (F12) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+      <button class="icon-btn ${c.muted ? 'off' : ''}" data-call="mute" title="Micro (${esc(MuteKey.get().label)}) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
       <button class="icon-btn ${c.deaf ? 'off' : ''}" data-call="deaf" title="Son · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
       <button class="icon-btn ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
       <button class="icon-btn ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
@@ -379,6 +379,7 @@ function settingsModal() {
       <div class="set-row"><div class="grow"><b>Animations</b><small>Fonds animés, vidéos, transitions</small></div><button class="switch ${S.prefs.motion !== false ? 'on' : ''}" id="setMotion" aria-label="Animations"></button></div>
       <div class="set-row"><div class="grow"><b>Ambiances vidéo en haute définition</b><small>Plus net, mais plus lourd à charger. À couper sur une connexion 4G.</small></div><button class="switch ${S.prefs.videoHD ? 'on' : ''}" id="setHD" aria-label="Vidéos en haute définition"></button></div>
       <div class="set-row"><div class="grow"><b>Alléger les photos</b><small>Compresse chaque photo avant l'envoi pour économiser la place et la 4G</small></div><button class="switch ${S.prefs.compress ? 'on' : ''}" id="setCompress" aria-label="Alléger les photos"></button></div>
+      <div class="set-row"><div class="grow"><b>Touche pour couper le micro</b><small>Un appui coupe, un autre rouvre. Clique sur le bouton puis appuie sur la touche de ton choix.</small></div><button class="btn sm" id="setMuteKey" style="min-width:92px">${esc(MuteKey.get().label)}</button></div>
       <div class="set-row"><div class="grow"><b>Ne pas déranger</b><small>Plus aucun son ni aucune fenêtre de notification. Les petits voyants restent visibles.</small></div><button class="switch ${Mute.get().all ? 'on' : ''}" id="setQuiet" aria-label="Ne pas déranger"></button></div>
       <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
       <div class="set-row" style="display:block"><b>Code d'invitation</b><small style="display:block;color:var(--ink-3);font-size:12.5px;margin-bottom:8px">À donner à ton ami pour qu'il crée son compte.</small>
@@ -396,6 +397,17 @@ function settingsModal() {
       $('#setHD', w).onclick = (e) => { S.prefs.videoHD = !S.prefs.videoHD; e.currentTarget.classList.toggle('on', S.prefs.videoHD); savePrefs(); document.documentElement.style.setProperty('--accent', accent); Sound.play(S.prefs.videoHD ? 'on' : 'off'); };
       $('#setCompress', w).onclick = (e) => { S.prefs.compress = !S.prefs.compress; e.currentTarget.classList.toggle('on', S.prefs.compress); savePrefs(); Sound.play(S.prefs.compress ? 'on' : 'off'); };
       $('#setVol', w).onchange = (e) => { S.prefs.volume = +e.target.value; savePrefs(); Sound.play('receive'); };
+      $('#setMuteKey', w).onclick = (e) => {
+        const b = e.currentTarget; if (MuteKey.capturing) return; MuteKey.capturing = true; b.textContent = 'Appuie…'; b.classList.add('primary');
+        const done = (label) => { MuteKey.capturing = false; document.removeEventListener('keydown', grab, true); b.classList.remove('primary'); b.textContent = label || MuteKey.get().label; };
+        const grab = (ev) => {
+          ev.preventDefault(); ev.stopPropagation(); if (['Shift', 'Control', 'Alt', 'Meta', 'AltGraph'].includes(ev.key)) return;
+          if (ev.key === 'Escape') return done();
+          if (!ev.keyCode || ev.keyCode < 3) { toast("Cette touche n'est pas reconnue par Windows. Essaie-en une autre.", 'err'); return done(); }
+          MuteKey.set({ code: ev.code || '', keyCode: ev.keyCode, label: MuteKey.label(ev) }); Sound.play('success'); done(); renderSide(); toast(`Micro : touche ${MuteKey.get().label}`);
+        };
+        document.addEventListener('keydown', grab, true);
+      };
       $('#setQuiet', w).onclick = (e) => { const m = Mute.get(); m.all = !m.all; Mute.set(m); e.currentTarget.classList.toggle('on', m.all); Sound.play(m.all ? 'off' : 'on'); };
       $('#setNotif', w).onclick = async (e) => {
         const b = e.currentTarget;
