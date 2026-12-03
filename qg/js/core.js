@@ -24,13 +24,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const uid = () => S.me?.id;
-/* emojis dessinés en vectoriel (Twemoji) : nets à toutes les tailles, identiques sur tous les appareils */
-const EMO_RE = /[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F\u20E3|\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*)*/gu;
-const emoHTML = (escaped) => String(escaped).replace(EMO_RE, (q) => {
-  const first = q.codePointAt(0); if (first < 0x1F000 && !q.includes('\uFE0F') && !/^\p{Emoji_Presentation}/u.test(q)) return q;   /* © ™ ↔ : restent du texte */
-  let cps = [...q].map((ch) => ch.codePointAt(0).toString(16)); if (!q.includes('\u200D')) cps = cps.filter((h) => h !== 'fe0f');
-  return `<img class="emoji" draggable="false" alt="${q}" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${cps.join('-')}.svg" onerror="this.replaceWith(this.alt)">`;
-});
+/* emojis : ceux de Windows, tels quels */
+const emoHTML = (escaped) => String(escaped);
 const emo = (t) => emoHTML(esc(t));
 const prof = (id) => S.profiles.get(id) || { id, username: 'inconnu', display_name: 'Inconnu', accent: '#8892a6', bio: '' };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
