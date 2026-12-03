@@ -76,6 +76,11 @@ function attHTML(a, i) {
   if (t.startsWith('image/')) { const r = a.w && a.h ? ` width="${Math.round(a.w)}" height="${Math.round(a.h)}" style="aspect-ratio:${a.w}/${a.h};height:auto;width:auto"` : ''; return `<img class="att-img" src="${esc(url)}" alt="${esc(a.name)}" loading="lazy" data-zoom${r}>`; }
   if (t.startsWith('video/')) return `<video class="att-vid" src="${esc(url)}" controls preload="metadata" playsinline></video>`;
   if (t.startsWith('audio/')) return `<audio class="att-aud" src="${esc(url)}" controls preload="metadata"></audio>`;
+  /* un logiciel : juste son logo et son nom, comme une icône d'application ; un clic le télécharge */
+  if (isProgram(a.name)) {
+    const lg = logo || Logos.get(a.name), label = String(a.name).replace(/\.[a-z0-9]{1,6}$/i, ''), dl = /\/storage\/v1\/object\/public\//.test(url) && !url.includes('?') ? `${url}?download=${encodeURIComponent(a.name)}` : url;
+    return `<a class="att-file att-app" data-ai="${i}" href="${esc(dl)}" target="_blank" rel="noopener" download="${esc(a.name)}" title="Télécharger ${esc(a.name)}"><span class="app-logo">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(label.slice(0, 1).toUpperCase())}'))">` : esc(label.slice(0, 1).toUpperCase())}</span><b>${esc(label)}</b></a>`;
+  }
   return `<a class="att-file" data-ai="${i}" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.name)}"><span class="fi ${logo ? 'logo' : ''}">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.remove()">` : icon('file')}</span><span><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span>${icon('down')}</a>`;
 }
 function embedHTML(e) {

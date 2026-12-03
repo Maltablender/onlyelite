@@ -239,6 +239,11 @@ audio.att-aud{width:min(360px,100%);height:40px;margin-top:2px}
 .att-file:hover{text-decoration:none;background:var(--glass-3)}
 .att-file .fi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
 .att-file .fi.logo{background:none;overflow:hidden;border-radius:9px} .att-file .fi.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.att-app{gap:12px;padding:9px 18px 9px 9px;border-radius:16px;max-width:300px;transition:transform .25s var(--spring),background .2s,box-shadow .25s}
+.att-app:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(0,0,0,.8)} .att-app:active{transform:scale(.97)}
+.att-app .app-logo{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font:800 20px/1 var(--display);color:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 70%,#000),color-mix(in srgb,var(--accent) 30%,#000))}
+.att-app .app-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.att-app b{font-size:15px;font-weight:650;max-width:210px}
 .att-file b{display:block;font-size:14px;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .att-file span{font-size:12px;color:var(--ink-3)}
 .embed{display:block;margin-top:8px;width:min(460px,100%);border-radius:18px;overflow:hidden;background:rgba(0,0,0,.26);border:1px solid var(--line);color:var(--ink);box-shadow:0 14px 34px -22px rgba(0,0,0,.8);transition:transform .3s var(--spring),box-shadow .3s,border-color .25s}
 .embed:hover{text-decoration:none;transform:translateY(-3px);border-color:color-mix(in srgb,var(--ec) 55%,transparent);box-shadow:0 22px 44px -22px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--ec) 30%,transparent)}

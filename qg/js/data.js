@@ -220,7 +220,9 @@ async function exeIcon(file) {
 const Logos = {
   key: (name) => String(name || '').toLowerCase().replace(/\.[a-z0-9]{1,6}$/, '').trim(),
   all: () => store.get('logos:' + uid(), {}) || {},
-  get: (name) => safeUrl(Logos.all()[Logos.key(name)] || '') || null,
+  /* logos fournis avec QG pour les logiciels maison : affichés chez tout le monde, sans rien régler */
+  builtin: { onde: 'logos/onde.png' },
+  get(name) { const k = Logos.key(name), own = safeUrl(Logos.all()[k] || ''); if (own) return own; return Logos.builtin[k] ? safeUrl(new URL(Logos.builtin[k], location.href).href) || null : null; },
   set(name, url) { const m = Logos.all(); m[Logos.key(name)] = url; store.set('logos:' + uid(), m); },
 };
 const isProgram = (name) => /\.(exe|msi|cmd|bat|lnk|apk|appx|msix|jar|url)$/i.test(name || '');
