@@ -56,7 +56,7 @@ function renderSide() {
     const row = (c) => {
       const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
       return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
-        (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
+        (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
     list = `<div class="side-label"><span>Salons</span>${manage ? `<button data-add-chan="text" title="Nouveau salon">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'text').map(row).join('')}
@@ -67,7 +67,7 @@ function renderSide() {
     head = '<span class="logo-tile mini">QG</span><h2>QG</h2>';
     list = `<button class="row ${v.type === 'home' ? 'on' : ''}" data-friends><span class="emo">${icon('users')}</span><span class="name">Amis</span>${pend ? `<i class="badge">${pend}</i>` : ''}</button>
       <div class="side-label"><span>Messages privés</span></div>
-      ${dms.map(({ d, o }) => `<button class="row ${v.id === d.id ? 'on' : ''} ${S.unread[d.id] ? 'unread' : ''}" data-dm="${d.id}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span></button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
+      ${dms.map(({ d, o }) => `<button class="row person ${v.id === d.id ? 'on' : ''} ${S.unread[d.id] ? 'unread' : ''}" data-dm="${d.id}" style="--c:${safeColor(o.accent)}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span></button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
   }
   const c = S.call;
   const callbar = c ? `<div class="callbar"><div class="callbar-top" data-goto-call><i class="pulse"></i><div style="min-width:0"><b>Appel en cours</b><span>${esc(c.title)}</span></div></div>
@@ -79,7 +79,7 @@ function renderSide() {
       <button class="icon-btn off" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>
     </div></div>` : '';
   $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
-    <div class="me">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
+    <div class="me person" style="--c:${safeColor(S.me.accent)}">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
     <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`;
 }
 $('#side').addEventListener('click', (e) => {
@@ -109,7 +109,7 @@ function renderMembers() {
   const roles = S.roles.filter((r) => r.server_id === sid);
   const groups = [...roles.map((r) => ({ r, list: mem.filter((m) => m.role_id === r.id) })), { r: { name: 'Sans rôle', color: '#9aa4b8' }, list: mem.filter((m) => !roles.some((r) => r.id === m.role_id)) }];
   box.innerHTML = groups.filter((g) => g.list.length).map((g) => `<div class="side-label"><span>${esc(g.r.name)} · ${g.list.length}</span></div>` +
-    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row" data-card="${p.id}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span></button>`; }).join('')).join('');
+    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row person" data-card="${p.id}" style="--c:${safeColor(p.accent)}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span></button>`; }).join('')).join('');
 }
 $('#members').addEventListener('click', (e) => { const r = e.target.closest('[data-card]'); if (r) profileCard(r.dataset.card, r); });
 
@@ -183,7 +183,7 @@ function settingsModal() {
       <label class="field"><span>Nom affiché</span><input id="setName" maxlength="32" value="${esc(me.display_name)}"></label>
       <label class="field"><span>À propos</span><textarea id="setBio" rows="2" maxlength="190" placeholder="Quelques mots sur toi">${esc(me.bio)}</textarea></label>
       <div class="field"><span>Ta couleur</span><div class="swatches" id="setAccent">${ACCENTS.map((c) => `<button class="sw ${me.accent === c ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
-      <div class="field"><span>Ambiance · visible seulement par toi · certaines changent aussi la forme des panneaux</span><div class="themes" id="setTheme">${Object.entries(THEMES).map(([k, t]) => `<button class="theme ${S.prefs.theme === k ? 'on' : ''}" data-t="${k}" style="background:${themeThumb(t)}">${t.kind === 'video' ? '<i class="vtag">vidéo</i>' : ''}<span>${t.name}</span></button>`).join('')}</div></div>
+      <div class="field"><span>Ambiance · visible seulement par toi</span><div id="setTheme">${[['Couleurs', (t) => t.kind === 'blobs'], ['Photos', (t) => t.kind === 'photo'], ['Animées', (t) => t.kind === 'video' || t.kind === 'fx']].map(([label, test]) => `<div class="theme-row-label">${label}</div><div class="themes">${Object.entries(THEMES).filter(([, t]) => test(t)).map(([k, t]) => `<button class="theme ${S.prefs.theme === k ? 'on' : ''}" data-t="${k}" style="background:${themeThumb(t)}"><span>${t.name}</span></button>`).join('')}</div>`).join('')}</div></div>
       <div class="set-row"><div class="grow"><b>Sons</b><small>Envoi, réception, appels</small></div><input type="range" id="setVol" min="0" max="1" step="0.05" value="${S.prefs.volume}"><button class="switch ${S.prefs.sound ? 'on' : ''}" id="setSound" aria-label="Sons"></button></div>
       <div class="set-row"><div class="grow"><b>Animations</b><small>Fonds animés, vidéos, transitions</small></div><button class="switch ${S.prefs.motion !== false ? 'on' : ''}" id="setMotion" aria-label="Animations"></button></div>
       <div class="set-row"><div class="grow"><b>Ambiances vidéo en haute définition</b><small>Plus net, mais plus lourd à charger. À couper sur une connexion 4G.</small></div><button class="switch ${S.prefs.videoHD ? 'on' : ''}" id="setHD" aria-label="Vidéos en haute définition"></button></div>

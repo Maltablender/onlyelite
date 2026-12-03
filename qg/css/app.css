@@ -414,10 +414,28 @@ html[data-look="mono"] .av,html[data-look="mono"] .av img{filter:grayscale(1) co
 html[data-look="mono"] .msg-author,html[data-look="mono"] .members .name{color:#fff !important}
 html[data-look="mono"] .role-tag{--rc:#d8d8d8 !important}
 html[data-look="mono"] .side-head h2,html[data-look="mono"] .main-head .title{text-transform:uppercase;font-size:14px;letter-spacing:.16em;font-weight:600}
-html[data-look="mono"] .row.on{background:#f2f2f2;color:#080808;box-shadow:none} html[data-look="mono"] .row.on .sub{color:#444}
+html[data-look="mono"] .row.on{background:#f2f2f2;color:#080808;box-shadow:none} html[data-look="mono"] .row.on .name,html[data-look="mono"] .row.on .sub{text-shadow:none} html[data-look="mono"] .row.on .sub{color:#444}
 html[data-look="mono"] .badge{background:#fff;color:#000}
 html[data-look="mono"] .logo-tile{background:#f2f2f2;color:#080808;text-shadow:none;box-shadow:none;border-radius:8px}
 html[data-look="mono"] .callbar{background:rgba(255,255,255,.08);border-color:var(--line-2)}
+
+/* ---------- survol : la couleur de la personne apparaît ---------- */
+.person{transition:background .25s,box-shadow .25s,color .2s,transform .2s var(--spring)}
+.person .av{transition:filter .3s,box-shadow .3s,transform .3s var(--spring)}
+.row.person:hover,.me.person:hover,.voice-peer.person:hover{background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.person:hover .av{filter:none!important;box-shadow:0 0 0 2px var(--c),0 0 18px -2px var(--c);transform:scale(1.06)}
+html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover .me-id b,html[data-look="mono"] .voice-peer.person:hover{color:var(--c)!important;text-shadow:none}
+/* micro et son : vert au survol quand c'est ouvert, rouge barré quand c'est coupé */
+.cc[data-call="mute"]:not(.off):hover,.cc[data-call="deaf"]:not(.off):hover,.icon-btn[data-call="mute"]:not(.off):hover,.icon-btn[data-call="deaf"]:not(.off):hover{background:rgba(95,227,161,.2);color:#5fe3a1;border-color:rgba(95,227,161,.45)}
+.cc.off,.icon-btn.off{background:rgba(255,107,125,.2)!important;color:#ff6b7d!important;border-color:rgba(255,107,125,.4)}
+.cc.off:hover,.icon-btn.off:hover{background:rgba(255,107,125,.34)!important}
+.cc.on:hover,.icon-btn[data-call].on:hover{filter:brightness(1.1)}
+.theme-row-label{font-size:12.5px;font-weight:650;color:var(--ink-3);margin:12px 2px 7px} .theme-row-label:first-child{margin-top:2px}
+.share-art{position:relative;height:120px;display:grid;place-items:center;margin:2px 0 10px}
+.share-screen{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);z-index:1}
+.share-screen svg.ic{width:34px;height:34px}
+.share-art i{position:absolute;width:76px;height:76px;border-radius:24px;border:1px solid var(--accent);opacity:0;animation:shareWave 2.4s ease-out infinite} .share-art i:nth-of-type(2){animation-delay:.8s} .share-art i:nth-of-type(3){animation-delay:1.6s}
+@keyframes shareWave{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.3);opacity:0}}
 
 /* ---------- micro-animations ---------- */
 .btn,.cc,.send,.icon-btn,.chip,.rx{position:relative;overflow:hidden}

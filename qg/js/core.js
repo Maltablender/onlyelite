@@ -42,6 +42,7 @@ function safeUrl(u) { try { const x = new URL(u); return ['http:', 'https:'].inc
 function safeColor(c, d = '#7fd4ff') { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; }
 
 /* ---------- icônes ---------- */
+const ICON_SLASH = '@slash';
 const ICONS = {
   eye: '<path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
   eyeOff: '<path d="M9.900 5.800A9.300 9.300 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.700 3.400M6.300 7.300A15 15 0 0 0 2.500 12s3.500 6.500 9.500 6.500a9 9 0 0 0 4-1M9.900 9.900a2.900 2.900 0 0 0 4.100 4.100M4 4l16 16"/>',
@@ -50,11 +51,11 @@ const ICONS = {
   hash: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',
   volume: '<path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
-  micOff: '<path d="M9 9.5V6a3 3 0 0 1 5.6-1.5M15 11v0a3 3 0 0 1-4.6 2.5M5.5 11.5a6.5 6.5 0 0 0 10.3 5.3M18.5 11.5c0 .9-.2 1.8-.5 2.6M12 18v3M4 4l16 16"/>',
+  micOff: ICON_SLASH,
   head: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.6"/>',
-  headOff: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 11.8-6.1M19.5 12v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.6"/><path d="M4 4l16 16"/>',
+  headOff: ICON_SLASH,
   video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.6"/><path d="M15.5 10.5l5-2.8v8.6l-5-2.8z"/>',
-  videoOff: '<path d="M10 6.5h3a2.6 2.6 0 0 1 2.5 2.6v1.4l5-2.8v8.6M15.5 15v0a2.6 2.6 0 0 1-2.6 2.5H5.6A2.6 2.6 0 0 1 3 14.9V9.1c0-1 .6-1.9 1.4-2.3M4 4l16 16"/>',
+  videoOff: ICON_SLASH,
   screen: '<rect x="3" y="4.5" width="18" height="12" rx="2.4"/><path d="M8.5 20h7M12 16.5V20M12 13V8M9.5 10.2L12 7.7l2.5 2.5"/>',
   phone: '<path d="M6.6 3.5h2.2l1.5 4-1.9 1.4a11 11 0 0 0 6.7 6.7l1.4-1.9 4 1.5v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700a2 2 0 0 1 2-2.2z"/>',
   phoneOff: '<path d="M3 13.500c5-4.6 13-4.6 18 0l-1.600 2.400-3.400-1.200v-2.300a9 9 0 0 0-8 0v2.300l-3.400 1.200z"/>',
@@ -68,7 +69,11 @@ const ICONS = {
   down: '<path d="M12 4.500v11M7.500 11.500l4.500 4.500 4.500-4.500M5 19.500h14"/>', out: '<path d="M14.500 7V5.600a2.100 2.100 0 0 0-2.100-2.100H6.600a2.100 2.100 0 0 0-2.100 2.100v12.800c0 1.200.9 2.100 2.100 2.100h5.800a2.100 2.100 0 0 0 2.100-2.100V17M10 12h10.500M17.500 9l3 3-3 3"/>',
   chat: '<path d="M20 11.500a7.500 7.500 0 0 1-10.900 6.700L4.500 19.500l1.300-4.200A7.500 7.500 0 1 1 20 11.500z"/>', more: '<circle cx="6" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18" cy="12" r="1.200"/>',
 };
-const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const OFF_OF = { micOff: 'mic', headOff: 'head', videoOff: 'video' };
+/* icône « coupé » : le pictogramme normal, une découpe autour de la barre, puis la barre */
+const icon = (n) => (OFF_OF[n]
+  ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="cut-${n}"><rect width="24" height="24" fill="#fff"/><path d="M4.500 3.500l16 16" stroke="#000" stroke-width="5" stroke-linecap="round"/></mask></defs><g mask="url(#cut-${n})">${ICONS[OFF_OF[n]]}</g><path d="M4.200 4.200l15.600 15.600"/></svg>`
+  : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`);
 
 function avatar(p, size = 36, withDot = false) {
   const c = safeColor(p.accent);
@@ -235,26 +240,19 @@ const ACCENTS = ['#7fd4ff', '#8fa7ff', '#c79bff', '#ff8fc7', '#ff8f8f', '#ffb86b
 const photoUrl = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=max&q=${w > 600 ? 88 : 75}&w=${w}`;
 /* l'ambiance est un réglage personnel, enregistré sur l'appareil */
 const THEMES = {
+  /* trois rangées dans les réglages : couleurs, photos, animées */
   aurore: { name: 'Aurore', kind: 'blobs', sw: ['#4b3fd1', '#c2477f'] },
   braise: { name: 'Braise', kind: 'blobs', sw: ['#c2410c', '#9f1239'] },
   lagon: { name: 'Lagon', kind: 'blobs', sw: ['#0e7490', '#10b981'] },
   graphite: { name: 'Graphite', kind: 'blobs', sw: ['#454a59', '#2c3040'] },
-  sousbois: { name: 'Sous-bois', kind: 'photo', img: '1448375240586-882707db888b', fx: 'lucioles', bg: '#0b1210', b1: '#3f6b4a', b2: '#8a6a3a', b3: '#1f3a2a' },
-  feuillage: { name: 'Feuillage', kind: 'photo', img: '1745929152258-fd26e1e126ae', fx: 'pollen', bg: '#0a130c', b1: '#2f7a3e', b2: '#9bb84a', b3: '#14401f' },
   brume: { name: 'Brume', kind: 'photo', img: '1476362555312-ab9e108a0b7e', fx: 'brouillard', bg: '#0d1114', b1: '#4a5a66', b2: '#27343c', b3: '#6d7c85' },
   jungle: { name: 'Jungle', kind: 'photo', img: '1493673272479-a20888bcee10', fx: 'lucioles', bg: '#07100b', b1: '#1f6b46', b2: '#0f3d2a', b3: '#3f8a5a' },
-  canopee: { name: 'Tropiques', kind: 'photo', img: '1530049478161-0780526964f4', fx: 'pollen', bg: '#060b09', b1: '#2c6b3a', b2: '#0d2019', b3: '#4f8a48' },
+  boreale: { name: 'Boréale', kind: 'photo', img: '1604608672516-f1b9b1d37076', bg: '#050d14', b1: '#1fbf8a', b2: '#0f5a6a', b3: '#7af0c0' },
   sommets: { name: 'Sommets', kind: 'photo', img: '1566570634886-3e27e1e0e39b', fx: 'brouillard', bg: '#0a0a0b', b1: '#6a6a70', b2: '#2a2a2e', b3: '#8d8d93' },
-  prairie: { name: 'Prairie', kind: 'photo', look: 'immersif', fx: 'pollen', img: '1590201966835-2ffd7a3bfc5d', bg: '#0d1a24', b1: '#3d8bd6', b2: '#4c9a3a', b3: '#8cc4ee' },
-  lac: { name: 'Lac', kind: 'photo', look: 'immersif', fx: 'pollen', img: '1597097458412-7dbb35fa1fcf', bg: '#0a1826', b1: '#2f7fd0', b2: '#2e7d4a', b3: '#9cc9ee' },
-  pinede: { name: 'Pinède', kind: 'video', bar: '#2c3a22', vid: 50847, bg: '#0b120d', b1: '#3f6b4a', b2: '#8a7a3a', b3: '#1f3a2a' },
-  vitre: { name: 'Vitre', kind: 'video', drops: true, clear: true, bar: '#4a5458', vid: 2846, bg: '#0d1114', b1: '#5a6a76', b2: '#c8782a', b3: '#27343c' },
-  feu: { name: 'Feu de camp', kind: 'video', bar: '#17120d', vid: 1243, bg: '#120c08', b1: '#e2702a', b2: '#7a3a1a', b3: '#f2b04a' },
+  vitre: { name: 'Vitre', kind: 'video', clear: true, bar: '#4a5458', vid: 2846, bg: '#0d1114', b1: '#5a6a76', b2: '#c8782a', b3: '#27343c' },
   nuages: { name: 'Nuages', kind: 'video', bar: '#3f6fb5', vid: 26112, bg: '#0d1a2a', b1: '#3d7bd6', b2: '#8cc4ee', b3: '#2a5aa8' },
   ecume: { name: 'Écume', kind: 'video', bar: '#2b6a68', look: 'immersif', vid: 2091, bg: '#08181a', b1: '#2a9a9a', b2: '#1a5a6a', b3: '#9adada' },
-  horizon: { name: 'Horizon', kind: 'video', bar: '#4c628a', look: 'immersif', vid: 4695, bg: '#0a1020', b1: '#3a5aa8', b2: '#e28a4a', b3: '#8aa8d8' },
   encre: { name: 'Encre', kind: 'fx', look: 'mono', fx: 'encre', bg: '#060606', b1: '#5c5c5c', b2: '#1e1e1e', b3: '#8a8a8a', thumb: 'repeating-linear-gradient(115deg,#0a0a0a 0 7px,#2b2b2b 7px 8px),#060606' },
-  ondes: { name: 'Ondes', kind: 'fx', look: 'mono', fx: 'ondes', bg: '#050505', b1: '#6a6a6a', b2: '#1a1a1a', b3: '#9a9a9a', thumb: 'repeating-linear-gradient(0deg,#050505 0 6px,#8d8d8d 6px 7px),#050505' },
 };
 const videoUrl = (id, q) => `https://assets.mixkit.co/videos/${id}/${id}-${q}`;
 const themeThumb = (t) => (t.kind === 'video' ? `url('${videoUrl(t.vid, 'thumb-360-0.jpg')}') center/cover` : t.kind === 'photo' ? `url('${photoUrl(t.img, 400)}') center/cover` : t.thumb || `radial-gradient(circle at 20% 20%,${t.sw[0]},transparent 70%),radial-gradient(circle at 90% 90%,${t.sw[1]},#0c0d16 80%)`);

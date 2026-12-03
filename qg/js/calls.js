@@ -169,6 +169,24 @@ async function toggleCam() {
   }
   publish(); renderSide(); renderStage();
 }
+/* fenêtre de QG avant un partage d'écran */
+function askShare() {
+  return new Promise((res) => {
+    let done = false, sound = store.get('shareSound', false);
+    const m = openModal({
+      title: 'Partager ton écran', width: 430,
+      body: `<div class="share-art" aria-hidden="true"><span class="share-screen">${icon('screen')}</span><i></i><i></i><i></i></div>
+        <p class="hint" style="text-align:center;margin:0 0 16px">Tout ton écran sera visible dans l'appel. Tu peux arrêter à tout moment avec le même bouton.</p>
+        <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Partager aussi le son du PC</b><small>Musique, vidéos, jeux</small></div><button class="switch ${sound ? 'on' : ''}" id="shSound" aria-label="Partager le son"></button></div>`,
+      foot: `<button class="btn" data-close>Annuler</button><button class="btn primary" id="shGo">${icon('screen')}Partager l'écran</button>`,
+      onMount(w, close) {
+        w.querySelector('#shSound').onclick = (e) => { sound = !sound; e.currentTarget.classList.toggle('on', sound); store.set('shareSound', sound); Sound.play(sound ? 'on' : 'off'); };
+        w.querySelector('#shGo').onclick = () => { done = true; close(); res({ sound }); };
+      },
+    });
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!done) res(null); } }); obs.observe($('#modalHost'), { childList: true });
+  });
+}
 async function toggleScreen() {
   const c = S.call; if (!c) return;
   if (c.screen) {
@@ -176,7 +194,8 @@ async function toggleScreen() {
     c.screenStream?.getTracks().forEach((t) => t.stop()); c.screenStream = null; c.screen = false; Sound.play('off');
   } else {
     if (!navigator.mediaDevices.getDisplayMedia) return toast("Le partage d'écran n'est pas disponible sur cet appareil.", 'err');
-    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 24 } }, audio: true, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', systemAudio: 'include' }); } catch (_) { return; }
+    const ask = await askShare(); if (!ask || S.call !== c) return;
+    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 24 } }, audio: ask.sound, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', systemAudio: ask.sound ? 'include' : 'exclude' }); } catch (_) { return toast("Le partage d'écran n'a pas démarré."); }
     if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return; }
     c.screenStream = s; c.screen = true; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
     c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); Sound.play('success'); toast("Ton écran est partagé");
