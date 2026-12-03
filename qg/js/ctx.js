@@ -214,7 +214,7 @@ function deviceMenu(e) {
   e.preventDefault(); const pos = { left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 };
   navigator.mediaDevices.enumerateDevices().then((all) => {
     const cur = Dev.get(), first = { mute: 'mic', deaf: 'out', cam: 'cam' }[b.dataset.call];
-    const secs = [['mic', 'audioinput', 'Micro', 'Micro'], ['out', 'audiooutput', 'Casque ou haut-parleurs', 'Sortie audio'], ['cam', 'videoinput', 'Caméra', 'Caméra']].sort((x, y) => (y[0] === first) - (x[0] === first));
+    const secs = [['mic', 'audioinput', 'Micro', 'Micro'], ['out', 'audiooutput', 'Casque ou haut-parleurs', 'Sortie audio'], ['cam', 'videoinput', 'Caméra', 'Caméra']].filter((x) => x[0] === first);   /* chaque bouton ne règle que son propre appareil */
     const html = secs.map(([key, kind, title, generic]) => {
       const list = all.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); if (kind === 'audiooutput' && !('setSinkId' in HTMLMediaElement.prototype)) return '';
       const row = (id, label) => `<button class="mi ${((cur[key] || '') === id) ? 'sel' : ''}" data-dev="${key}" data-id="${esc(id)}">${icon((cur[key] || '') === id ? 'check' : key === 'mic' ? 'mic' : key === 'out' ? 'head' : 'video')}<span>${esc(label)}</span></button>`;
