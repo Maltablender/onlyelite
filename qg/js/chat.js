@@ -104,9 +104,13 @@ function msgHTML(m, prev, fresh = false) {
   const urls = m.content ? [...new Set(m.content.match(URL_RE) || [])].filter((u) => safeUrl(u)).slice(0, 2) : [];
   const bare = urls.length > 0 && !m.content.replace(URL_RE, '').trim();
   /* l'aperçu enrichi arrive une seconde après l'envoi (ou jamais si le site le refuse) : en attendant, une carte simple, déjà cliquable */
-  const cards = (m.embeds || []).length ? m.embeds : bare ? urls.map((u) => (ytId(u) ? { type: 'youtube', id: ytId(u), url: u } : /\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(u) ? { type: 'image', url: u } : { type: 'link', url: u })) : [];
+  const cards = (m.embeds || []).length ? m.embeds : urls.length ? urls.map((u) => (ytId(u) ? { type: 'youtube', id: ytId(u), url: u } : /\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(u) ? { type: 'image', url: u } : { type: 'link', url: u })) : [];
   const onlyLink = bare && cards.length > 0;
-  const text = m.content && !onlyLink ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(m.content)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
+  /* un de mes anciens messages resté sans aperçu : on retente une fois, discrètement */
+  if (urls.length && !(m.embeds || []).length && m.author_id === uid() && !enrich.tried.has(m.id)) setTimeout(() => enrich(m), 600);
+  /* le lien a sa carte juste en dessous : on n'affiche pas l'adresse en plus dans le texte */
+  const shown = cards.length && !bare && (m.content.match(URL_RE) || []).length <= 2 ? m.content.replace(URL_RE, '').replace(/[ \t]{2,}/g, ' ').trim() : m.content;
+  const text = m.content && !onlyLink ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(shown)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
   const atts = (m.attachments || []).length ? `<div class="atts">${m.attachments.map(attHTML).join('')}</div>` : '';
   const embeds = cards.map(embedHTML).join('');
   return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''} ${m.pinned ? 'pinned' : ''}" data-id="${m.id}">${m.pinned ? `<span class="pin-mark" title="Message épinglé">${icon('pin')}</span>` : ''}
@@ -243,20 +247,25 @@ async function sendMessage() {
   if (conv === convId()) { ta.value = ''; autosize(ta); S.pending = []; S.replyTo = null; renderTray(); renderReplyBar(); addMessage(data, true); }
   Sound.play('send'); markRead(conv); enrich(data);
 }
-async function enrich(m) {
-  const urls = [...new Set(m.content.match(URL_RE) || [])].slice(0, 2); if (!urls.length) return; const embeds = [];
+async function enrich(m, force) {
+  if (!force && enrich.tried.has(m.id)) return; enrich.tried.add(m.id);
+  const urls = [...new Set(m.content.match(URL_RE) || [])].slice(0, 2), embeds = [];
+  const unfurl = async (url) => { try { const r = await sb.functions.invoke('alc-unfurl', { body: { url } }); return r.data && !r.data.none && !r.data.error ? r.data : null; } catch (_) { return null; } };
   for (const u of urls) {
     const yt = ytId(u); let meta = null;
     if (/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(u)) { embeds.push({ type: 'image', url: u }); continue; }
-    try { const r = await sb.functions.invoke('alc-unfurl', { body: { url: u } }); meta = r.data; } catch (_) { /* pas d'aperçu */ }
+    meta = await unfurl(u);
+    /* la page ne donne pas d'aperçu : on prend celui de l'accueil du site, le lien reste celui de la page */
+    if (!meta && !yt) { try { const o = new URL(u); if (o.pathname.length > 1 || o.search) meta = await unfurl(o.origin + '/'); } catch (_) { /* adresse inhabituelle */ } }
     if (yt) embeds.push({ type: 'youtube', id: yt, url: u, title: meta?.title || '' });
-    else if (meta && !meta.none && !meta.error) embeds.push({ type: 'link', url: u, title: meta.title, description: meta.description, image: meta.image, site: meta.site, color: meta.color });
+    else if (meta) embeds.push({ type: 'link', url: u, title: meta.title, description: meta.description, image: meta.image, site: meta.site, color: meta.color });
   }
-  if (!embeds.length) return;
+  if (!embeds.length && !(force && (m.embeds || []).length)) return;      /* après une modification, un ancien aperçu devenu faux est retiré */
   /* on l'affiche tout de suite chez soi, sans attendre le retour du serveur */
   const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); S.messages[i].embeds = embeds; rerenderMsg(m.id); if (stick) scrollBottom(true); }
   await sb.from('alc_messages').update({ embeds }).eq('id', m.id);
 }
+enrich.tried = new Set();
 function bindComposer() {
   const ta = $('#composerInput'); if (!ta) return;
   ta.addEventListener('input', () => { autosize(ta); refreshSend(); if (ta.value) sendTyping(); });
@@ -275,7 +284,7 @@ function startEdit(id) {
   const ta = el(`<textarea rows="1" maxlength="4000" style="width:100%"></textarea>`); ta.value = m.content; node.replaceWith(ta); autosize(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
   const done = async (save) => {
     const val = ta.value.trim(); ta.onblur = null;
-    if (save && val && val !== m.content) { const { error } = await sb.from('alc_messages').update({ content: val, edited_at: new Date().toISOString() }).eq('id', id); if (error) toast('Modification impossible.', 'err'); else { m.content = val; m.edited_at = new Date().toISOString(); enrich(m); } }
+    if (save && val && val !== m.content) { const { error } = await sb.from('alc_messages').update({ content: val, edited_at: new Date().toISOString() }).eq('id', id); if (error) toast('Modification impossible.', 'err'); else { m.content = val; m.edited_at = new Date().toISOString(); enrich(m, true); } }
     rerenderMsg(id); $('#composerInput')?.focus();
   };
   ta.oninput = () => autosize(ta);
