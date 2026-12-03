@@ -4,17 +4,18 @@ const replyCache = new Map();
 
 function headHTML() {
   const v = S.view, menu = `<button class="icon-btn menu-btn" data-menu aria-label="Menu">${icon('menu')}</button>`;
-  if (v.type === 'home') return `<div class="main-head">${menu}<span class="title">Amis</span><span class="grow"></span></div>`;
+  const apps = typeof Apps !== 'undefined' ? Apps.html() : '', pins = `<button class="icon-btn" data-pins data-pop title="Messages épinglés">${icon('pin')}</button>`;
+  if (v.type === 'home') return `<div class="main-head">${menu}<span class="title">Amis</span><span class="grow"></span>${apps}</div>`;
   if (v.type === 'dm') {
     const dm = S.dms.find((d) => d.id === v.id), o = dm ? dmOther(dm) : prof(null), inCall = S.call?.id === v.id;
-    if (dm && dm.user_a === dm.user_b) return `<div class="main-head">${menu}<span style="font-size:20px">📝</span><span class="title">Mes notes</span><span class="topic">Visible uniquement par toi</span></div>`;
+    if (dm && dm.user_a === dm.user_b) return `<div class="main-head">${menu}<span style="font-size:20px">📝</span><span class="title">Mes notes</span><span class="topic">Visible uniquement par toi</span>${apps}${pins}</div>`;
     return `<div class="main-head">${menu}${avatar(o, 34, true)}<span class="title" style="cursor:pointer" data-card="${o.id}">${esc(o.display_name)}</span><span class="topic" data-status="${o.id}">${S.online.has(o.id) ? 'En ligne' : 'Hors ligne'}</span>
-      ${inCall ? '' : `<button class="icon-btn" data-dmcall title="Appeler">${icon('phone')}</button><button class="icon-btn" data-dmcall="video" title="Appel vidéo">${icon('video')}</button>`}</div>`;
+      ${apps}${pins}${inCall ? '' : `<button class="icon-btn" data-dmcall title="Appeler">${icon('phone')}</button><button class="icon-btn" data-dmcall="video" title="Appel vidéo">${icon('video')}</button>`}</div>`;
   }
   const c = channelOf(v.id);
   if (!c) return `<div class="main-head">${menu}<span class="title">${esc(serverOf(v.serverId)?.name || '')}</span><span class="grow"></span></div>`;
-  return `<div class="main-head">${menu}<span style="font-size:20px">${esc(c.emoji)}</span><span class="title">${esc(c.name)}</span>${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
-    <button class="icon-btn ${store.get('showMembers', true) ? 'on' : ''}" data-toggle-members title="Membres">${icon('users')}</button></div>`;
+  return `<div class="main-head">${menu}<span style="font-size:20px">${esc(c.emoji)}</span><span class="title">${esc(c.name)}</span>${c.private ? `<span class="lock-tag" title="Salon privé : toi seul le vois">${icon('lock')}Privé</span>` : ''}${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
+    ${apps}${c.kind === 'text' ? pins : ''}<button class="icon-btn ${store.get('showMembers', true) ? 'on' : ''}" data-toggle-members title="Membres">${icon('users')}</button></div>`;
 }
 function refreshHead() { const h = $('#main .main-head'); if (h) h.outerHTML = headHTML(); }
 
@@ -81,8 +82,11 @@ function embedHTML(e) {
   if (e.type === 'youtube' && /^[\w-]{11}$/.test(e.id || '')) return `<div class="yt" data-yt="${e.id}"><img src="https://i.ytimg.com/vi/${e.id}/hqdefault.jpg" alt="" loading="lazy">${e.title ? `<div class="yt-title">${esc(e.title)}</div>` : ''}<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg></span></div>`;
   const url = safeUrl(e.url); if (!url) return '';
   if (e.type === 'image') return `<img class="att-img" src="${esc(url)}" alt="" loading="lazy" data-zoom>`;
-  const img = safeUrl(e.image);
-  return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--accent)')}"><span><small>${esc(e.site || '')}</small><b>${esc(e.title || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}</span>${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</a>`;
+  const img = safeUrl(e.image); let host = '', path = ''; try { const u = new URL(url); host = u.hostname.replace(/^www\./, ''); path = u.pathname.length > 1 ? u.pathname : ''; } catch (_) { /* adresse inhabituelle */ }
+  return `<a class="embed" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ec:${safeColor(e.color, 'var(--accent)')}">
+    ${img ? `<span class="embed-cover"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ''}
+    <span class="embed-body"><small><img class="fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()">${esc(e.site || host)}</small>
+    <b>${esc(e.title || url)}</b>${e.description ? `<p>${esc(e.description)}</p>` : ''}<span class="embed-url">${esc((host + path).slice(0, 60))}</span></span></a>`;
 }
 function rxHTML(m) {
   const g = new Map(); (m.alc_reactions || []).forEach((r) => { const x = g.get(r.emoji) || { n: 0, mine: false, who: [] }; x.n++; x.who.push(prof(r.user_id).display_name); if (r.user_id === uid()) x.mine = true; g.set(r.emoji, x); });
@@ -99,12 +103,12 @@ function msgHTML(m, prev, fresh = false) {
   const text = m.content ? `<div class="msg-text ${isJumbo(m.content) ? 'jumbo' : ''}">${fmtText(m.content)}${m.edited_at ? '<span class="edited">(modifié)</span>' : ''}</div>` : '';
   const atts = (m.attachments || []).length ? `<div class="atts">${m.attachments.map(attHTML).join('')}</div>` : '';
   const embeds = (m.embeds || []).map(embedHTML).join('');
-  return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''}" data-id="${m.id}">
+  return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''} ${m.pinned ? 'pinned' : ''}" data-id="${m.id}">${m.pinned ? `<span class="pin-mark" title="Message épinglé">${icon('pin')}</span>` : ''}
     ${head ? avatar(p, 40, false, false) : `<span class="gutter">${fmtTime(m.created_at)}</span>`}
     <div class="msg-body">${reply}${head ? `<div class="msg-top"><span class="msg-author" data-card="${p.id}" style="color:${safeColor(role?.color, '#f4f2fa')}">${esc(p.display_name)}</span>${role ? `<span class="role-tag" style="--rc:${safeColor(role.color, '#9aa4b8')}">${esc(role.name)}</span>` : ''}<time>${fmtTime(m.created_at)}</time></div>` : ''}
       ${text}${atts}${embeds}<div class="rxs">${rxHTML(m)}</div></div>
     <div class="msg-tools"><button data-quick="👍">👍</button><button data-quick="❤️">❤️</button><button data-quick="😂">😂</button>
-      <button data-react data-pop title="Réagir">${icon('smile')}</button><button data-reply title="Répondre">${icon('reply')}</button>
+      <button data-react data-pop title="Réagir">${icon('smile')}</button><button data-reply title="Répondre">${icon('reply')}</button><button data-pin title="${m.pinned ? 'Retirer l\'épingle' : 'Épingler'}">${icon('pin')}</button>
       ${mine && m.content ? `<button data-edit title="Modifier">${icon('edit')}</button>` : ''}${canDel ? `<button data-del title="Supprimer">${icon('trash')}</button>` : ''}</div>
   </article>`;
 }
@@ -127,7 +131,7 @@ async function fetchReplies(list) {
   const ids = [...new Set(list.map((m) => m.reply_to).filter((id) => id && !S.messages.some((x) => x.id === id) && !replyCache.has(id)))];
   if (!ids.length) return; const { data } = await sb.from('alc_messages').select('id,author_id,content').in('id', ids); (data || []).forEach((r) => replyCache.set(r.id, r));
 }
-const msgSig = (l) => l.map((m) => m.id + (m.edited_at || '') + (m.embeds || []).length + (m.alc_reactions || []).map((r) => r.user_id + r.emoji).join('')).join('|');
+const msgSig = (l) => l.map((m) => m.id + (m.edited_at || '') + (m.pinned ? 'p' : '') + (m.embeds || []).length + (m.alc_reactions || []).map((r) => r.user_id + r.emoji).join('')).join('|');
 async function loadMessages(keepScroll = false, quiet = false) {
   const conv = convId(); if (!conv) return; const col = S.view.type === 'dm' ? 'dm_id' : 'channel_id';
   const { data, error } = await sb.from('alc_messages').select('*, alc_reactions(user_id,emoji)').eq(col, conv).order('created_at', { ascending: false }).limit(50);
@@ -290,6 +294,7 @@ $('#main').addEventListener('click', async (e) => {
   const quick = t.closest('[data-quick]'); if (quick) return toggleRx(id, quick.dataset.quick);
   if (t.closest('[data-react]')) { msg.classList.add('menu-open'); return emojiPop(t.closest('[data-react]'), (em) => toggleRx(id, em)); }
   if (t.closest('[data-reply]')) { S.replyTo = m; renderReplyBar(); return $('#composerInput')?.focus(); }
+  if (t.closest('[data-pin]')) return togglePin(id);
   if (t.closest('[data-edit]')) return startEdit(id);
   if (t.closest('[data-del]')) {
     if (!e.shiftKey && !await confirmBox('Supprimer ce message ?', 'Il disparaîtra pour vous deux, définitivement.', 'Supprimer')) return;

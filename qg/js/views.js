@@ -83,7 +83,7 @@ function renderSide() {
     const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
     const row = (c) => {
       const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
-      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
         (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
@@ -224,7 +224,7 @@ function friendsView() {
     ${inc.length ? `<div class="sect">Demandes reçues</div><div class="fr-list">${inc.map((f) => { const p = prof(f.requester); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>veut t'ajouter en ami</span></div><button class="btn sm primary" data-yes="${f.id}">Accepter</button><button class="btn sm" data-no="${f.id}">Refuser</button></div>`; }).join('')}</div>` : ''}
     ${out.length ? `<div class="sect">Demandes envoyées</div><div class="fr-list">${out.map((f) => { const p = prof(f.addressee); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>en attente de sa réponse</span></div><button class="btn sm" data-no="${f.id}">Annuler</button></div>`; }).join('')}</div>` : ''}
     <div class="sect">Mes amis · ${fr.length}</div>
-    ${fr.length ? `<div class="fr-list">${fr.map((p) => `<div class="fr">${avatar(p, 42, true)}<div class="fr-id"><b>${esc(p.display_name)}</b><span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></div>
+    ${fr.length ? `<div class="fr-list">${fr.map((p) => `<div class="fr" data-person="${p.id}">${avatar(p, 42, true)}<div class="fr-id"><b>${esc(p.display_name)}</b><span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></div>
       <button class="icon-btn" data-msg="${p.id}" title="Message">${icon('chat')}</button><button class="icon-btn" data-callf="${p.id}" title="Appeler">${icon('phone')}</button><button class="icon-btn" data-unfriend="${p.id}" title="Retirer">${icon('x')}</button></div>`).join('')}</div>`
       : '<div class="empty"><b>Personne pour le moment</b>Envoie une demande avec le pseudo de ton ami. Dès qu\'il accepte, il apparaît ici.</div>'}
   </div></div>`;
@@ -368,7 +368,7 @@ function serverModal() {
       };
       $('#srvJoin', w).onclick = async () => {
         const code = $('#srvCode', w).value.trim(); if (!code) return $('#srvCode', w).focus();
-        const { data, error } = await sb.rpc('alc_join_server', { p_code: code }); if (error) return toast('Ce code ne correspond à aucun serveur.', 'err'); done(data);
+        const { data, error } = await sb.rpc('alc_join_server', { p_code: code }); if (error) return toast(/locked/.test(error.message || '') ? 'Ce serveur est fermé : son propriétaire ne laisse plus entrer personne.' : 'Ce code ne correspond à aucun serveur.', 'err'); done(data);
       };
       $('#srvName', w).onkeydown = (e) => { if (e.key === 'Enter') $('#srvCreate', w).click(); };
       $('#srvCode', w).onkeydown = (e) => { if (e.key === 'Enter') $('#srvJoin', w).click(); };
@@ -381,13 +381,16 @@ function channelModal(chan, kind = 'text') {
     title: editing ? 'Modifier le salon' : kind === 'voice' ? 'Nouveau salon vocal' : 'Nouveau salon', width: 440,
     body: `<div class="emoji-pick" id="chEmo">${CH_EMOJIS.map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}</div>
       <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
-      ${kind === 'text' ? `<label class="field" style="margin:0"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}`,
+      ${kind === 'text' ? `<label class="field"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}
+      <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Salon privé</b><small>Toi seul peux le voir et y entrer. Personne d'autre, même avec le lien.</small></div><button class="switch ${chan?.private ? 'on' : ''}" id="chPrivate" aria-label="Salon privé"></button></div>`,
     foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : 'Créer le salon'}</button>`,
     onMount(w, close) {
       $('#chEmo', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
+      let priv = !!chan?.private;
+      $('#chPrivate', w).onclick = (e) => { priv = !priv; e.currentTarget.classList.toggle('on', priv); Sound.play(priv ? 'on' : 'off'); };
       const save = async () => {
         const name = $('#chName', w).value.trim(); if (!name) return $('#chName', w).focus();
-        const row = { name, emoji, topic: $('#chTopic', w)?.value.trim() || '' };
+        const row = { name, emoji, topic: $('#chTopic', w)?.value.trim() || '', private: priv, ...(priv ? { created_by: uid() } : {}) };
         const { data, error } = editing ? await sb.from('alc_channels').update(row).eq('id', chan.id).select().single()
           : await sb.from('alc_channels').insert({ ...row, kind, server_id: sid, position: S.channels.filter((c) => c.server_id === sid).length }).select().single();
         if (error) return toast("Tu n'as pas le droit de gérer les salons.", 'err');
@@ -419,6 +422,7 @@ function serverSettingsModal(sid) {
     return `<div class="av-edit"><span class="av" style="--s:76px;border-radius:24px;cursor:${admin ? 'pointer' : 'default'}" id="srvIcon" title="Icône du serveur">${iconUrl ? `<span class="av-m">${mediaHTML(iconUrl)}</span>` : esc(s.name.slice(0, 2).toUpperCase())}</span>${admin ? '<input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvIconIn">' : ''}
       <label class="field" style="flex:1;margin:0"><span>Nom du serveur</span><input id="srvRename" maxlength="40" value="${esc(s.name)}" ${admin ? '' : 'disabled'}></label></div>
       ${admin ? `<div class="field"><span>Fond du serveur · remplace l'ambiance quand on est dans ce serveur</span><div class="set-banner srv-bg" id="srvBgBox" style="--c:#2a2d3c;margin:0;height:104px">${bgUrl ? `<span class="av-m">${mediaHTML(bgUrl)}</span>` : ''}<button class="btn sm" id="srvBgBtn">${bgUrl ? 'Changer le fond' : 'Choisir un fond'}</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvBgIn"></div></div>` : ''}
+      ${admin ? `<div class="set-row" style="border-top:1px solid var(--line);margin-bottom:10px"><div class="grow"><b>Serveur fermé</b><small>Plus personne ne peut entrer, même avec le code. Les membres actuels restent.</small></div><button class="switch ${s.locked ? 'on' : ''}" id="srvLock" aria-label="Serveur fermé"></button></div>` : ''}
       <div class="field"><span>Code pour inviter ton ami sur ce serveur</span><div class="codebox"><span>${esc(s.invite_code)}</span><button class="btn sm" id="srvCopy">${icon('copy')}Copier</button></div></div>
       <div style="display:flex;gap:8px;margin-top:20px">${admin ? '<button class="btn primary" id="srvSave">Enregistrer</button>' : ''}<span style="flex:1"></span>
       ${owner ? '<button class="btn danger" id="srvDelete">Supprimer le serveur</button>' : '<button class="btn danger" id="srvLeave">Quitter le serveur</button>'}</div>`;
@@ -436,6 +440,7 @@ function serverSettingsModal(sid) {
         if (admin && t.closest('#srvIcon')) return mediaMenu(t.closest('#srvIcon'), iconUrl, 'round', { change: () => $('#srvIconIn', w).click(), set: (u) => { iconUrl = u; paint(); } });
         if (t.closest('#srvBgBtn')) return $('#srvBgIn', w).click();
         if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: () => $('#srvBgIn', w).click(), set: (u) => { bgUrl = u; paint(); } });
+        if (t.closest('#srvLock')) { const on = !s.locked; s.locked = on; t.closest('#srvLock').classList.toggle('on', on); return setServerLocked(sid, on); }
         if (t.closest('#srvCopy')) { navigator.clipboard?.writeText(s.invite_code); toast('Code copié'); return Sound.play('pop'); }
         if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl, bg_url: bgUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }
         if (t.closest('#srvDelete')) { if (!await confirmBox('Supprimer ce serveur ?', 'Tous les salons et messages seront effacés définitivement.', 'Supprimer')) return; await sb.from('alc_servers').delete().eq('id', sid); close(); await loadAll(); return goHome(); }

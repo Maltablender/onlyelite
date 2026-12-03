@@ -1,0 +1,154 @@
+/* QG — clic droit partout, épingles, logiciels épinglés */
+
+/* ---------- actions partagées ---------- */
+async function togglePin(id) {
+  const m = S.messages.find((x) => x.id === id); if (!m) return; const on = !m.pinned;
+  const { error } = await sb.rpc('alc_pin', { p_msg: id, p_on: on }); if (error) return toast("Impossible d'épingler ce message.", 'err');
+  m.pinned = on; rerenderMsg(id); Sound.play(on ? 'success' : 'off'); toast(on ? 'Message épinglé' : 'Épingle retirée');
+}
+async function pinsPop(anchor) {
+  const conv = convId(); if (!conv) return; const col = S.view.type === 'dm' ? 'dm_id' : 'channel_id';
+  const p = openPop(anchor, '<div class="pins"><b class="pins-title">Messages épinglés</b><div class="pins-list"><p class="pins-empty">Chargement…</p></div></div>', { align: 'right', cls: 'pins-pop' });
+  const { data } = await sb.from('alc_messages').select('id,author_id,content,attachments,created_at').eq(col, conv).eq('pinned', true).order('created_at', { ascending: false }).limit(50);
+  const box = p.querySelector('.pins-list'); if (!box) return;
+  box.innerHTML = (data || []).length ? data.map((m) => `<button class="pin-item" data-jump="${m.id}">${avatar(prof(m.author_id), 28, false, false)}<span><b>${esc(prof(m.author_id).display_name)}</b><small>${fmtDay(m.created_at)}</small><span class="pin-text">${esc((m.content || ((m.attachments || [])[0] || {}).name || 'Pièce jointe').slice(0, 220))}</span></span></button>`).join('')
+    : '<p class="pins-empty">Rien d\'épinglé ici. Fais un clic droit sur un message, puis « Épingler ».</p>';
+  p.onclick = (e) => { const b = e.target.closest('[data-jump]'); if (!b) return; closePops(); const n = $(`#feed .msg[data-id="${b.dataset.jump}"]`); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } else toast('Ce message est plus haut dans le salon : remonte pour le retrouver.'); };
+}
+async function deleteChannel(c) {
+  if (!c || !await confirmBox('Supprimer ce salon ?', `« ${c.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;
+  const { error } = await sb.from('alc_channels').delete().eq('id', c.id); if (error) return toast('Suppression impossible.', 'err');
+  await loadAll(); if (S.view.id === c.id) openServer(c.server_id); else renderSide();
+}
+async function setChannelPrivate(c, on) {
+  const { error } = await sb.from('alc_channels').update({ private: on, created_by: uid() }).eq('id', c.id); if (error) return toast('Modification refusée.', 'err');
+  Sound.play(on ? 'on' : 'off'); toast(on ? 'Salon privé : toi seul peux le voir' : 'Salon de nouveau visible par les membres'); softReload();
+}
+async function setServerLocked(sid, on) {
+  const { error } = await sb.from('alc_servers').update({ locked: on }).eq('id', sid); if (error) return toast('Modification refusée.', 'err');
+  Sound.play(on ? 'on' : 'off'); toast(on ? 'Serveur fermé : plus personne ne peut entrer, même avec le code' : 'Serveur rouvert aux invitations'); softReload();
+}
+async function deleteServer(sid) {
+  if (!await confirmBox('Supprimer ce serveur ?', 'Tous les salons et messages seront effacés définitivement.', 'Supprimer')) return;
+  const { error } = await sb.from('alc_servers').delete().eq('id', sid); if (error) return toast('Suppression impossible.', 'err'); await loadAll(); goHome(); renderDock();
+}
+async function leaveServer(sid) {
+  if (!await confirmBox('Quitter ce serveur ?', 'Il te faudra le code pour revenir.', 'Quitter')) return;
+  await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', uid()); await loadAll(); goHome(); renderDock();
+}
+function markManyRead(ids) { ids.forEach((id) => { S.lastRead[id] = new Date().toISOString(); delete S.unread[id]; }); store.set('read:' + uid(), S.lastRead); renderDock(); renderSide(); }
+const copyText = (t, msg = 'Copié') => { navigator.clipboard?.writeText(t); toast(msg); Sound.play('pop'); };
+async function quickRename(title, value, max, save) {
+  openModal({ title, width: 400, body: `<input id="qrIn" maxlength="${max}" value="${esc(value)}" autofocus>`, foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="qrOk">Enregistrer</button>',
+    onMount(w, close) { const go = async () => { const v = $('#qrIn', w).value.trim(); if (!v) return; close(); await save(v); }; $('#qrOk', w).onclick = go; $('#qrIn', w).onkeydown = (e) => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#qrIn', w).select(), 80); } });
+}
+
+/* ---------- logiciels épinglés (application Windows uniquement) ---------- */
+const Apps = {
+  list: () => store.get('apps', []),
+  save(l) { store.set('apps', l); refreshHead(); },
+  html() {
+    if (!window.qgPickApp) return '';
+    return `<span class="apps">${Apps.list().map((a, i) => `<button class="app" data-app="${i}" title="Lancer ${esc(a.name)}">${a.icon ? `<img src="data:image/png;base64,${esc(a.icon)}" alt="">` : esc(a.name.charAt(0).toUpperCase())}</button>`).join('')}<button class="app add" data-app-add title="Épingler un logiciel">${icon('plus')}</button></span>`;
+  },
+  async launch(i) { const a = Apps.list()[i]; if (!a) return; Sound.play('open'); let ok = false; try { ok = await window.qgLaunch(a.path); } catch (_) { /* application fermée */ } if (!ok) toast(`Impossible de lancer ${a.name}. Le fichier a peut-être été déplacé.`, 'err'); else toast(`${a.name} se lance`); },
+  add() { if (!window.qgPickApp) return; toast('Choisis le logiciel dans la fenêtre qui s\'ouvre'); try { window.qgPickApp(); } catch (_) { /* application fermée */ } },
+};
+window.qgAppPicked = (info) => {
+  if (!info || !info.path) return; const l = Apps.list();
+  if (l.some((a) => a.path.toLowerCase() === info.path.toLowerCase())) return toast('Ce logiciel est déjà épinglé.');
+  if (l.length >= 10) return toast('10 logiciels épinglés au maximum.', 'err');
+  l.push({ name: String(info.name || 'Logiciel').slice(0, 40), path: info.path, icon: /^[A-Za-z0-9+/=]+$/.test(info.icon || '') ? info.icon : '' }); Apps.save(l); Sound.play('success'); toast(`${info.name} est épinglé`);
+};
+$('#main').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-app]'); if (a) { e.stopPropagation(); return Apps.launch(+a.dataset.app); }
+  if (e.target.closest('[data-app-add]')) { e.stopPropagation(); return Apps.add(); }
+  const pb = e.target.closest('[data-pins]'); if (pb) { e.stopPropagation(); return pinsPop(pb); }
+}, true);
+
+/* ---------- menus du clic droit ---------- */
+function ctxItems(t) {
+  const app = t.closest('[data-app]');
+  if (app) { const i = +app.dataset.app, a = Apps.list()[i]; if (!a) return null; return [
+    ['Lancer', 'send', () => Apps.launch(i)],
+    ['Renommer', 'edit', () => quickRename('Renommer le raccourci', a.name, 40, (v) => { const l = Apps.list(); l[i].name = v; Apps.save(l); })],
+    ['Retirer', 'trash', () => { const l = Apps.list(); l.splice(i, 1); Apps.save(l); }, true]]; }
+
+  const msg = t.closest('#feed .msg');
+  if (msg) {
+    const m = S.messages.find((x) => x.id === msg.dataset.id); if (!m) return null; const mine = m.author_id === uid(), sid = S.view.serverId, url = (m.content.match(URL_RE) || [])[0], img = t.closest('[data-zoom]');
+    return [
+      ['Répondre', 'reply', () => { S.replyTo = m; renderReplyBar(); $('#composerInput')?.focus(); }],
+      ['Réagir 👍', 'smile', () => toggleRx(m.id, '👍')],
+      [m.pinned ? 'Retirer l\'épingle' : 'Épingler', 'pin', () => togglePin(m.id)],
+      m.content && ['Copier le texte', 'copy', () => copyText(m.content, 'Texte copié')],
+      url && ['Copier le lien', 'copy', () => copyText(url, 'Lien copié')],
+      url && ['Ouvrir le lien', 'screen', () => (window.qgOpenExternal ? window.qgOpenExternal(url) : window.open(url, '_blank', 'noopener'))],
+      img && ['Ouvrir l\'image', 'screen', () => img.click()],
+      mine && m.content && ['Modifier', 'edit', () => startEdit(m.id)],
+      (mine || (sid && isAdmin(sid))) && ['Supprimer', 'trash', () => msg.querySelector('[data-del]')?.click(), true],
+    ];
+  }
+  const ch = t.closest('#side [data-chan]');
+  if (ch) {
+    const c = channelOf(ch.dataset.chan); if (!c) return null; const manage = canManageChannels(c.server_id);
+    return [
+      ['Ouvrir', c.kind === 'voice' ? 'volume' : 'hash', () => ch.click()],
+      c.kind === 'text' && ['Marquer comme lu', 'check', () => markManyRead([c.id])],
+      manage && ['Modifier le salon', 'edit', () => channelModal(c)],
+      manage && ['Renommer', 'edit', () => quickRename('Renommer le salon', c.name, 32, async (v) => { const { error } = await sb.from('alc_channels').update({ name: v }).eq('id', c.id); if (error) toast('Modification refusée.', 'err'); softReload(); })],
+      manage && [c.private ? 'Rendre visible aux membres' : 'Rendre privé (toi seul)', 'lock', () => setChannelPrivate(c, !c.private)],
+      manage && ['Nouveau salon', 'plus', () => channelModal(null, c.kind)],
+      manage && ['Supprimer le salon', 'trash', () => deleteChannel(c), true],
+    ];
+  }
+  const sv = t.closest('#dock [data-server]');
+  if (sv) {
+    const sid = sv.dataset.server, s = serverOf(sid); if (!s) return null; const admin = isAdmin(sid), owner = isOwner(sid);
+    return [
+      ['Ouvrir', 'hash', () => openServer(sid)],
+      ['Marquer comme lu', 'check', () => markManyRead(S.channels.filter((c) => c.server_id === sid).map((c) => c.id))],
+      ['Copier le code d\'invitation', 'copy', () => copyText(s.invite_code, 'Code copié')],
+      admin && ['Réglages du serveur', 'gear', () => { if (S.view.serverId !== sid) openServer(sid); serverSettingsModal(sid); }],
+      admin && ['Renommer', 'edit', () => quickRename('Renommer le serveur', s.name, 40, async (v) => { const { error } = await sb.from('alc_servers').update({ name: v }).eq('id', sid); if (error) toast('Modification refusée.', 'err'); softReload(); })],
+      admin && [s.locked ? 'Rouvrir aux invitations' : 'Fermer le serveur (personne n\'entre)', 'lock', () => setServerLocked(sid, !s.locked)],
+      owner ? ['Supprimer le serveur', 'trash', () => deleteServer(sid), true] : ['Quitter le serveur', 'out', () => leaveServer(sid), true],
+    ];
+  }
+  if (t.closest('.me')) return [
+    ['Modifier mon profil', 'edit', () => settingsModal()],
+    ['Changer d\'ambiance', 'smile', () => settingsModal()],
+    ['Mes notes', 'chat', () => openNotes()],
+    ['Copier mon pseudo', 'copy', () => copyText(S.me.username, 'Pseudo copié')],
+    ['Se déconnecter', 'out', () => signOut(), true],
+  ];
+  if (t.closest('[data-notes]')) return [['Ouvrir mes notes', 'chat', () => openNotes()]];
+  const dmRow = t.closest('[data-dm]'), card = t.closest('[data-card]'), fr = t.closest('[data-person]');
+  const pid = dmRow ? dmOther(S.dms.find((d) => d.id === dmRow.dataset.dm) || {}).id : card ? card.dataset.card : fr ? fr.dataset.person : null;
+  if (pid) {
+    if (pid === uid()) return [['Modifier mon profil', 'edit', () => settingsModal()]];
+    const p = prof(pid), friend = friendsOf().some((f) => f.id === pid), anchor = dmRow || card || fr;
+    return [
+      ['Voir le profil', 'users', () => profileCard(pid, anchor)],
+      friend && ['Envoyer un message', 'chat', () => openDm(pid)],
+      friend && ['Appeler', 'phone', async () => { await openDm(pid); startDmCall(); }],
+      ['Copier son pseudo', 'copy', () => copyText(p.username, 'Pseudo copié')],
+      dmRow && ['Marquer comme lu', 'check', () => markManyRead([dmRow.dataset.dm])],
+      !friend && ['Ajouter en ami', 'plus', () => addFriend(p.username)],
+      friend && ['Retirer des amis', 'x', async () => { if (!await confirmBox('Retirer cet ami ?', `${p.display_name} ne sera plus dans ta liste. Vos messages restent.`, 'Retirer')) return; const f = S.friendships.find((x) => [x.requester, x.addressee].includes(pid)); if (f) answerFriend(f.id, false); }, true],
+    ];
+  }
+  if (t.closest('#dock [data-home]')) return [['Amis', 'users', () => goHome()], ['Mes notes', 'chat', () => openNotes()]];
+  if (t.closest('#side .side-list') && S.view.serverId && canManageChannels(S.view.serverId)) return [['Nouveau salon', 'plus', () => channelModal(null, 'text')], ['Nouveau salon vocal', 'volume', () => channelModal(null, 'voice')]];
+  if (t.closest('#dock')) return [['Créer ou rejoindre un serveur', 'plus', () => serverModal()], ['Réglages', 'gear', () => settingsModal()]];
+  return null;
+}
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target; if (!S.me || t.closest('input,textarea,.modal,.pop,video,.yt')) return;
+  const items = (ctxItems(t) || []).filter(Boolean);
+  if (!items.length) { if (window.QG_APP) e.preventDefault(); return; }
+  e.preventDefault();
+  const p = openPop({ left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 }, items.map((it, i) => `<button class="mi ${it[3] ? 'danger' : ''}" data-i="${i}">${icon(it[1])}${esc(it[0])}</button>`).join(''), { cls: 'ctx' });
+  t.closest('.msg')?.classList.add('menu-open');
+  p.onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (!b) return; closePops(); items[+b.dataset.i][2](); };
+});
