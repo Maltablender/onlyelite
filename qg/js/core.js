@@ -252,12 +252,14 @@ function applyPrefs() {
   /* un serveur peut avoir son propre fond : il remplace l'ambiance tant qu'on est dans ce serveur */
   const srv = S.view && S.view.serverId ? S.servers.find((x) => x.id === S.view.serverId) : null, cm = srv && srv.bg_url ? mediaParts(srv.bg_url) : null;
   if (cm) t = { name: 'Serveur', kind: cm.video ? 'video' : 'photo', custom: cm, bg: '#0b0d12' };
-  de.dataset.motion = S.prefs.motion === false ? 'off' : 'on'; de.dataset.theme = key; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
+  /* ou l'une des ambiances de QG, choisie pour ce serveur */
+  const st = srv && typeof srv.bg_url === 'string' && srv.bg_url.startsWith('theme:') ? srv.bg_url.slice(6) : null; let key2 = key; if (st && THEMES[st]) { key2 = st; t = THEMES[st]; }
+  de.dataset.motion = S.prefs.motion === false ? 'off' : 'on'; de.dataset.theme = key2; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
   ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
   if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));
   if (typeof Wall !== 'undefined') Wall.set(t);
-  syncChrome(key, t);
+  syncChrome(key2, t);
 }
 /* dans l'application Windows : la barre de titre prend la couleur du haut de l'ambiance */
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };

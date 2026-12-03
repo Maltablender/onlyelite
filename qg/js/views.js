@@ -485,6 +485,7 @@ function channelModal(chan, kind = 'text') {
 function serverSettingsModal(sid) {
   const s = serverOf(sid); if (!s) return; const admin = isAdmin(sid), owner = isOwner(sid);
   let tab = 'general', iconUrl = s.icon_url, bgUrl = s.bg_url;
+  const bgTheme = () => (typeof bgUrl === 'string' && bgUrl.startsWith('theme:') ? THEMES[bgUrl.slice(6)] || null : null);
   const body = () => {
     const roles = S.roles.filter((r) => r.server_id === sid), mem = S.members.filter((m) => m.server_id === sid);
     if (tab === 'roles') return `<p class="hint">Un rôle donne une couleur au pseudo et des droits. Clique sur un droit pour l'activer.</p>
@@ -497,7 +498,7 @@ function serverSettingsModal(sid) {
       ${admin && p.id !== s.owner_id && p.id !== uid() ? `<button class="icon-btn" data-kick title="Retirer du serveur">${icon('x')}</button>` : ''}</div>`; }).join('');
     return `<div class="av-edit"><span class="av" style="--s:76px;border-radius:24px;cursor:${admin ? 'pointer' : 'default'}" id="srvIcon" title="Icône du serveur">${iconUrl ? `<span class="av-m">${mediaHTML(iconUrl)}</span>` : esc(s.name.slice(0, 2).toUpperCase())}</span>${admin ? '<input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvIconIn">' : ''}
       <label class="field" style="flex:1;margin:0"><span>Nom du serveur</span><input id="srvRename" maxlength="40" value="${esc(s.name)}" ${admin ? '' : 'disabled'}></label></div>
-      ${admin ? `<div class="field"><span>Fond du serveur · remplace l'ambiance quand on est dans ce serveur</span><div class="set-banner srv-bg" id="srvBgBox" style="--c:#2a2d3c;margin:0;height:104px">${bgUrl ? `<span class="av-m">${mediaHTML(bgUrl)}</span>` : ''}<button class="btn sm" id="srvBgBtn">${bgUrl ? 'Changer le fond' : 'Choisir un fond'}</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvBgIn"></div></div>` : ''}
+      ${admin ? `<div class="field"><span>Fond du serveur · remplace l'ambiance quand on est dans ce serveur</span><div class="set-banner srv-bg" id="srvBgBox" style="--c:#2a2d3c;margin:0;height:104px">${bgTheme() ? `<span class="av-m" style="background:${themeThumb(bgTheme())}"></span><b class="bg-name">Ambiance · ${esc(bgTheme().name)}</b>` : bgUrl ? `<span class="av-m">${mediaHTML(bgUrl)}</span>` : ''}<button class="btn sm" id="srvBgBtn">${bgUrl ? 'Changer le fond' : 'Choisir un fond'}</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvBgIn"></div></div>` : ''}
       ${admin ? `<div class="set-row" style="border-top:1px solid var(--line);margin-bottom:10px"><div class="grow"><b>Serveur fermé</b><small>Plus personne ne peut entrer, même avec le code. Les membres actuels restent.</small></div><button class="switch ${s.locked ? 'on' : ''}" id="srvLock" aria-label="Serveur fermé"></button></div>` : ''}
       <div class="field"><span>Code pour inviter ton ami sur ce serveur</span><div class="codebox"><span>${esc(s.invite_code)}</span><button class="btn sm" id="srvCopy">${icon('copy')}Copier</button></div></div>
       <div style="display:flex;gap:8px;margin-top:20px">${admin ? '<button class="btn primary" id="srvSave">Enregistrer</button>' : ''}<span style="flex:1"></span>
@@ -508,14 +509,21 @@ function serverSettingsModal(sid) {
     body: `<div class="seg" style="--n:3" id="ssTabs"><button class="on" data-t="general">Général</button><button data-t="roles">Rôles</button><button data-t="members">Membres</button><i class="seg-pill"></i></div><div id="ssBody"></div>`,
     onMount(w, close) {
       const paint = () => { $('#ssBody', w).innerHTML = body(); };
+      /* fond du serveur : un fichier, un GIF, une des ambiances de QG, ou rien (chacun retrouve alors sa propre ambiance) */
+      const themePop = () => {
+        const rows = [['Couleurs', (x) => x.kind === 'blobs'], ['Photos', (x) => x.kind === 'photo'], ['Animées', (x) => x.kind === 'video' || x.kind === 'fx']];
+        const p = openPop($('#srvBgBtn', w), `<div class="theme-pop">${rows.map(([label, test]) => `<div class="theme-row-label">${label}</div><div class="themes">${Object.entries(THEMES).filter(([, x]) => test(x)).map(([k, x]) => `<button class="theme ${bgUrl === 'theme:' + k ? 'on' : ''}" data-t="${k}" style="background:${themeThumb(x)}"><span>${x.name}</span></button>`).join('')}</div>`).join('')}</div>`, { align: 'right' });
+        p.onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; closePops(); bgUrl = 'theme:' + b.dataset.t; Sound.play('pop'); paint(); };
+      };
+      const pickBg = (an) => chooseMedia(an, 'wide', $('#srvBgIn', w), (u) => { bgUrl = u; paint(); }, [['Choisir une ambiance de QG', 'eye', themePop], bgUrl && ['Retirer le fond (ambiance d\'origine)', 'trash', () => { bgUrl = null; Sound.play('off'); paint(); }, true]]);
       const refresh = async () => { await loadAll(); paint(); renderMembers(); renderSide(); renderDock(); };
       paint();
       $('#ssTabs', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; $$('#ssTabs button', w).forEach((x, i) => { x.classList.toggle('on', x === b); if (x === b) $('#ssTabs', w).style.setProperty('--i', i); }); Sound.play('tick'); paint(); };
       w.addEventListener('click', async (e) => {
         const t = e.target;
         if (admin && t.closest('#srvIcon')) return mediaMenu(t.closest('#srvIcon'), iconUrl, 'round', { change: (an) => chooseMedia(an || t.closest('#srvIcon') || $('#srvIcon', w), 'round', $('#srvIconIn', w), (u) => { iconUrl = u; paint(); }), set: (u) => { iconUrl = u; paint(); } });
-        if (t.closest('#srvBgBtn')) return chooseMedia(t.closest('#srvBgBtn'), 'wide', $('#srvBgIn', w), (u) => { bgUrl = u; paint(); });
-        if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: (an) => chooseMedia(an || $('#srvBgBtn', w), 'wide', $('#srvBgIn', w), (u) => { bgUrl = u; paint(); }), set: (u) => { bgUrl = u; paint(); } });
+        if (t.closest('#srvBgBtn')) return pickBg(t.closest('#srvBgBtn'));
+        if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: (an) => pickBg($('#srvBgBtn', w) || an), set: (u) => { bgUrl = u; paint(); } });
         if (t.closest('#srvLock')) { const on = !s.locked; s.locked = on; t.closest('#srvLock').classList.toggle('on', on); return setServerLocked(sid, on); }
         if (t.closest('#srvCopy')) { navigator.clipboard?.writeText(s.invite_code); toast('Code copié'); return Sound.play('pop'); }
         if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl, bg_url: bgUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }

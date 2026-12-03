@@ -550,6 +550,9 @@ img.emoji{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;
 .feed.gliding{scroll-behavior:auto}
 .feed.gliding .msg{transition:none}
 
+.theme-pop{width:min(440px,calc(100vw - 40px));padding:8px 8px 10px} .theme-pop .theme-row-label:first-child{margin-top:0}
+.bg-name{position:absolute;left:14px;bottom:12px;font-weight:700;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
 .pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}

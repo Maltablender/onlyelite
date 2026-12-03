@@ -12,8 +12,9 @@ const Gif = {
       /* parmi les tailles et formats proposés, on prend toujours le fichier le plus léger : l'aperçu s'affiche vite, même en 4G */
       const all = (sizes, fmts) => sizes.flatMap((z) => fmts.map((t) => x.file[z] && x.file[z][t]).filter((o) => o && safeUrl(o.url)));
       const light = (l) => l.slice().sort((p, q) => (p.size || 9e9) - (q.size || 9e9))[0] || null;
-      const th = light(all(['xs', 'sm'], ['webp', 'gif'])) || light(all(['md', 'hd'], ['webp', 'gif'])), full = light(all(['md', 'hd'], ['webp', 'gif'])) || th;
-      const still = light(all(['xs', 'sm', 'md'], ['jpg'])), alt = all(['sm', 'xs', 'md'], ['gif', 'webp']).find((o) => th && o.url !== th.url);
+      /* aperçu : la taille « sm », nette dans la grille (la « xs » était floue une fois agrandie). GIF envoyé : la grande taille, dans son format le plus léger. */
+      const th = light(all(['sm'], ['webp', 'gif'])) || light(all(['md', 'hd', 'xs'], ['webp', 'gif'])), full = light(all(['hd'], ['webp', 'gif']).filter((o) => (o.size || 0) < 2500000)) || light(all(['md', 'hd'], ['webp', 'gif'])) || th;
+      const still = light(all(['sm', 'md', 'xs'], ['jpg'])), alt = all(['sm', 'xs', 'md'], ['gif', 'webp']).find((o) => th && o.url !== th.url);
       return th && full ? { id: x.id, title: x.title || 'GIF', thumb: th.url, alt: alt ? alt.url : '', still: still ? still.url : '', tw: th.width || 1, thh: th.height || 1, url: full.url, w: full.width || 0, h: full.height || 0 } : null;
     }).filter(Boolean);
   },
@@ -94,10 +95,12 @@ async function sendGif(g) {
   if (conv === convId()) { S.replyTo = null; renderReplyBar(); addMessage(data, true); } Sound.play('send'); markRead(conv);
 }
 /* « changer » une image : depuis l'appareil ou depuis les GIF, puis cadrage */
-function chooseMedia(anchor, shape, input, set) {
-  const p = openPop(anchor, `<button class="mi" data-a="file">${icon('clip')}Depuis mon appareil</button><button class="mi" data-a="gif">${icon('smile')}Choisir un GIF</button>`);
+function chooseMedia(anchor, shape, input, set, more = []) {
+  more = more.filter(Boolean);
+  const p = openPop(anchor, `<button class="mi" data-a="file">${icon('clip')}Depuis mon appareil</button><button class="mi" data-a="gif">${icon('smile')}Choisir un GIF</button>${more.map((x, i) => `<button class="mi ${x[3] ? 'danger' : ''}" data-a="more" data-i="${i}">${icon(x[1])}${esc(x[0])}</button>`).join('')}`);
   p.onclick = (e) => {
-    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops();
+    const b = e.target.closest('[data-a]'), a = b?.dataset.a; if (!a) return; closePops();
+    if (a === 'more') return setTimeout(() => more[+b.dataset.i][2](), 30);
     if (a === 'file') return input.click();
     openGifPicker(async (g) => { const crop = await cropModal({ url: g.url, video: false, crop: { x: 50, y: 50, z: 1 } }, shape); if (crop) set(mediaTag(g.url, crop, '')); });
   };
