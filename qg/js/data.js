@@ -129,6 +129,7 @@ async function signalUser(target, event, payload) {
 }
 
 function notifyDesktop(title, body, onClick) {
+  if (window.qgFlash && !document.hasFocus()) { try { window.qgFlash(); } catch (_) { /* hors application */ } }
   if (!S.prefs.notif || !('Notification' in window) || Notification.permission !== 'granted' || document.hasFocus()) return;
   try { const n = new Notification(title, { body, icon: 'icon-192.png', tag: 'alcove' }); n.onclick = () => { window.focus(); onClick?.(); n.close(); }; } catch (_) { /* notifications refusées */ }
 }

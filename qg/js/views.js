@@ -188,7 +188,7 @@ function settingsModal() {
       <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
       <div class="set-row" style="display:block"><b>Code d'invitation</b><small style="display:block;color:var(--ink-3);font-size:12.5px;margin-bottom:8px">À donner à ton ami pour qu'il crée son compte.</small>
         <div class="codebox"><span id="setCode">········</span><button class="btn sm" id="setCopy">${icon('copy')}Copier</button></div></div>
-      <p style="margin-top:14px;font-size:12px;color:var(--ink-3)">QG version ${esc(window.QG_BUILD || '')} · les mises à jour s'installent toutes seules au lancement.</p>`,
+      <p style="margin-top:14px;font-size:12px;color:var(--ink-3)">QG version ${esc(window.QG_BUILD || '')} · les mises à jour s'installent toutes seules au lancement.${!window.QG_APP && /Windows/i.test(navigator.userAgent) ? ' <a href="QG.exe" download>Télécharger l\'application Windows</a>' : ''}</p>`,
     foot: `<button class="btn danger" id="setOut" style="margin-right:auto">${icon('out')}Se déconnecter</button><button class="btn primary" id="setSave">Enregistrer</button>`,
     onMount(w, close) {
       let accent = me.accent, avatarUrl = me.avatar_url;

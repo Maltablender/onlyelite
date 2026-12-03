@@ -10,6 +10,13 @@
     $('#authSub').textContent = mode === 'login' ? "Votre quartier général, rien qu'à vous deux." : first ? 'Premier compte : choisis ton pseudo et ton mot de passe.' : 'Choisis ton pseudo, ton mot de passe, et entre le code de ton ami.';
     err.textContent = '';
   }
+  const eye = $('#authEye'); eye.innerHTML = icon('eye');
+  eye.addEventListener('click', () => {
+    const p = $('#authPass'), show = p.type === 'password'; p.type = show ? 'text' : 'password';
+    eye.innerHTML = icon(show ? 'eyeOff' : 'eye'); eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    Sound.play('tick'); p.focus();
+  });
+  if (!window.QG_APP && /Windows/i.test(navigator.userAgent)) $('#authDl').hidden = false;
   $('#authTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode; Sound.play('tick'); paintAuth(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); Sound.unlock();

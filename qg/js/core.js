@@ -43,6 +43,8 @@ function safeColor(c, d = '#7fd4ff') { return /^#[0-9a-f]{6}$/i.test(c || '') ? 
 
 /* ---------- icônes ---------- */
 const ICONS = {
+  eye: '<path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  eyeOff: '<path d="M9.900 5.800A9.300 9.300 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.700 3.400M6.300 7.300A15 15 0 0 0 2.500 12s3.500 6.500 9.500 6.500a9 9 0 0 0 4-1M9.900 9.900a2.900 2.900 0 0 0 4.100 4.100M4 4l16 16"/>',
   users: '<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.5"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15 4.7a3.5 3.5 0 0 1 0 6.6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   hash: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',
@@ -161,6 +163,12 @@ function openPop(anchor, html, { align = 'left', cls = '' } = {}) {
 }
 document.addEventListener('mousedown', (e) => { if (!e.target.closest('.pop') && !e.target.closest('[data-pop]')) closePops(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); $('#lightbox').hidden = true; } });
+
+/* dans l'application Windows : les liens externes s'ouvrent dans le navigateur du PC */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[target="_blank"]'); if (!a || !window.qgOpenExternal) return;
+  e.preventDefault(); window.qgOpenExternal(a.href);
+});
 
 /* reflet qui suit le curseur sur les panneaux de verre */
 document.addEventListener('pointermove', (e) => {
