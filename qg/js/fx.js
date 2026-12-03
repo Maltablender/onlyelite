@@ -170,6 +170,40 @@ const Wall = (() => {
     }, 250);
   }
   document.addEventListener('visibilitychange', () => { if (!vid || still.matches) return; const v = vids[vcur]; if (document.hidden) v.pause(); else v.play().catch(() => {}); });
-  return { set(theme) { if (theme.kind === 'video') { ++token; setVideo(theme.vid); } else { setVideo(null); setPhoto(theme.kind === 'photo' ? theme.img : null); } setFx(theme.fx || null); } };
+  /* gouttes sur les panneaux : elles frappent le verre, perlent puis coulent, sous le texte */
+  const PANES = ['dock', 'side', 'main', 'members'], drops = {}; let dropsOn = false, dtimer = 0;
+  function paneCanvas(id) {
+    const pane = document.getElementById(id); if (!pane || pane.hidden || !pane.offsetWidth) return null;
+    let cv2 = pane.firstElementChild; if (!cv2 || !cv2.classList.contains('pane-fx')) { cv2 = document.createElement('canvas'); cv2.className = 'pane-fx'; cv2.setAttribute('aria-hidden', 'true'); pane.prepend(cv2); }
+    if (cv2.width !== pane.clientWidth || cv2.height !== pane.clientHeight) { cv2.width = pane.clientWidth; cv2.height = pane.clientHeight; }
+    return cv2;
+  }
+  function dropStep() {
+    if (document.hidden) return;
+    for (const id of PANES) {
+      const c2 = paneCanvas(id); if (!c2) continue; const w = c2.width, h = c2.height, g = c2.getContext('2d');
+      const st = drops[id] || (drops[id] = { mist: [], run: [], w: 0, h: 0 });
+      if (st.w !== w || st.h !== h) { st.w = w; st.h = h; st.mist = Array.from({ length: Math.round(w * h / 5200) }, () => ({ x: rnd(0, w), y: rnd(0, h), r: rnd(0.6, 2.1), a: rnd(0.1, 0.32) })); st.run = []; }
+      if (Math.random() < Math.min(0.5, w * h / 2400000) && st.run.length < 4 + w * h / 60000) st.run.push({ x: rnd(8, w - 8), y: rnd(0, h * 0.85), r: rnd(3, 6.4), vy: 0, hit: 1, wait: rnd(8, 70), trail: [], wob: rnd(0, 6.28) });
+      g.clearRect(0, 0, w, h);
+      for (const m of st.mist) { g.fillStyle = `rgba(255,255,255,${m.a})`; g.beginPath(); g.arc(m.x, m.y, m.r, 0, 6.2832); g.fill(); }
+      st.run = st.run.filter((d) => d.y < h + 12);
+      for (const d of st.run) {
+        if (d.hit > 0) { g.strokeStyle = `rgba(255,255,255,${0.45 * d.hit})`; g.lineWidth = 1; g.beginPath(); g.arc(d.x, d.y, d.r + (1 - d.hit) * 16, 0, 6.2832); g.stroke(); d.hit -= 0.09; }
+        if (d.wait > 0) d.wait--; else { d.vy = Math.min(d.vy + rnd(0.02, 0.2), 1.4 + d.r * 0.55); if (Math.random() < 0.03) d.vy *= 0.25; d.wob += 0.08; d.x += Math.sin(d.wob) * 0.22; d.y += d.vy; if (d.vy > 0.3) d.trail.push({ x: d.x, y: d.y, a: 0.5 }); }
+        for (const m of st.mist) { if (Math.abs(m.x - d.x) < d.r + 1 && Math.abs(m.y - d.y) < d.r + 1) { m.y = rnd(0, h); m.x = rnd(0, w); d.r = Math.min(8, d.r + 0.06); } }
+        d.trail = d.trail.filter((p) => (p.a -= 0.0045) > 0); if (d.trail.length > 260) d.trail.splice(0, d.trail.length - 260);
+        for (let i = 1; i < d.trail.length; i++) { const p = d.trail[i], q = d.trail[i - 1]; g.strokeStyle = `rgba(255,255,255,${p.a * 0.5})`; g.lineWidth = Math.max(1, d.r * 0.5); g.lineCap = 'round'; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(p.x, p.y); g.stroke(); }
+        const gr = g.createRadialGradient(d.x - d.r * 0.35, d.y - d.r * 0.4, 0.2, d.x, d.y, d.r * 1.15);
+        gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.35, 'rgba(235,245,255,0.26)'); gr.addColorStop(0.8, 'rgba(20,30,40,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0.3)');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(d.x, d.y, d.r * 0.9, d.r * (1.05 + Math.min(0.5, d.vy * 0.22)), 0, 0, 6.2832); g.fill();
+      }
+    }
+  }
+  function setDrops(on) {
+    on = !!on && !still.matches; if (on === dropsOn) return; dropsOn = on; clearInterval(dtimer);
+    if (on) dtimer = setInterval(dropStep, 33); else document.querySelectorAll('.pane-fx').forEach((c) => c.remove());
+  }
+  return { set(theme) { setDrops(theme.drops); if (theme.kind === 'video') { ++token; setVideo(theme.vid); } else { setVideo(null); setPhoto(theme.kind === 'photo' ? theme.img : null); } setFx(theme.fx || null); } };
 })();
 applyPrefs();

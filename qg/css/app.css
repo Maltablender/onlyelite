@@ -47,7 +47,10 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 html[data-kind="photo"] .wallpaper i,html[data-kind="fx"] .wallpaper i{opacity:0}
 html[data-kind="photo"] .wallpaper b{background-image:linear-gradient(rgba(4,8,6,.12),rgba(4,8,6,.38))}
 html[data-kind="fx"] .wallpaper b{background-image:radial-gradient(120% 90% at 50% 0%,transparent 40%,rgba(0,0,0,.5))}
-html[data-kind="photo"] .glass{backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+html[data-kind="photo"] .glass{backdrop-filter:blur(13px) saturate(150%);-webkit-backdrop-filter:blur(13px) saturate(150%)}
+.pane-fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
+html[data-theme="vitre"] .glass{backdrop-filter:blur(5px) saturate(140%);-webkit-backdrop-filter:blur(5px) saturate(140%)}
+html[data-theme="vitre"] .composer,html[data-theme="vitre"] .me,html[data-theme="vitre"] .clock{background:rgba(0,0,0,.3)}
 html[data-kind="photo"] .shell{gap:16px;padding:16px}
 html[data-kind="photo"]{--glass:rgba(10,14,12,.46);--glass-2:rgba(255,255,255,.09);--line:rgba(255,255,255,.11)}
 html[data-kind="fx"]{--glass:rgba(12,12,13,.5);--glass-2:rgba(255,255,255,.08);--line:rgba(255,255,255,.12)}
@@ -384,7 +387,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;b
 html[data-look="immersif"]{--display:"Fraunces",Georgia,serif;--glass:rgba(14,16,24,.46);--glass-2:rgba(255,255,255,.1);--glass-3:rgba(255,255,255,.17);--line:rgba(255,255,255,.14);--r-pane:30px}
 html[data-look="immersif"] .wp-photo{filter:saturate(1.08)}
 html[data-look="immersif"] .wallpaper b{background-image:linear-gradient(rgba(6,8,14,.1),rgba(6,8,14,.34))}
-html[data-look="immersif"] .glass{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 70px -28px rgba(0,0,0,.75)}
+html[data-look="immersif"] .glass{backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 70px -28px rgba(0,0,0,.75)}
 html[data-look="immersif"] .clock{display:block}
 html[data-look="immersif"] .side-head h2,html[data-look="immersif"] .main-head .title{font-weight:500;font-size:21px;letter-spacing:-.01em}
 html[data-look="immersif"] .feed-start h3,html[data-look="immersif"] .friends h3,html[data-look="immersif"] .join-voice h3{font-weight:400;font-size:40px;letter-spacing:-.02em}
@@ -401,8 +404,10 @@ html[data-look="immersif"] .composer{background:rgba(0,0,0,.34)}
 }
 
 /* ---------- Style « mono » : noir et blanc, traits fins, angles nets ---------- */
-html[data-look="mono"]{--accent:#f2f2f2 !important;--r-pane:10px;--r-card:8px;--r-ctl:6px;--glass:rgba(8,8,8,.62);--glass-2:rgba(255,255,255,.07);--glass-3:rgba(255,255,255,.13);--line:rgba(255,255,255,.2);--line-2:rgba(255,255,255,.34);--ok:#f2f2f2}
-html[data-look="mono"] .glass{backdrop-filter:blur(14px) grayscale(1);-webkit-backdrop-filter:blur(14px) grayscale(1);box-shadow:none}
+html[data-look="mono"]{--accent:#f2f2f2 !important;--r-pane:10px;--r-card:8px;--r-ctl:6px;--glass:rgba(10,10,10,.24);--glass-2:rgba(255,255,255,.07);--glass-3:rgba(255,255,255,.13);--line:rgba(255,255,255,.2);--line-2:rgba(255,255,255,.34);--ok:#f2f2f2}
+html[data-look="mono"] .glass{backdrop-filter:blur(1.5px) grayscale(1);-webkit-backdrop-filter:blur(1.5px) grayscale(1);box-shadow:none}
+html[data-look="mono"] .composer,html[data-look="mono"] .me,html[data-look="mono"] .tile{background:rgba(0,0,0,.42)}
+html[data-look="mono"] .msg-text,html[data-look="mono"] .row .name,html[data-look="mono"] .side-label{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.9)}
 html[data-look="mono"] .dock-item,html[data-look="mono"] .row,html[data-look="mono"] .composer,html[data-look="mono"] .me,html[data-look="mono"] .send,html[data-look="mono"] .icon-btn,html[data-look="mono"] .msg,html[data-look="mono"] .att-img,html[data-look="mono"] .att-vid,html[data-look="mono"] .embed,html[data-look="mono"] .modal,html[data-look="mono"] .pop{border-radius:6px}
 html[data-look="mono"] .dock-item.on{border-radius:6px;box-shadow:0 0 0 1px var(--bg),0 0 0 2px #fff}
 html[data-look="mono"] .av,html[data-look="mono"] .av img{filter:grayscale(1) contrast(1.05)}
