@@ -25,7 +25,7 @@ async function pinsPop(anchor) {
     const un = e.target.closest('[data-unpin]');
     if (un) { const id = un.dataset.unpin, { error } = await sb.rpc('alc_pin', { p_msg: id, p_on: false }); if (error) return toast('Impossible de retirer cette épingle.', 'err'); const m = S.messages.find((x) => x.id === id); if (m) { m.pinned = false; rerenderMsg(id); } un.closest('.pin-item').remove(); if (!box.querySelector('.pin-item')) box.innerHTML = '<p class="pins-empty">Plus rien d\'épinglé ici.</p>'; return Sound.play('off'); }
     const view = e.target.closest('[data-view]');
-    if (view) { closePops(); const lb = $('#lightbox'); lb.innerHTML = `<img src="${esc(view.dataset.view)}" alt=""><a class="btn" href="${esc(view.dataset.view)}" target="_blank" rel="noopener" download>${icon('down')}Ouvrir l'original</a>`; lb.hidden = false; return Sound.play('open'); }
+    if (view) { const all = $$('#popHost [data-view]'); closePops(); return openLightbox(all.map((x) => x.dataset.view), all.indexOf(view)); }
     const b = e.target.closest('[data-jump]'); if (!b) return; closePops(); jumpToMessage(b.dataset.jump);
   };
 }
@@ -118,6 +118,7 @@ function ctxItems(t) {
       ['Ouvrir', c.kind === 'voice' ? 'volume' : 'hash', () => ch.click()],
       c.kind === 'text' && ['Marquer comme lu', 'check', () => markManyRead([c.id])],
       c.kind === 'text' && (Mute.get().ch[c.id] ? ['Réactiver les notifications du salon', 'bell', () => Mute.toggle('ch', c.id, c.name)] : ['Couper les notifications du salon', 'belloff', () => Mute.toggle('ch', c.id, c.name)]),
+      c.kind === 'text' && window.qgOpenPrivate && [Priv.on(c.id) ? 'Liens en navigation normale' : 'Liens toujours en navigation privée', 'lock', () => { const v = !Priv.on(c.id); Priv.set(c.id, v); Sound.play(v ? 'on' : 'off'); toast(v ? `Dans ${c.name}, tes liens s'ouvrent en navigation privée` : `Dans ${c.name}, tes liens s'ouvrent normalement`); }],
       manage && ['Modifier le salon', 'edit', () => channelModal(c)],
       manage && ['Renommer', 'edit', () => quickRename('Renommer le salon', c.name, 32, async (v) => { const { error } = await sb.from('alc_channels').update({ name: v }).eq('id', c.id); if (error) toast('Modification refusée.', 'err'); softReload(); })],
       manage && [c.private ? 'Rendre visible aux membres' : 'Rendre privé (toi seul)', 'lock', () => setChannelPrivate(c, !c.private)],

@@ -193,11 +193,35 @@ function openPop(anchor, html, { align = 'left', cls = '' } = {}) {
   return p;
 }
 document.addEventListener('mousedown', (e) => { if (!e.target.closest('.pop') && !e.target.closest('[data-pop]')) closePops(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); $('#lightbox').hidden = true; } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closePops(); $('#lightbox').hidden = true; }
+  if (!$('#lightbox').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepLightbox(e.key === 'ArrowLeft' ? -1 : 1); }
+});
+/* ---------- visionneuse : une photo en grand, flèches pour passer aux autres photos de la conversation ---------- */
+const LB = { list: [], i: 0 };
+function openLightbox(list, i = 0) { LB.list = list.filter(Boolean); LB.i = Math.max(0, Math.min(i, LB.list.length - 1)); if (!LB.list.length) return; drawLightbox(0); Sound.play('open'); }
+function drawLightbox(dir) {
+  const lb = $('#lightbox'), n = LB.list.length, i = LB.i, src = esc(LB.list[i]);
+  const nav = (d, on, label, path) => `<button class="lb-nav ${d < 0 ? 'prev' : 'next'}" data-lb="${d}" ${on ? '' : 'disabled'} aria-label="${label}"><svg viewBox="0 0 24 24" class="ic"><path d="${path}"/></svg></button>`;
+  lb.innerHTML = `${n > 1 ? nav(-1, i > 0, 'Photo précédente', 'M15 5l-7 7 7 7') + nav(1, i < n - 1, 'Photo suivante', 'M9 5l7 7-7 7') : ''}
+    <img class="${dir > 0 ? 'from-r' : dir < 0 ? 'from-l' : ''}" src="${src}" alt="">
+    <div class="lb-foot">${n > 1 ? `<span class="lb-count">${i + 1} / ${n}</span>` : ''}<a class="btn" href="${src}" target="_blank" rel="noopener" download>${icon('down')}Ouvrir l'original</a></div>`;
+  lb.hidden = false; [i - 1, i + 1].forEach((j) => { if (LB.list[j]) new Image().src = LB.list[j]; });
+}
+function stepLightbox(d) { const j = LB.i + d; if (j < 0 || j >= LB.list.length) return; LB.i = j; drawLightbox(d); Sound.play('tick'); }
+/* ---------- liens en navigation privée, salon par salon (réglage personnel, enregistré sur l'appareil) ---------- */
+const Priv = {
+  get: () => store.get('privlinks:' + uid(), {}) || {},
+  on: (conv) => !!(conv && window.qgOpenPrivate && Priv.get()[conv]),
+  set(conv, v) { const m = Priv.get(); if (v) m[conv] = 1; else delete m[conv]; store.set('privlinks:' + uid(), m); },
+  async open(url) { let ok = false; try { ok = await window.qgOpenPrivate(url); } catch (_) { /* application fermée */ } if (!ok) { toast("Impossible d'ouvrir une fenêtre privée sur ce PC : le lien s'ouvre normalement.", 'err'); if (window.qgOpenExternal) window.qgOpenExternal(url); else window.open(url, '_blank', 'noopener'); } },
+};
 
 /* dans l'application Windows : les liens externes s'ouvrent dans le navigateur du PC */
 document.addEventListener('click', (e) => {
-  const a = e.target.closest?.('a[target="_blank"]'); if (!a || !window.qgOpenExternal) return;
+  const a = e.target.closest?.('a[target="_blank"]'); if (!a) return;
+  if (a.closest('#feed') && !a.hasAttribute('download') && Priv.on(convId())) { e.preventDefault(); return Priv.open(a.href); }
+  if (!window.qgOpenExternal) return;
   e.preventDefault(); window.qgOpenExternal(a.href);
 });
 

@@ -455,18 +455,21 @@ function channelModal(chan, kind = 'text') {
     body: `<div class="emoji-pick" id="chEmo">${CH_EMOJIS.map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}</div>
       <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
       ${kind === 'text' ? `<label class="field"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}
-      <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Salon privé</b><small>Toi seul peux le voir et y entrer. Personne d'autre, même avec le lien.</small></div><button class="switch ${chan?.private ? 'on' : ''}" id="chPrivate" aria-label="Salon privé"></button></div>`,
+      <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Salon privé</b><small>Toi seul peux le voir et y entrer. Personne d'autre, même avec le lien.</small></div><button class="switch ${chan?.private ? 'on' : ''}" id="chPrivate" aria-label="Salon privé"></button></div>
+      ${kind === 'text' ? `<div class="set-row"><div class="grow"><b>Liens en navigation privée</b><small>${window.qgOpenPrivate ? 'Dans ce salon, les liens et les vidéos sur lesquels tu cliques s\'ouvrent dans une fenêtre privée. Réglage personnel : il ne change rien pour ton ami.' : 'Disponible uniquement dans l\'application QG sur Windows.'}</small></div><button class="switch ${chan && Priv.on(chan.id) ? 'on' : ''}" id="chPrivLinks" aria-label="Liens en navigation privée" ${window.qgOpenPrivate ? '' : 'disabled'}></button></div>` : ''}`,
     foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : 'Créer le salon'}</button>`,
     onMount(w, close) {
       $('#chEmo', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
       let priv = !!chan?.private;
       $('#chPrivate', w).onclick = (e) => { priv = !priv; e.currentTarget.classList.toggle('on', priv); Sound.play(priv ? 'on' : 'off'); };
+      let privLinks = !!(chan && Priv.on(chan.id)); const pl = $('#chPrivLinks', w); if (pl) pl.onclick = () => { if (!window.qgOpenPrivate) return; privLinks = !privLinks; pl.classList.toggle('on', privLinks); Sound.play(privLinks ? 'on' : 'off'); };
       const save = async () => {
         const name = $('#chName', w).value.trim(); if (!name) return $('#chName', w).focus();
         const row = { name, emoji, topic: $('#chTopic', w)?.value.trim() || '', private: priv, ...(priv ? { created_by: uid() } : {}) };
         const { data, error } = editing ? await sb.from('alc_channels').update(row).eq('id', chan.id).select().single()
           : await sb.from('alc_channels').insert({ ...row, kind, server_id: sid, position: S.channels.filter((c) => c.server_id === sid).length }).select().single();
         if (error) return toast("Tu n'as pas le droit de gérer les salons.", 'err');
+        if (data && data.kind === 'text' && window.qgOpenPrivate) Priv.set(data.id, privLinks);
         close(); Sound.play('success'); await loadAll(); syncRooms();
         if (!editing && data.kind === 'text') setView({ type: 'channel', id: data.id, serverId: sid }); else { renderSide(); refreshHead(); }
       };

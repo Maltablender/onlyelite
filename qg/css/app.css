@@ -383,7 +383,13 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;b
 
 .lightbox{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(4,5,10,.86);backdrop-filter:blur(18px);animation:fade .25s both;cursor:zoom-out;padding:30px}
 .lightbox img{max-width:100%;max-height:calc(100vh - 110px);border-radius:14px;box-shadow:0 40px 100px -30px #000;animation:modalIn .45s var(--spring) both}
-.lightbox a{position:absolute;bottom:22px;left:50%;transform:translateX(-50%)}
+.lb-foot{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;cursor:default}
+.lb-count{padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:650;font-size:13px;font-variant-numeric:tabular-nums}
+.lb-nav{position:absolute;top:50%;z-index:1;width:52px;height:52px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);color:#fff;cursor:pointer;transition:transform .25s var(--spring),background .2s,opacity .2s}
+.lb-nav.prev{left:22px} .lb-nav.next{right:22px} .lb-nav svg.ic{width:24px;height:24px}
+.lb-nav:hover{background:rgba(255,255,255,.22);transform:scale(1.1)} .lb-nav:active{transform:scale(.92)} .lb-nav:disabled{opacity:.18;pointer-events:none}
+.lightbox img.from-r{animation:lbR .32s var(--ease) both} .lightbox img.from-l{animation:lbL .32s var(--ease) both}
+@keyframes lbR{from{opacity:0;transform:translateX(46px) scale(.98)}} @keyframes lbL{from{opacity:0;transform:translateX(-46px) scale(.98)}}
 
 .toasts{position:fixed;z-index:95;bottom:22px;left:50%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;pointer-events:none}
 .toast{padding:11px 18px;border-radius:999px;background:rgba(28,30,46,.94);backdrop-filter:blur(24px);border:1px solid var(--line-2);font-size:14px;font-weight:550;box-shadow:0 18px 46px -16px #000;animation:toastIn .45s var(--spring) both;max-width:90vw}

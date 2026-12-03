@@ -299,8 +299,9 @@ $('#main').addEventListener('click', async (e) => {
   if (t.closest('[data-noreply]')) { S.replyTo = null; return renderReplyBar(); }
   const rm = t.closest('[data-rm]'); if (rm) { const f = S.pending.splice(+rm.dataset.rm, 1)[0]; if (f?.preview) URL.revokeObjectURL(f.preview); return renderTray(); }
   if (t.closest('[data-emoji]')) { const ta = $('#composerInput'); return emojiPop(t.closest('[data-emoji]'), (em) => { const s = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, s) + em + ta.value.slice(ta.selectionEnd ?? s); ta.selectionStart = ta.selectionEnd = s + em.length; ta.focus(); refreshSend(); Sound.play('pop'); }); }
-  const zoom = t.closest('[data-zoom]'); if (zoom) { const lb = $('#lightbox'); lb.innerHTML = `<img src="${esc(zoom.src)}" alt=""><a class="btn" href="${esc(zoom.src)}" target="_blank" rel="noopener" download>${icon('down')}Ouvrir l'original</a>`; lb.hidden = false; return Sound.play('open'); }
-  const yt = t.closest('[data-yt]'); if (yt && !yt.querySelector('iframe')) { yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt.dataset.yt}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vidéo YouTube"></iframe>`; return; }
+  const zoom = t.closest('[data-zoom]'); if (zoom) { const all = $$('#feed [data-zoom]'); return openLightbox(all.map((x) => x.currentSrc || x.src), all.indexOf(zoom)); }
+  const yt = t.closest('[data-yt]'); if (yt && Priv.on(convId())) return Priv.open('https://www.youtube.com/watch?v=' + yt.dataset.yt);
+  if (yt && !yt.querySelector('iframe')) { yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt.dataset.yt}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vidéo YouTube"></iframe>`; return; }
   const card = t.closest('[data-card]'); if (card) return profileCard(card.dataset.card, card);
   const jump = t.closest('[data-jump]'); if (jump) { const n = $(`#feed .msg[data-id="${jump.dataset.jump}"]`); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } return; }
   const msg = t.closest('.msg'); if (!msg) return; const id = msg.dataset.id, m = S.messages.find((x) => x.id === id); if (!m) return;
@@ -316,7 +317,7 @@ $('#main').addEventListener('click', async (e) => {
     onMessageChange({ eventType: 'DELETE', old: { id } }); Sound.play('off');
   }
 });
-$('#lightbox').addEventListener('click', (e) => { if (!e.target.closest('a')) $('#lightbox').hidden = true; });
+$('#lightbox').addEventListener('click', (e) => { const n = e.target.closest('[data-lb]'); if (n) return stepLightbox(+n.dataset.lb); if (!e.target.closest('a')) $('#lightbox').hidden = true; });
 
 /* glisser-déposer */
 let dragDepth = 0;
