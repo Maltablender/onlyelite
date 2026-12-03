@@ -49,10 +49,10 @@ const Apps = {
   save(l) { store.set('apps', l); refreshHead(); },
   html() {
     if (!window.qgPickApp) return '';
-    return `<span class="apps">${Apps.list().map((a, i) => `<button class="app" data-app="${i}" title="Lancer ${esc(a.name)}">${a.icon ? `<img src="data:image/png;base64,${esc(a.icon)}" alt="">` : esc(a.name.charAt(0).toUpperCase())}</button>`).join('')}<button class="app add" data-app-add title="Épingler un logiciel">${icon('plus')}</button></span>`;
+    return `<span class="apps">${Apps.list().map((a, i) => `<button class="app" data-app="${i}" title="Lancer ${esc(a.name)}">${a.icon ? `<img src="data:image/png;base64,${esc(a.icon)}" alt="">` : esc(a.name.charAt(0).toUpperCase())}</button>`).join('')}<button class="app add ${Apps.list().length ? '' : 'wide'}" data-app-add title="Épingler un logiciel de ton PC pour le lancer d'ici en un clic">${icon('plus')}${Apps.list().length ? '' : '<span>Épingler un logiciel</span>'}</button></span>`;
   },
   async launch(i) { const a = Apps.list()[i]; if (!a) return; Sound.play('open'); let ok = false; try { ok = await window.qgLaunch(a.path); } catch (_) { /* application fermée */ } if (!ok) toast(`Impossible de lancer ${a.name}. Le fichier a peut-être été déplacé.`, 'err'); else toast(`${a.name} se lance`); },
-  add() { if (!window.qgPickApp) return; toast('Choisis le logiciel dans la fenêtre qui s\'ouvre'); try { window.qgPickApp(); } catch (_) { /* application fermée */ } },
+  add() { if (!window.qgPickApp) return; toast('Choisis un logiciel ou un raccourci de ton PC : il apparaîtra ici avec son logo, et un clic le lancera'); try { window.qgPickApp(); } catch (_) { /* application fermée */ } },
 };
 window.qgAppPicked = (info) => {
   if (!info || !info.path) return; const l = Apps.list();

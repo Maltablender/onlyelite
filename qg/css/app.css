@@ -485,6 +485,7 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .app{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--glass-2);border:1px solid var(--line);transition:transform .25s var(--spring),background .2s,box-shadow .25s;overflow:hidden;padding:0}
 .app img{width:26px;height:26px;object-fit:contain;image-rendering:auto} .app:hover{transform:translateY(-2px) scale(1.1);background:var(--glass-3);box-shadow:0 10px 20px -10px rgba(0,0,0,.8)} .app:active{transform:scale(.9)}
 .app.add{border-style:dashed;color:var(--ink-3);background:transparent} .app.add svg.ic{width:16px;height:16px}
+.app.add.wide{width:auto;padding:0 12px 0 9px;display:inline-flex;gap:6px;font-size:12.500px;font-weight:600;white-space:nowrap}
 .pop.ctx{min-width:230px}
 
 /* ---------- micro-animations ---------- */
