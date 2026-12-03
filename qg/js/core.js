@@ -15,7 +15,7 @@ const S = {
   messages: [], hasMore: false, loadingMore: false, replyTo: null, pending: [],
   online: new Set(), typing: new Map(), unread: {}, lastRead: {},
   call: null, rooms: new Map(), incoming: null,
-  prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true, videoHD: true },
+  prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true, videoHD: true, motion: true },
 };
 
 /* ---------- utilitaires ---------- */
@@ -191,7 +191,7 @@ document.addEventListener('pointermove', (e) => {
 
 function applyPrefs() {
   const de = document.documentElement, key = THEMES[S.prefs.theme] ? S.prefs.theme : 'aurore', t = THEMES[key];
-  de.dataset.theme = key; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
+  de.dataset.motion = S.prefs.motion === false ? 'off' : 'on'; de.dataset.theme = key; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
   ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
   if (S.me) de.style.setProperty('--accent', safeColor(S.me.accent));

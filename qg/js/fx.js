@@ -1,7 +1,8 @@
 /* QG — ambiances : fonds photo (nature) et fonds animés noir et blanc */
 const Wall = (() => {
   let cv, ctx, kind = null, raf = 0, last = 0, W = 0, H = 0, P = [], t = 0, token = 0;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  /* les animations suivent le réglage « Animations » de QG (activé par défaut), pas le réglage de Windows */
+  const still = { get matches() { return S.prefs.motion === false; } };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   const FXS = {

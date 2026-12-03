@@ -428,4 +428,4 @@ html[data-look="mono"] .callbar{background:rgba(255,255,255,.08);border-color:va
   .friends{padding:18px 16px} .msg{padding:3px 10px;gap:0 10px} .choice,.themes{grid-template-columns:1fr 1fr}
   .incoming{min-width:0;width:calc(100vw - 24px)}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
