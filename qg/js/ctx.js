@@ -207,6 +207,27 @@ function ctxItems(t) {
   if (t.closest('#dock')) return [['Créer ou rejoindre un serveur', 'plus', () => serverModal()], ['Réglages', 'gear', () => settingsModal()]];
   return null;
 }
+/* clic droit sur les boutons micro, casque ou caméra : choisir ses périphériques */
+function deviceMenu(e) {
+  const b = e.target.closest?.('[data-call="mute"],[data-call="deaf"],[data-call="cam"]'); if (!b || !navigator.mediaDevices?.enumerateDevices) return false;
+  e.preventDefault(); const pos = { left: e.clientX, right: e.clientX, top: e.clientY - 6, bottom: e.clientY - 6 };
+  navigator.mediaDevices.enumerateDevices().then((all) => {
+    const cur = Dev.get(), first = { mute: 'mic', deaf: 'out', cam: 'cam' }[b.dataset.call];
+    const secs = [['mic', 'audioinput', 'Micro', 'Micro'], ['out', 'audiooutput', 'Casque ou haut-parleurs', 'Sortie audio'], ['cam', 'videoinput', 'Caméra', 'Caméra']].sort((x, y) => (y[0] === first) - (x[0] === first));
+    const html = secs.map(([key, kind, title, generic]) => {
+      const list = all.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); if (kind === 'audiooutput' && !('setSinkId' in HTMLMediaElement.prototype)) return '';
+      const row = (id, label) => `<button class="mi ${((cur[key] || '') === id) ? 'sel' : ''}" data-dev="${key}" data-id="${esc(id)}">${icon((cur[key] || '') === id ? 'check' : key === 'mic' ? 'mic' : key === 'out' ? 'head' : 'video')}<span>${esc(label)}</span></button>`;
+      return `<div class="vm-sec">${title}</div>${row('', 'Par défaut de Windows')}${list.map((d, i) => row(d.deviceId, (d.label || `${generic} ${i + 1}`).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, ''))).join('')}`;
+    }).join('');
+    const pop = openPop(pos, html, { cls: 'ctx vm dev' });
+    pop.onclick = async (ev) => {
+      const r = ev.target.closest('[data-dev]'); if (!r) return; closePops(); const k = r.dataset.dev, id = r.dataset.id || null; Sound.play('pop');
+      if (k === 'mic') await switchMic(id); else if (k === 'cam') await switchCam(id); else switchOut(id);
+      toast(`${k === 'mic' ? 'Micro' : k === 'cam' ? 'Caméra' : 'Sortie audio'} : ${r.textContent.trim()}`);
+    };
+  }).catch(() => toast('Impossible de lister les périphériques.', 'err'));
+  return true;
+}
 /* pendant un appel : clic droit sur quelqu'un (sa vignette ou son nom dans le salon vocal) pour régler son volume chez soi */
 function voiceMenu(e) {
   const c = S.call, n = e.target.closest?.('#stage .tile[data-uid], #side [data-vp]'); if (!c || !n || e.target.closest('.pop')) return false;
@@ -236,7 +257,7 @@ function voiceMenu(e) {
 }
 document.addEventListener('contextmenu', (e) => {
   const t = e.target; if (!S.me) return;
-  if (voiceMenu(e)) return;
+  if (deviceMenu(e) || voiceMenu(e)) return;
   if (t.closest('input,textarea,.modal,.pop,video,.yt')) return;
   const items = (ctxItems(t) || []).filter(Boolean);
   if (!items.length) { if (window.QG_APP) e.preventDefault(); return; }

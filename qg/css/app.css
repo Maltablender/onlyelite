@@ -562,6 +562,9 @@ img.emoji{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;
 .vm-note{margin:2px 10px 8px;font-size:12px;line-height:1.35;color:var(--ink-3)}
 .tile .tag .lv{color:var(--ink-3);font-weight:600}
 
+.vm-sec{padding:9px 10px 4px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.02em} .vm-sec:not(:first-child){border-top:1px solid var(--line);margin-top:6px}
+.pop.dev{width:310px;max-height:min(520px,80vh);overflow-y:auto} .pop.dev .mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pop.dev .mi.sel{color:var(--ink);background:var(--glass-2)}
+
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
 .pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}

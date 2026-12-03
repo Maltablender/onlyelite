@@ -165,9 +165,9 @@ function renderSide() {
   const c = S.call;
   const callbar = c ? `<div class="callbar"><div class="callbar-top" data-goto-call><i class="pulse"></i><div style="min-width:0"><b>Appel en cours</b><span>${esc(c.title)}</span></div></div>
     <div class="callbar-ctl">
-      <button class="icon-btn ${c.muted ? 'off' : ''}" data-call="mute" title="Micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
-      <button class="icon-btn ${c.deaf ? 'off' : ''}" data-call="deaf" title="Son">${icon(c.deaf ? 'headOff' : 'head')}</button>
-      <button class="icon-btn ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
+      <button class="icon-btn ${c.muted ? 'off' : ''}" data-call="mute" title="Micro · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+      <button class="icon-btn ${c.deaf ? 'off' : ''}" data-call="deaf" title="Son · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
+      <button class="icon-btn ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
       <button class="icon-btn ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
       <button class="icon-btn off" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>
     </div></div>` : '';

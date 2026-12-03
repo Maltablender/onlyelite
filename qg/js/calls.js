@@ -10,6 +10,31 @@ const Vol = {
   set(pid, patch) { const m = Vol.all(); m[pid] = { ...Vol.get(pid), ...patch }; store.set('vol:' + uid(), m); applyVolume(pid); },
 };
 let boostCtx = null;
+/* périphériques choisis (micro, sortie audio, caméra), retenus sur l'appareil */
+const Dev = {
+  get: () => store.get('devices', {}) || {},
+  set(kind, id) { const d = Dev.get(); if (id) d[kind] = id; else delete d[kind]; store.set('devices', d); },
+  audio: () => ({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(Dev.get().mic ? { deviceId: { exact: Dev.get().mic } } : {}) }),
+  video: () => ({ width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24 }, ...(Dev.get().cam ? { deviceId: { exact: Dev.get().cam } } : { facingMode: 'user' }) }),
+  /* si l'appareil retenu a été débranché, on reprend celui par défaut plutôt que d'échouer */
+  async open(kind) {
+    const ask = () => navigator.mediaDevices.getUserMedia(kind === 'mic' ? { audio: Dev.audio() } : { video: Dev.video() });
+    try { return await ask(); } catch (err) { if (!Dev.get()[kind] || !['OverconstrainedError', 'NotFoundError', 'NotReadableError'].includes(err && err.name)) throw err; Dev.set(kind, null); return ask(); }
+  },
+  sink(a) { const out = Dev.get().out; if (a && a.setSinkId) a.setSinkId(out || '').catch(() => {}); },
+  sinkAll() { const c = S.call; if (c) c.peers.forEach((p) => p.audios.forEach((a) => Dev.sink(a))); const out = Dev.get().out || ''; [boostCtx, Sound.ctx && Sound.ctx()].forEach((x) => { try { x && x.setSinkId && x.setSinkId(out).catch(() => {}); } catch (_) { /* non géré */ } }); },
+};
+async function switchMic(id) {
+  Dev.set('mic', id); const c = S.call; if (!c || !c.mic) return;
+  let s; try { s = await Dev.open('mic'); } catch (_) { return toast('Ce micro est inaccessible.', 'err'); }
+  if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return; }
+  const track = s.getAudioTracks()[0], old = c.mic; track.enabled = !c.muted;
+  c.peers.forEach((p) => p.pc.getSenders().forEach((sd) => { if (sd.track && sd.track.kind === 'audio' && !p.screenSenders.includes(sd)) sd.replaceTrack(track).catch(() => {}); }));
+  /* le flux garde son identité côté amis : on y remplace seulement la piste */
+  old.getAudioTracks().forEach((t) => { old.removeTrack(t); t.stop(); }); old.addTrack(track); watchSpeaking(uid(), old);
+}
+async function switchCam(id) { Dev.set('cam', id); const c = S.call; if (c && c.cam) { await toggleCam(); await toggleCam(); } }
+function switchOut(id) { Dev.set('out', id); Dev.sinkAll(); }
 function applyVolume(pid) {
   const c = S.call, p = c && c.peers.get(pid); if (!p) return; const v = Vol.get(pid), meta = roomPeers(c.id).find((x) => x.uid === pid) || {};
   p.audios.forEach((a, sid) => {
@@ -18,6 +43,7 @@ function applyVolume(pid) {
       /* au-delà de 100 % : amplification, le lecteur reste branché mais silencieux */
       try {
         if (!a._gain) { boostCtx = boostCtx || new (window.AudioContext || window.webkitAudioContext)(); const src = boostCtx.createMediaStreamSource(a.srcObject); a._gain = boostCtx.createGain(); src.connect(a._gain); a._gain.connect(boostCtx.destination); }
+        if (Dev.get().out && boostCtx.setSinkId && boostCtx.sinkId !== Dev.get().out) boostCtx.setSinkId(Dev.get().out).catch(() => {});
         boostCtx.resume?.(); a._gain.gain.value = c.deaf ? 0 : want; a.muted = true; return;
       } catch (_) { /* amplification indisponible : on reste à 100 % */ }
     }
@@ -92,7 +118,7 @@ function connectPeer(pid) {
     const s = e.streams[0]; if (!s) return;
     p.streams.set(s.id, s); s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
     if (e.track.kind === 'audio' && !p.audios.has(s.id)) {
-      const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; $('#audioSink').append(a); a.play().catch(() => {});
+      const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; Dev.sink(a); $('#audioSink').append(a); a.play().catch(() => {});
       p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s); applyVolume(pid);
     }
     renderStage();
@@ -132,7 +158,7 @@ async function joinCall(id, meta) {
   Sound.play('join'); renderSide(); mountStage(); refreshHead();
   const abort = () => { if (S.call === c) { S.call = null; renderSide(); mountStage(); refreshHead(); } };
   let mic;
-  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  try { mic = await Dev.open('mic'); }
   catch (_) { abort(); toast('Micro inaccessible. Autorise le micro pour ce site puis réessaie.', 'err'); return false; }
   if (S.call !== c) { mic.getTracks().forEach((t) => t.stop()); return false; }
   c.mic = mic; if (c.muted) mic.getAudioTracks().forEach((t) => { t.enabled = false; }); watchSpeaking(uid(), mic);
@@ -183,7 +209,7 @@ async function toggleCam() {
     c.peers.forEach((p) => { if (p.camSender) { try { p.pc.removeTrack(p.camSender); } catch (_) { /* fermé */ } p.camSender = null; } });
     c.camTrack?.stop(); c.camTrack = null; c.camStream = null; c.cam = false; Sound.play('off');
   } else {
-    try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24 }, facingMode: 'user' } }); c.camStream = s; c.camTrack = s.getVideoTracks()[0]; }
+    try { const s = await Dev.open('cam'); c.camStream = s; c.camTrack = s.getVideoTracks()[0]; }
     catch (_) { return toast('Caméra inaccessible. Autorise la caméra pour ce site.', 'err'); }
     if (S.call !== c) { c.camTrack.stop(); return; }
     c.camTrack.onended = () => { if (S.call === c && c.cam) toggleCam(); };
@@ -287,9 +313,9 @@ function renderStage() {
   });
   [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
   st.querySelector('.stage-ctl').innerHTML = `
-    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'}">${icon(c.muted ? 'micOff' : 'mic')}</button>
-    <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'}">${icon(c.deaf ? 'headOff' : 'head')}</button>
-    <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
+    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
+    <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'} · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
+    <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
     <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
     <button class="cc end" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>`;
   if (c.last) { st.querySelector(`.stage-ctl [data-call="${c.last}"]`)?.classList.add('bump'); c.last = null; }

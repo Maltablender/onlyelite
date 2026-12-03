@@ -230,10 +230,15 @@ document.addEventListener('pointerdown', (e) => {
 
 /* le fond photo suit très légèrement la souris (profondeur) */
 (() => {
-  let raf = 0, x = 0, y = 0;
+  /* à peine perceptible : quelques pixels au plus, et le fond rejoint sa place en glissant, sans à-coup */
+  let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
+  const step = () => {
+    x += (tx - x) * 0.06; y += (ty - y) * 0.06; const s = document.documentElement.style; s.setProperty('--px', x.toFixed(2) + 'px'); s.setProperty('--py', y.toFixed(2) + 'px');
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.03 ? requestAnimationFrame(step) : 0;
+  };
   document.addEventListener('pointermove', (e) => {
-    x = (e.clientX / innerWidth - 0.5) * -22; y = (e.clientY / innerHeight - 0.5) * -14;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const s = document.documentElement.style; s.setProperty('--px', x.toFixed(1) + 'px'); s.setProperty('--py', y.toFixed(1) + 'px'); });
+    tx = (e.clientX / innerWidth - 0.5) * -5; ty = (e.clientY / innerHeight - 0.5) * -3;
+    if (!raf) raf = requestAnimationFrame(step);
   }, { passive: true });
 })();
 /* horloge des ambiances immersives */
