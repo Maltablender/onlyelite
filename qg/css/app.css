@@ -511,7 +511,11 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .gif-cat.trend{background:linear-gradient(135deg,var(--b1),var(--b2))} .gif-cat.trend span{background:none}
 .gif-grid{columns:3;column-gap:8px}
 .gif-item{display:block;width:100%;margin:0 0 8px;border-radius:12px;overflow:hidden;background:var(--glass-2);break-inside:avoid;transition:transform .2s var(--spring),box-shadow .2s}
+.gif-item{background-size:cover;background-position:center}
 .gif-item:hover{transform:scale(1.03);box-shadow:0 0 0 2px var(--accent)} .gif-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gif-item img,.gif-cat img{opacity:0;transition:opacity .3s} .gif-item img.in,.gif-cat img.in{opacity:1}
+.gif-item:not(:has(img.in)),.gif-cat:not(.trend):not(:has(img.in)){background-color:var(--glass-2);animation:gifWait 1.3s ease-in-out infinite}
+@keyframes gifWait{50%{filter:brightness(1.5)}}
 .gif-credit{text-align:right;font-size:11px;color:var(--ink-3);margin-top:8px}
 .gif-steps{margin:0 0 16px 18px;color:var(--ink-2);font-size:14px;display:grid;gap:6px}
 @media (max-width:560px){.gif-cats,.gif-grid{grid-template-columns:repeat(2,1fr);columns:2}}

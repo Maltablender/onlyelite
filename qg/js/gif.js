@@ -9,10 +9,24 @@ const Gif = {
   },
   items(d) {
     return (d.data || []).filter((x) => x && x.type !== 'ad' && x.file).map((x) => {
-      const pick = (sizes, fmts) => { for (const s of sizes) for (const t of fmts) { const o = x.file[s] && x.file[s][t]; if (o && safeUrl(o.url)) return o; } return null; };
-      const th = pick(['sm', 'md', 'xs', 'hd'], ['webp', 'gif']), full = pick(['md', 'hd', 'sm'], ['gif', 'webp']);
-      return th && full ? { id: x.id, title: x.title || 'GIF', thumb: th.url, tw: th.width || 1, thh: th.height || 1, url: full.url, w: full.width || 0, h: full.height || 0 } : null;
+      /* parmi les tailles et formats proposés, on prend toujours le fichier le plus léger : l'aperçu s'affiche vite, même en 4G */
+      const all = (sizes, fmts) => sizes.flatMap((z) => fmts.map((t) => x.file[z] && x.file[z][t]).filter((o) => o && safeUrl(o.url)));
+      const light = (l) => l.slice().sort((p, q) => (p.size || 9e9) - (q.size || 9e9))[0] || null;
+      const th = light(all(['xs', 'sm'], ['webp', 'gif'])) || light(all(['md', 'hd'], ['webp', 'gif'])), full = light(all(['md', 'hd'], ['webp', 'gif'])) || th;
+      const still = light(all(['xs', 'sm', 'md'], ['jpg'])), alt = all(['sm', 'xs', 'md'], ['gif', 'webp']).find((o) => th && o.url !== th.url);
+      return th && full ? { id: x.id, title: x.title || 'GIF', thumb: th.url, alt: alt ? alt.url : '', still: still ? still.url : '', tw: th.width || 1, thh: th.height || 1, url: full.url, w: full.width || 0, h: full.height || 0 } : null;
     }).filter(Boolean);
+  },
+  /* les images ne se chargent que lorsqu'elles arrivent à l'écran, quelques-unes à la fois */
+  watch(root) {
+    Gif.io?.disconnect();
+    Gif.io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; const i = e.target; Gif.io.unobserve(i);
+      i.onload = () => i.classList.add('in');
+      i.onerror = () => { if (i.dataset.alt) { i.src = i.dataset.alt; i.dataset.alt = ''; } else if (!i.dataset.retry) { i.dataset.retry = 1; setTimeout(() => { i.src = i.dataset.src; }, 1200); } };
+      i.src = i.dataset.src;
+    }), { root, rootMargin: '260px 0px' });
+    return Gif.io;
   },
 };
 
@@ -40,9 +54,11 @@ function openGifPicker(onPick) {
         };
       };
       const grid = (items, append) => {
-        const html = items.map((g) => `<button class="gif-item" data-url="${esc(g.url)}" data-w="${g.w}" data-h="${g.h}" title="${esc(g.title)}" style="aspect-ratio:${g.tw}/${g.thh}"><img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy"></button>`).join('');
+        const html = items.map((g) => `<button class="gif-item" data-url="${esc(g.url)}" data-w="${g.w}" data-h="${g.h}" title="${esc(g.title)}" style="aspect-ratio:${g.tw}/${g.thh};${g.still ? `background-image:url('${esc(g.still)}')` : ''}"><img data-src="${esc(g.thumb)}" data-alt="${esc(g.alt)}" alt=""></button>`).join('');
         if (append) body.querySelector('.gif-grid')?.insertAdjacentHTML('beforeend', html); else body.innerHTML = items.length ? `<div class="gif-grid">${html}</div>` : '<p class="pins-empty">Aucun GIF trouvé. Essaie un autre mot.</p>';
+        observe();
       };
+      const io = Gif.watch(body), observe = () => $$('img[data-src]:not([data-seen])', body).forEach((i) => { i.dataset.seen = 1; io.observe(i); });
       const load = async (append) => {
         if (busy) return; busy = true; const my = ++token; if (!append) { page = 1; body.innerHTML = '<p class="pins-empty">Chargement…</p>'; body.scrollTop = 0; }
         try {
@@ -54,8 +70,8 @@ function openGifPicker(onPick) {
       const cats = async () => {
         const my = ++token; query = null; back.hidden = true; q.value = ''; body.innerHTML = '<p class="pins-empty">Chargement…</p>';
         try {
-          const d = await Gif.api('categories'); if (my !== token) return; const list = (d.categories || []).slice(0, 40);
-          body.innerHTML = `<div class="gif-cats"><button class="gif-cat trend" data-q=""><span>Tendances</span></button>${list.map((c) => `<button class="gif-cat" data-q="${esc(c.query || c.category)}">${safeUrl(c.preview_url) ? `<img src="${esc(c.preview_url)}" alt="" loading="lazy">` : ''}<span>${esc(c.category || c.query)}</span></button>`).join('')}</div>`;
+          const d = await Gif.api('categories'); if (my !== token) return; const list = (d.categories || []).slice(0, 24);
+          body.innerHTML = `<div class="gif-cats"><button class="gif-cat trend" data-q=""><span>Tendances</span></button>${list.map((c) => `<button class="gif-cat" data-q="${esc(c.query || c.category)}">${safeUrl(c.preview_url) ? `<img data-src="${esc(c.preview_url)}" alt="">` : ''}<span>${esc(c.category || c.query)}</span></button>`).join('')}</div>`; observe();
         } catch (_) { if (my === token) { query = null; back.hidden = true; busy = false; load(false); } }
       };
       const start = () => { $('#gifMain', w).hidden = false; cats(); setTimeout(() => q.focus(), 60); };
@@ -73,7 +89,7 @@ function openGifPicker(onPick) {
 /* envoyer un GIF dans la conversation : l'image reste hébergée chez KLIPY, elle ne prend aucune place dans le stockage de QG */
 async function sendGif(g) {
   const conv = convId(); if (!conv || !safeUrl(g.url)) return; const type = S.view.type, reply = S.replyTo;
-  const row = { author_id: uid(), content: '', attachments: [{ url: g.url, name: 'GIF', size: 0, type: 'image/gif', ...(g.w && g.h ? { w: g.w, h: g.h } : {}) }], reply_to: reply?.id || null, [type === 'dm' ? 'dm_id' : 'channel_id']: conv };
+  const row = { author_id: uid(), content: '', attachments: [{ url: g.url, name: 'GIF', size: 0, type: /\.webp(\?|$)/i.test(g.url) ? 'image/webp' : 'image/gif', ...(g.w && g.h ? { w: g.w, h: g.h } : {}) }], reply_to: reply?.id || null, [type === 'dm' ? 'dm_id' : 'channel_id']: conv };
   const { data, error } = await sb.from('alc_messages').insert(row).select().single(); if (error) return toast("Le GIF n'est pas parti.", 'err');
   if (conv === convId()) { S.replyTo = null; renderReplyBar(); addMessage(data, true); } Sound.play('send'); markRead(conv);
 }
