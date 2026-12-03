@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="aurore">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QG</title>
+<meta name="description" content="QG, votre espace privé pour discuter, partager et s'appeler.">
+<meta name="theme-color" content="#0d1020">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QG">
+<script>window.QG_BUILD="2026.12.03-1953";</script>
+<link rel="stylesheet" href="css/app.css?v=2026.12.03-1953">
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+
+<!-- Connexion -->
+<section id="auth" class="auth" hidden>
+  <div class="auth-card glass">
+    <div class="logo-tile" aria-hidden="true">QG</div>
+    <h1 class="auth-title">Bienvenue au QG</h1>
+    <p class="auth-sub" id="authSub">Votre quartier général, rien qu'à vous deux.</p>
+    <div class="seg" role="tablist" id="authTabs">
+      <button role="tab" data-mode="login" class="on">Se connecter</button>
+      <button role="tab" data-mode="register">Créer mon compte</button>
+      <i class="seg-pill"></i>
+    </div>
+    <form id="authForm" autocomplete="on" novalidate>
+      <label class="field"><span>Pseudo</span>
+        <input id="authUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+      <label class="field"><span>Mot de passe</span>
+        <input id="authPass" name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label class="field" id="authCodeField" hidden><span>Code d'invitation</span>
+        <input id="authCode" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Donné par ton ami"></label>
+      <p class="auth-err" id="authErr" role="alert"></p>
+      <button class="btn primary big" id="authGo" type="submit">Se connecter</button>
+    </form>
+    <p class="auth-foot">Ta session reste ouverte sur cet appareil.</p>
+  </div>
+</section>
+
+<!-- Application -->
+<div id="shell" class="shell" hidden>
+  <nav class="dock glass" id="dock" aria-label="Espaces"></nav>
+  <aside class="side glass" id="side"></aside>
+  <main class="main glass" id="main"></main>
+  <aside class="members glass" id="members" hidden></aside>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<div id="incoming" class="incoming" hidden></div>
+<div id="modalHost"></div>
+<div id="popHost"></div>
+<div id="lightbox" class="lightbox" hidden></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="dropveil" class="dropveil" hidden><div><b>Dépose pour envoyer</b><span>Photos, vidéos, fichiers jusqu'à 50 Mo</span></div></div>
+<div id="audioSink" hidden></div>
+<div id="boot" class="boot"><div class="logo-tile big">QG</div></div>
+
+<script src="vendor/supabase.js?v=2026.12.03-1953"></script>
+<script src="js/core.js?v=2026.12.03-1953"></script>
+<script src="js/data.js?v=2026.12.03-1953"></script>
+<script src="js/views.js?v=2026.12.03-1953"></script>
+<script src="js/chat.js?v=2026.12.03-1953"></script>
+<script src="js/calls.js?v=2026.12.03-1953"></script>
+<script src="js/boot.js?v=2026.12.03-1953"></script>
+</body>
+</html>

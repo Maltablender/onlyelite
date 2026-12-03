@@ -1,0 +1,185 @@
+/* QG — socle : configuration, état, utilitaires, sons, composants */
+const SB_URL = 'https://inmzqkaerclawagbpofr.supabase.co';
+const SB_KEY = 'sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi';
+const BUCKET = 'alcove';
+const MAX_FILE = 50 * 1024 * 1024;
+const sb = supabase.createClient(SB_URL, SB_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: 'alcove-session' },
+  realtime: { params: { eventsPerSecond: 20 } },
+});
+
+const S = {
+  me: null, session: null,
+  profiles: new Map(), friendships: [], dms: [], servers: [], roles: [], members: [], channels: [],
+  view: { type: 'home' },            // home | dm | channel | voice
+  messages: [], hasMore: false, loadingMore: false, replyTo: null, pending: [],
+  online: new Set(), typing: new Map(), unread: {}, lastRead: {},
+  call: null, rooms: new Map(), incoming: null,
+  prefs: { theme: 'aurore', sound: true, volume: 0.6, notif: false, compress: true },
+};
+
+/* ---------- utilitaires ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const uid = () => S.me?.id;
+const prof = (id) => S.profiles.get(id) || { id, username: 'inconnu', display_name: 'Inconnu', accent: '#8892a6', bio: '' };
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('alcove:' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem('alcove:' + k, JSON.stringify(v)); } catch (_) { /* stockage indisponible */ } },
+};
+function fmtTime(d) { return new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+function fmtDay(d) {
+  const x = new Date(d), n = new Date(); const day = (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+  const diff = Math.round((day(n) - day(x)) / 864e5);
+  if (diff === 0) return "Aujourd'hui"; if (diff === 1) return 'Hier';
+  return x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: x.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
+}
+function fmtSize(b) { if (b < 1024) return b + ' o'; if (b < 1048576) return (b / 1024).toFixed(0) + ' Ko'; return (b / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+function safeUrl(u) { try { const x = new URL(u); return ['http:', 'https:'].includes(x.protocol) ? x.href : ''; } catch (_) { return ''; } }
+function safeColor(c, d = '#7fd4ff') { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; }
+
+/* ---------- icônes ---------- */
+const ICONS = {
+  users: '<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.5"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15 4.7a3.5 3.5 0 0 1 0 6.6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  hash: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',
+  volume: '<path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  micOff: '<path d="M9 9.5V6a3 3 0 0 1 5.6-1.5M15 11v0a3 3 0 0 1-4.6 2.5M5.5 11.5a6.5 6.5 0 0 0 10.3 5.3M18.5 11.5c0 .9-.2 1.8-.5 2.6M12 18v3M4 4l16 16"/>',
+  head: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.6"/>',
+  headOff: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 11.8-6.1M19.5 12v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.6"/><path d="M4 4l16 16"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.6"/><path d="M15.5 10.5l5-2.8v8.6l-5-2.8z"/>',
+  videoOff: '<path d="M10 6.5h3a2.6 2.6 0 0 1 2.5 2.6v1.4l5-2.8v8.6M15.5 15v0a2.6 2.6 0 0 1-2.6 2.5H5.6A2.6 2.6 0 0 1 3 14.9V9.1c0-1 .6-1.9 1.4-2.3M4 4l16 16"/>',
+  screen: '<rect x="3" y="4.5" width="18" height="12" rx="2.4"/><path d="M8.5 20h7M12 16.5V20M12 13V8M9.5 10.2L12 7.7l2.5 2.5"/>',
+  phone: '<path d="M6.6 3.5h2.2l1.5 4-1.9 1.4a11 11 0 0 0 6.7 6.7l1.4-1.9 4 1.5v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700a2 2 0 0 1 2-2.2z"/>',
+  phoneOff: '<path d="M3 13.500c5-4.6 13-4.6 18 0l-1.600 2.400-3.400-1.200v-2.300a9 9 0 0 0-8 0v2.300l-3.400 1.200z"/>',
+  send: '<path d="M12 19V5M5.5 11.500L12 5l6.500 6.500"/>', clip: '<path d="M19.500 11.500l-7.300 7.300a4.500 4.500 0 0 1-6.400-6.400l7.800-7.800a3 3 0 0 1 4.300 4.300l-7.700 7.700a1.500 1.500 0 0 1-2.200-2.100l6.900-6.900"/>',
+  smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14a4.200 4.200 0 0 0 7 0M9.200 9.500v.6M14.800 9.500v.6"/>',
+  reply: '<path d="M9.500 6L4.500 11l5 5"/><path d="M4.500 11h9a6 6 0 0 1 6 6v1.500"/>',
+  edit: '<path d="M4 20h4L19.500 8.500a2.100 2.100 0 0 0-3-3L5 17z"/>', trash: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>',
+  copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="2.400"/><path d="M15.500 8.500V6.900a2.400 2.400 0 0 0-2.400-2.400H6.900a2.400 2.400 0 0 0-2.400 2.400v6.200a2.400 2.400 0 0 0 2.400 2.400h1.600"/>',
+  menu: '<path d="M4.500 7h15M4.500 12h15M4.500 17h15"/>', file: '<path d="M13.500 3.500H7.600A2.100 2.100 0 0 0 5.500 5.600v12.800c0 1.200.9 2.100 2.100 2.100h8.800c1.200 0 2.100-.9 2.100-2.100V8.500z"/><path d="M13.500 3.500v5h5"/>',
+  down: '<path d="M12 4.500v11M7.500 11.500l4.500 4.500 4.500-4.500M5 19.500h14"/>', out: '<path d="M14.500 7V5.600a2.100 2.100 0 0 0-2.100-2.100H6.600a2.100 2.100 0 0 0-2.100 2.100v12.800c0 1.200.9 2.100 2.100 2.100h5.800a2.100 2.100 0 0 0 2.100-2.100V17M10 12h10.500M17.500 9l3 3-3 3"/>',
+  chat: '<path d="M20 11.500a7.500 7.500 0 0 1-10.900 6.700L4.500 19.500l1.300-4.200A7.500 7.500 0 1 1 20 11.500z"/>', more: '<circle cx="6" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18" cy="12" r="1.200"/>',
+};
+const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+function avatar(p, size = 36, withDot = false) {
+  const c = safeColor(p.accent);
+  const inner = p.avatar_url && safeUrl(p.avatar_url) ? `<img src="${esc(p.avatar_url)}" alt="" loading="lazy">` : esc((p.display_name || '?').trim().charAt(0).toUpperCase());
+  const dot = withDot ? `<i class="dot ${S.online.has(p.id) ? 'on' : ''}"></i>` : '';
+  return `<span class="av" style="--s:${size}px;--c:${c}" data-uid="${esc(p.id)}">${inner}${dot}</span>`;
+}
+
+/* ---------- sound design (synthèse, aucun fichier) ---------- */
+const Sound = (() => {
+  let ctx = null, ringTimer = null;
+  const ac = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; } } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+  function tone(freq, t0, dur, { type = 'sine', gain = 0.16, to = null, attack = 0.008 } = {}) {
+    const c = ac(); if (!c || !S.prefs.sound) return;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    const t = c.currentTime + t0, v = gain * S.prefs.volume;
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    f.type = 'lowpass'; f.frequency.value = 4200;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const bell = (f, t, d = 0.5, g = 0.14) => { tone(f, t, d, { gain: g }); tone(f * 2.01, t, d * 0.5, { gain: g * 0.28 }); tone(f * 3, t, d * 0.25, { gain: g * 0.1 }); };
+  const lib = {
+    tick: () => tone(1500, 0, 0.035, { gain: 0.045 }),
+    pop: () => tone(420, 0, 0.09, { gain: 0.1, to: 760 }),
+    send: () => { tone(540, 0, 0.1, { gain: 0.11, to: 900 }); tone(1080, 0.05, 0.12, { gain: 0.05 }); },
+    receive: () => { bell(784, 0, 0.42, 0.12); bell(1175, 0.09, 0.5, 0.1); },
+    notify: () => { bell(659, 0, 0.4, 0.13); bell(988, 0.11, 0.4, 0.12); bell(1319, 0.22, 0.6, 0.1); },
+    join: () => { bell(523, 0, 0.3); bell(659, 0.1, 0.3); bell(784, 0.2, 0.55); },
+    leave: () => { bell(784, 0, 0.3); bell(587, 0.11, 0.3); bell(440, 0.22, 0.55); },
+    peerJoin: () => { bell(659, 0, 0.25, 0.1); bell(880, 0.09, 0.4, 0.1); },
+    peerLeave: () => { bell(880, 0, 0.25, 0.1); bell(587, 0.09, 0.4, 0.1); },
+    mute: () => tone(380, 0, 0.1, { gain: 0.1, to: 240 }), unmute: () => tone(300, 0, 0.1, { gain: 0.1, to: 520 }),
+    on: () => tone(520, 0, 0.12, { gain: 0.09, to: 840 }), off: () => tone(700, 0, 0.12, { gain: 0.09, to: 380 }),
+    error: () => { tone(220, 0, 0.16, { type: 'triangle', gain: 0.14 }); tone(175, 0.1, 0.24, { type: 'triangle', gain: 0.14 }); },
+    success: () => { bell(659, 0, 0.3, 0.11); bell(1047, 0.1, 0.6, 0.11); },
+    open: () => tone(640, 0, 0.14, { gain: 0.05, to: 980 }),
+    ringOnce: () => { [0, 0.16, 0.32].forEach((t, i) => bell([880, 1109, 1319][i], t, 0.5, 0.13)); },
+  };
+  return {
+    play(n) { try { lib[n]?.(); } catch (_) { /* audio indisponible */ } },
+    startRing() { this.stopRing(); this.play('ringOnce'); ringTimer = setInterval(() => this.play('ringOnce'), 1900); },
+    stopRing() { clearInterval(ringTimer); ringTimer = null; },
+    unlock() { ac(); }, ctx: ac,
+  };
+})();
+
+/* ---------- toasts, fenêtres, bulles ---------- */
+function toast(msg, kind = '') {
+  const t = el(`<div class="toast ${kind}">${esc(msg)}</div>`); $('#toasts').append(t);
+  if (kind === 'err') Sound.play('error');
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, kind === 'err' ? 4200 : 2600);
+}
+function openModal({ title, body, foot = '', width = 460, onMount }) {
+  const w = el(`<div class="modal-wrap"><div class="modal" style="--w:${width}px" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Fermer">${icon('x')}</button></div>
+    <div class="modal-body">${body}</div>${foot ? `<div class="modal-foot">${foot}</div>` : ''}</div></div>`);
+  const close = () => { w.classList.add('out'); document.removeEventListener('keydown', onKey); setTimeout(() => w.remove(), 200); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  w.addEventListener('mousedown', (e) => { if (e.target === w) close(); });
+  w.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey);
+  $('#modalHost').append(w); Sound.play('open');
+  onMount?.(w, close);
+  setTimeout(() => (w.querySelector('[autofocus]') || w.querySelector('input:not([type=file]):not([type=color])'))?.focus(), 60);
+  return { el: w, close };
+}
+function confirmBox(title, text, okLabel = 'Confirmer', danger = true) {
+  return new Promise((res) => {
+    let done = false;
+    const m = openModal({
+      title, body: `<p class="hint" style="margin:0">${esc(text)}</p>`, width: 400,
+      foot: `<button class="btn" data-close>Annuler</button><button class="btn ${danger ? 'danger' : 'primary'}" data-ok>${esc(okLabel)}</button>`,
+      onMount(w, close) { w.querySelector('[data-ok]').onclick = () => { done = true; close(); res(true); }; },
+    });
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!done) res(false); } });
+    obs.observe($('#modalHost'), { childList: true });
+  });
+}
+function closePops() { $('#popHost').innerHTML = ''; $$('.msg.menu-open').forEach((m) => m.classList.remove('menu-open')); }
+function openPop(anchor, html, { align = 'left', cls = '' } = {}) {
+  closePops();
+  const p = el(`<div class="pop ${cls}">${html}</div>`); $('#popHost').append(p);
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+  const pw = p.offsetWidth, ph = p.offsetHeight;
+  let x = align === 'right' ? r.right - pw : r.left, y = r.bottom + 8, oy = '0%';
+  if (y + ph > innerHeight - 10) { y = Math.max(10, r.top - ph - 8); oy = '100%'; }
+  x = Math.min(Math.max(10, x), innerWidth - pw - 10);
+  p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--oy', oy); p.style.setProperty('--ox', align === 'right' ? '90%' : '10%');
+  Sound.play('tick');
+  return p;
+}
+document.addEventListener('mousedown', (e) => { if (!e.target.closest('.pop') && !e.target.closest('[data-pop]')) closePops(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); $('#lightbox').hidden = true; } });
+
+/* reflet qui suit le curseur sur les panneaux de verre */
+document.addEventListener('pointermove', (e) => {
+  const g = e.target.closest?.('.glass'); if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+
+function applyPrefs() {
+  document.documentElement.dataset.theme = S.prefs.theme;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  $('meta[name=theme-color]')?.setAttribute('content', bg || '#0d1020');
+  if (S.me) document.documentElement.style.setProperty('--accent', safeColor(S.me.accent));
+}
+function savePrefs() { store.set('prefs', S.prefs); applyPrefs(); }
+Object.assign(S.prefs, store.get('prefs', {}));
+applyPrefs();
+
+const EMOJIS = '😀 😄 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😌 🤔 🤨 😐 😴 🥱 😮 😱 😭 😢 😤 😡 🤯 🥶 🥵 🤝 👍 👎 👏 🙌 🙏 💪 👀 🫡 🤞 ✌️ 🤙 👋 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ✨ ⭐ 💯 ✅ ❌ ⚡ 💡 🎉 🎁 🏆 🎮 🎧 🎵 🎬 📸 💻 📱 🌐 🚀 💰 📈 🍕 🍔 ☕ 🍺 🌙 ☀️ 🌈'.split(' ');
+const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️'.split(' ');
+const ACCENTS = ['#7fd4ff', '#8fa7ff', '#c79bff', '#ff8fc7', '#ff8f8f', '#ffb86b', '#ffe07a', '#7ff0b8', '#6fe6e0', '#f4f2fa'];
+const THEMES = { aurore: ['Aurore', '#4b3fd1', '#c2477f'], braise: ['Braise', '#c2410c', '#9f1239'], lagon: ['Lagon', '#0e7490', '#10b981'], graphite: ['Graphite', '#454a59', '#2c3040'] };

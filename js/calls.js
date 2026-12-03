@@ -1,0 +1,255 @@
+/* QG — appels, salons vocaux, caméra, partage d'écran (WebRTC pair à pair) */
+/* même configuration réseau que les appels Only Elite : STUN + relais TURN (passe en 4G et derrière les box strictes) */
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:global.stun.twilio.com:3478' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
+/* débits plafonnés pour consommer très peu de données (4G) */
+const CAP = { audio: 40000, cam: 650000, screen: 1400000 };
+async function capSender(sender, kind) {
+  try {
+    const p = sender.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = CAP[kind]; if (kind === 'screen') p.degradationPreference = 'maintain-resolution';
+    await sender.setParameters(p);
+  } catch (_) { /* le navigateur garde ses réglages */ }
+}
+function capPeer(p) {
+  p.pc.getSenders().forEach((s) => { if (!s.track) return; const kind = s.track.kind === 'audio' ? 'audio' : p.screenSenders.includes(s) ? 'screen' : 'cam'; capSender(s, kind); });
+}
+const speakers = new Map(); let speakTimer = null;
+
+/* ---------- salons (présence + signalisation) ---------- */
+function roomPeers(id) { return S.rooms.get(id)?.peers || []; }
+function getRoom(id, isDm = false) {
+  let r = S.rooms.get(id); if (r) { if (isDm) r.dm = true; return r; }
+  const ch = sb.channel('alc-room:' + id, { config: { presence: { key: uid() }, broadcast: { self: false } } });
+  r = { id, ch, peers: [], dm: isDm };
+  ch.on('presence', { event: 'sync' }, () => {
+    r.peers = Object.entries(ch.presenceState()).map(([k, metas]) => ({ ...metas[metas.length - 1], uid: k }));
+    onRoomSync(r);
+  });
+  ch.on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(id, payload));
+  r.ready = new Promise((res) => ch.subscribe((st) => { if (st === 'SUBSCRIBED') { res(true); if (S.call?.id === id) ch.track(callState()); } }));
+  S.rooms.set(id, r); return r;
+}
+function syncRooms() {
+  const ids = new Set(S.channels.filter((c) => c.kind === 'voice').map((c) => c.id));
+  ids.forEach((id) => getRoom(id));
+  S.rooms.forEach((r, id) => { if (!ids.has(id) && !r.dm && S.call?.id !== id) { sb.removeChannel(r.ch); S.rooms.delete(id); } });
+}
+function onRoomSync(r) {
+  const c = S.call;
+  if (c && c.id === r.id) {
+    const others = r.peers.filter((p) => p.uid !== uid());
+    others.forEach((p) => { if (!c.peers.has(p.uid)) { connectPeer(p.uid); Sound.play('peerJoin'); } });
+    [...c.peers.keys()].forEach((id) => { if (!others.some((p) => p.uid === id)) { dropPeer(id); Sound.play('peerLeave'); } });
+    if (c.kind === 'dm' && c.hadPeer && !others.length) { toast('Appel terminé'); leaveCall(); return; }
+    renderStage();
+  }
+  if (S.incoming && S.incoming.dmId === r.id) { const there = r.peers.some((p) => p.uid === S.incoming.from); if (there) S.incoming.seen = true; else if (S.incoming.seen) dismissIncoming(); }
+  if (S.view.serverId) renderSide();
+  if (S.view.type === 'voice' && S.view.id === r.id && !(c && c.id === r.id)) renderVoiceView();
+}
+const callState = () => { const c = S.call; return { muted: c.muted, cam: c.cam, camStream: c.camStream?.id || null, screen: c.screenStream?.id || null }; };
+const publish = () => { const c = S.call; if (c) S.rooms.get(c.id)?.ch.track(callState()); };
+const sig = (to, data) => S.rooms.get(S.call.id)?.ch.send({ type: 'broadcast', event: 'sig', payload: { from: uid(), to, ...data } });
+
+/* ---------- connexions ---------- */
+function connectPeer(pid) {
+  const c = S.call; if (!c || c.peers.has(pid)) return;
+  const pc = new RTCPeerConnection({ iceServers: ICE });
+  const p = { pc, polite: uid() > pid, makingOffer: false, ignore: false, streams: new Map(), audios: new Map(), queue: [], camSender: null, screenSenders: [] };
+  c.peers.set(pid, p); c.hadPeer = true; c.ringing = false;
+  c.mic.getTracks().forEach((t) => pc.addTrack(t, c.mic));
+  if (c.camTrack) p.camSender = pc.addTrack(c.camTrack, c.camStream);
+  if (c.screenStream) p.screenSenders = c.screenStream.getTracks().map((t) => pc.addTrack(t, c.screenStream));
+  pc.onnegotiationneeded = async () => {
+    try { p.makingOffer = true; await pc.setLocalDescription(); sig(pid, { desc: pc.localDescription.toJSON() }); } catch (_) { /* renégociation suivante */ } finally { p.makingOffer = false; }
+  };
+  pc.onicecandidate = ({ candidate }) => { if (candidate) sig(pid, { cand: candidate.toJSON() }); };
+  pc.ontrack = (e) => {
+    const s = e.streams[0]; if (!s) return;
+    p.streams.set(s.id, s); s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
+    if (e.track.kind === 'audio' && !p.audios.has(s.id)) {
+      const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; $('#audioSink').append(a); a.play().catch(() => {});
+      p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s);
+    }
+    renderStage();
+  };
+  pc.onsignalingstatechange = () => { if (pc.signalingState === 'stable') capPeer(p); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') capPeer(p); if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (_) { /* navigateur ancien */ } } renderStage(); };
+}
+function dropPeer(pid) {
+  const p = S.call?.peers.get(pid); if (!p) return;
+  try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); speakers.delete(pid); S.call.peers.delete(pid);
+}
+async function onSignal(roomId, m) {
+  const c = S.call; if (!c || c.id !== roomId || !m || m.to !== uid()) return;
+  if (!c.peers.has(m.from)) connectPeer(m.from);
+  const p = c.peers.get(m.from), pc = p.pc;
+  try {
+    if (m.desc) {
+      const collision = m.desc.type === 'offer' && (p.makingOffer || pc.signalingState !== 'stable');
+      p.ignore = !p.polite && collision; if (p.ignore) return;
+      await pc.setRemoteDescription(m.desc);
+      for (const cand of p.queue.splice(0)) { try { await pc.addIceCandidate(cand); } catch (_) { /* candidat périmé */ } }
+      if (m.desc.type === 'offer') { await pc.setLocalDescription(); sig(m.from, { desc: pc.localDescription.toJSON() }); }
+    } else if (m.cand) {
+      if (!pc.remoteDescription) p.queue.push(m.cand);
+      else { try { await pc.addIceCandidate(m.cand); } catch (err) { if (!p.ignore) console.warn('ICE', err); } }
+    }
+  } catch (err) { console.warn('signal', err); }
+}
+
+/* ---------- rejoindre / quitter ---------- */
+async function joinCall(id, meta) {
+  if (S.call) { if (S.call.id === id) return true; await leaveCall(true); }
+  if (!navigator.mediaDevices?.getUserMedia) { toast("Ce navigateur ne permet pas les appels.", 'err'); return false; }
+  let mic;
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (_) { toast('Micro inaccessible. Autorise le micro pour ce site puis réessaie.', 'err'); return false; }
+  const r = getRoom(id, meta.kind === 'dm'); await r.ready;
+  S.call = { id, kind: meta.kind, title: meta.title, other: meta.other || null, mic, camTrack: null, camStream: null, screenStream: null, peers: new Map(), muted: false, deaf: false, cam: false, screen: false, hadPeer: false, ringing: false };
+  await r.ch.track(callState());
+  Sound.play('join'); watchSpeaking(uid(), mic);
+  renderSide(); mountStage(); refreshHead(); onRoomSync(r);
+  if (meta.video) toggleCam();
+  return true;
+}
+async function leaveCall(silent) {
+  const c = S.call; if (!c) return; S.call = null; clearTimeout(c.ringTimer);
+  if (c.kind === 'dm' && c.ringing && c.other) signalUser(c.other, 'cancel', { dmId: c.id });
+  [...c.peers.values()].forEach((p) => { try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); });
+  [c.mic, c.camStream, c.screenStream].forEach((s) => s?.getTracks().forEach((t) => t.stop()));
+  speakers.clear(); clearInterval(speakTimer); speakTimer = null;
+  try { await S.rooms.get(c.id)?.ch.untrack(); } catch (_) { /* hors ligne */ }
+  if (!silent) Sound.play('leave');
+  renderSide(); mountStage(); refreshHead();
+}
+window.addEventListener('pagehide', () => { if (S.call) { try { S.rooms.get(S.call.id)?.ch.untrack(); } catch (_) { /* fermeture */ } } });
+
+/* ---------- commandes ---------- */
+function toggleMute() { const c = S.call; c.muted = !c.muted; c.mic.getAudioTracks().forEach((t) => { t.enabled = !c.muted; }); Sound.play(c.muted ? 'mute' : 'unmute'); publish(); renderSide(); renderStage(); }
+function toggleDeaf() { const c = S.call; c.deaf = !c.deaf; c.peers.forEach((p) => p.audios.forEach((a) => { a.muted = c.deaf; })); Sound.play(c.deaf ? 'mute' : 'unmute'); renderSide(); renderStage(); }
+async function toggleCam() {
+  const c = S.call; if (!c) return;
+  if (c.cam) {
+    c.peers.forEach((p) => { if (p.camSender) { try { p.pc.removeTrack(p.camSender); } catch (_) { /* fermé */ } p.camSender = null; } });
+    c.camTrack?.stop(); c.camTrack = null; c.camStream = null; c.cam = false; Sound.play('off');
+  } else {
+    try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24 }, facingMode: 'user' } }); c.camStream = s; c.camTrack = s.getVideoTracks()[0]; }
+    catch (_) { return toast('Caméra inaccessible. Autorise la caméra pour ce site.', 'err'); }
+    if (S.call !== c) { c.camTrack.stop(); return; }
+    c.camTrack.onended = () => { if (S.call === c && c.cam) toggleCam(); };
+    c.peers.forEach((p) => { p.camSender = p.pc.addTrack(c.camTrack, c.camStream); }); c.cam = true; Sound.play('on');
+  }
+  publish(); renderSide(); renderStage();
+}
+async function toggleScreen() {
+  const c = S.call; if (!c) return;
+  if (c.screen) {
+    c.peers.forEach((p) => { p.screenSenders.forEach((s) => { try { p.pc.removeTrack(s); } catch (_) { /* fermé */ } }); p.screenSenders = []; });
+    c.screenStream?.getTracks().forEach((t) => t.stop()); c.screenStream = null; c.screen = false; Sound.play('off');
+  } else {
+    if (!navigator.mediaDevices.getDisplayMedia) return toast("Le partage d'écran n'est pas disponible sur cet appareil.", 'err');
+    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 24 } }, audio: true }); } catch (_) { return; }
+    if (S.call !== c) { s.getTracks().forEach((t) => t.stop()); return; }
+    c.screenStream = s; c.screen = true; s.getVideoTracks()[0].onended = () => { if (S.call === c && c.screen) toggleScreen(); };
+    c.peers.forEach((p) => { p.screenSenders = s.getTracks().map((t) => p.pc.addTrack(t, s)); }); Sound.play('on');
+  }
+  publish(); renderSide(); renderStage();
+}
+function callAction(a) {
+  if (!S.call) return;
+  if (a === 'mute') toggleMute(); else if (a === 'deaf') toggleDeaf(); else if (a === 'cam') toggleCam(); else if (a === 'screen') toggleScreen(); else if (a === 'end') leaveCall();
+}
+function gotoCall() { const c = S.call; if (!c) return; if (c.kind === 'dm') setView({ type: 'dm', id: c.id }); else { const ch = channelOf(c.id); if (ch) setView({ type: 'voice', id: c.id, serverId: ch.server_id }); } }
+
+/* ---------- qui parle ---------- */
+function watchSpeaking(id, stream) {
+  const ctx = Sound.ctx(); if (!ctx) return;
+  try { const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); speakers.set(id, { an, buf: new Uint8Array(an.fftSize) }); } catch (_) { return; }
+  if (!speakTimer) speakTimer = setInterval(() => {
+    speakers.forEach((s, who) => {
+      s.an.getByteTimeDomainData(s.buf); let sum = 0; for (const v of s.buf) sum += (v - 128) * (v - 128);
+      const on = Math.sqrt(sum / s.buf.length) > 4.5 && !(who === uid() && S.call?.muted);
+      $$(`.tile[data-uid="${who}"]:not(.screen)`).forEach((t) => t.classList.toggle('speaking', on));
+    });
+  }, 130);
+}
+
+/* ---------- scène ---------- */
+function mountStage() {
+  const c = S.call, v = S.view;
+  if (v.type === 'voice') return renderVoiceView();
+  if (v.type !== 'dm') return;
+  let st = $('#stage');
+  if (c && c.id === v.id) { if (!st) { st = el('<div class="stage half" id="stage"></div>'); $('#feed')?.before(st); } renderStage(); scrollBottom(true); }
+  else st?.remove();
+}
+function renderVoiceView() {
+  const box = $('#voiceView'); if (!box) return; const v = S.view, ch = channelOf(v.id); if (!ch) return;
+  if (S.call?.id === v.id) { if (!$('#stage', box)) box.innerHTML = '<div class="stage" id="stage"></div>'; return renderStage(); }
+  const peers = roomPeers(v.id);
+  box.innerHTML = `<div class="join-voice"><div><div class="big-emo">${esc(ch.emoji)}</div><h3>${esc(ch.name)}</h3>
+    <p>${peers.length ? esc(peers.map((p) => prof(p.uid).display_name).join(', ')) + (peers.length > 1 ? ' sont dans le salon.' : ' est dans le salon.') : 'Personne dans le salon pour le moment.'}</p>
+    <button class="btn primary" style="height:46px;padding:0 24px" id="joinVoice">${icon('volume')}Rejoindre le vocal</button></div></div>`;
+  $('#joinVoice', box).onclick = () => joinCall(v.id, { kind: 'voice', title: `${ch.name} · ${serverOf(ch.server_id)?.name || ''}` });
+}
+function renderStage() {
+  const st = $('#stage'), c = S.call; if (!st || !c) return;
+  if (!st.firstElementChild) { st.innerHTML = '<div class="tiles"></div><div class="stage-ctl"></div>'; st.querySelector('.tiles').ondblclick = (e) => { const t = e.target.closest('.tile'); if (!t) return; if (document.fullscreenElement) document.exitFullscreen(); else t.requestFullscreen?.(); }; st.querySelector('.stage-ctl').onclick = (e) => { const b = e.target.closest('[data-call]'); if (b) callAction(b.dataset.call); }; }
+  const tiles = [{ key: 'u:' + uid(), uid: uid(), self: true, stream: c.cam ? c.camStream : null, muted: c.muted }];
+  if (c.screen) tiles.push({ key: 's:' + uid(), uid: uid(), self: true, screen: true, stream: c.screenStream });
+  const others = roomPeers(c.id).filter((p) => p.uid !== uid());
+  others.forEach((m) => {
+    const p = c.peers.get(m.uid), live = (s) => (s && s.getVideoTracks().some((t) => t.readyState === 'live') ? s : null);
+    tiles.push({ key: 'u:' + m.uid, uid: m.uid, stream: m.cam ? live(p?.streams.get(m.camStream)) : null, muted: m.muted, state: p?.pc.connectionState });
+    if (m.screen) tiles.push({ key: 's:' + m.uid, uid: m.uid, screen: true, stream: live(p?.streams.get(m.screen)) });
+  });
+  if (c.kind === 'dm' && !others.length && c.other) tiles.push({ key: 'w:' + c.other, uid: c.other, wait: true });
+  const box = st.querySelector('.tiles'), seen = new Set();
+  tiles.forEach((t) => {
+    seen.add(t.key); let n = box.querySelector(`.tile[data-key="${t.key}"]`); const p = prof(t.uid);
+    if (!n) { n = el(`<div class="tile" data-key="${t.key}" data-uid="${t.uid}"><video autoplay playsinline muted hidden></video><span class="avbox"></span><span class="wait"></span><div class="tag"></div></div>`); box.append(n); }
+    n.className = `tile ${t.self ? 'self' : ''} ${t.screen ? 'screen' : ''} ${t.stream && !t.screen ? 'cam' : ''} ${n.classList.contains('speaking') ? 'speaking' : ''}`;
+    const vid = n.querySelector('video');
+    if (t.stream) { if (vid.srcObject !== t.stream) { vid.srcObject = t.stream; vid.play().catch(() => {}); } vid.hidden = false; } else { vid.hidden = true; if (vid.srcObject) vid.srcObject = null; }
+    n.querySelector('.avbox').innerHTML = t.stream ? '' : avatar(p, 96);
+    n.querySelector('.wait').textContent = t.wait ? 'Ça sonne…' : t.screen && !t.stream ? "Chargement de l'écran…" : t.state && !['connected', 'new'].includes(t.state) && !t.self ? 'Connexion…' : '';
+    n.querySelector('.tag').innerHTML = `${esc(t.self ? 'Toi' : p.display_name)}${t.screen ? ' · écran' : ''}${t.muted ? icon('micOff') : ''}`;
+  });
+  [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
+  st.querySelector('.stage-ctl').innerHTML = `
+    <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'}">${icon(c.muted ? 'micOff' : 'mic')}</button>
+    <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'}">${icon(c.deaf ? 'headOff' : 'head')}</button>
+    <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
+    <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
+    <button class="cc end" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>`;
+}
+
+/* ---------- appels privés : sonnerie ---------- */
+async function startDmCall(video = false) {
+  const v = S.view; if (v.type !== 'dm') return; const dm = S.dms.find((d) => d.id === v.id); if (!dm) return; const o = dmOther(dm);
+  if (S.call?.id === dm.id) return;
+  const ok = await joinCall(dm.id, { kind: 'dm', title: o.display_name, other: o.id, video }); if (!ok) return;
+  const c = S.call; if (c.peers.size) return;           // l'autre était déjà dans l'appel
+  c.ringing = true; signalUser(o.id, 'ring', { dmId: dm.id, from: uid(), video });
+  c.ringTimer = setTimeout(() => { if (S.call === c && !c.hadPeer) { toast(`${o.display_name} ne répond pas`); leaveCall(); } }, 45000);
+  renderStage();
+}
+function onRing(p) {
+  if (!p || !S.dms.some((d) => d.id === p.dmId && [d.user_a, d.user_b].includes(p.from)) || S.call?.id === p.dmId) return;
+  const o = prof(p.from); S.incoming = { dmId: p.dmId, from: p.from, seen: false }; getRoom(p.dmId, true);
+  const box = $('#incoming');
+  box.innerHTML = `${avatar(o, 52)}<div class="who"><b>${esc(o.display_name)}</b><span>${p.video ? "T'appelle en vidéo" : "T'appelle"}</span></div>
+    <button class="cc end" style="width:46px;border-radius:50%" data-no title="Refuser">${icon('phoneOff')}</button><button class="cc go" data-yes title="Décrocher">${icon('phone')}</button>`;
+  box.hidden = false; Sound.startRing(); notifyDesktop(o.display_name, "T'appelle sur QG");
+  clearTimeout(onRing.t); onRing.t = setTimeout(dismissIncoming, 46000);
+  box.onclick = async (e) => {
+    const inc = S.incoming; if (!inc) return;
+    if (e.target.closest('[data-yes]')) { dismissIncoming(); setView({ type: 'dm', id: inc.dmId }); await joinCall(inc.dmId, { kind: 'dm', title: o.display_name, other: o.id }); }
+    else if (e.target.closest('[data-no]')) { dismissIncoming(); signalUser(inc.from, 'decline', { dmId: inc.dmId }); }
+  };
+}
+function dismissIncoming() { S.incoming = null; clearTimeout(onRing.t); Sound.stopRing(); $('#incoming').hidden = true; }
+function onRingCancel(p) { if (S.incoming && p && S.incoming.dmId === p.dmId) { const o = prof(S.incoming.from); dismissIncoming(); toast(`Appel manqué de ${o.display_name}`); } }
+function onRingDeclined(p) { const c = S.call; if (c && p && c.id === p.dmId && !c.hadPeer) { c.ringing = false; toast(`${prof(c.other).display_name} a refusé l'appel`); leaveCall(); } }
