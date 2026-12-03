@@ -248,6 +248,8 @@ function applyShareMode(c) {
   CAP.screen = mode === 'motion' ? 2500000 : 1400000; c.peers.forEach((p) => capPeer(p));
 }
 async function startShare(c, sound) {
+  /* ancienne application : elle ne sait pas capter le son du PC et envoyait le micro une deuxième fois à la place (voix en double) */
+  if (sound && window.QG_APP && !window.QG_PICKER) { sound = false; toast("Partage lancé sans le son : il faut la nouvelle version de l'application QG pour partager le son du PC.", 'err'); }
   /* le son du PC : sans traitement « voix » (qui abîme la musique), et sans y remettre le son de l'appel lui-même */
   const audio = sound ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true } : false;
   let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 30 } }, audio, selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include', surfaceSwitching: 'include', systemAudio: sound ? 'include' : 'exclude' }); } catch (_) { toast("Le partage d'écran n'a pas démarré."); return false; }
