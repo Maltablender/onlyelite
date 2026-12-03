@@ -7,6 +7,7 @@ function headHTML() {
   if (v.type === 'home') return `<div class="main-head">${menu}<span class="title">Amis</span><span class="grow"></span></div>`;
   if (v.type === 'dm') {
     const dm = S.dms.find((d) => d.id === v.id), o = dm ? dmOther(dm) : prof(null), inCall = S.call?.id === v.id;
+    if (dm && dm.user_a === dm.user_b) return `<div class="main-head">${menu}<span style="font-size:20px">📝</span><span class="title">Mes notes</span><span class="topic">Visible uniquement par toi</span></div>`;
     return `<div class="main-head">${menu}${avatar(o, 34, true)}<span class="title" style="cursor:pointer" data-card="${o.id}">${esc(o.display_name)}</span><span class="topic" data-status="${o.id}">${S.online.has(o.id) ? 'En ligne' : 'Hors ligne'}</span>
       ${inCall ? '' : `<button class="icon-btn" data-dmcall title="Appeler">${icon('phone')}</button><button class="icon-btn" data-dmcall="video" title="Appel vidéo">${icon('video')}</button>`}</div>`;
   }
@@ -17,6 +18,8 @@ function headHTML() {
 }
 function refreshHead() { const h = $('#main .main-head'); if (h) h.outerHTML = headHTML(); }
 
+const isNotes = (id) => { const d = S.dms.find((x) => x.id === id); return !!d && d.user_a === d.user_b; };
+const composerHint = (v) => (v.type !== 'dm' ? `Écrire dans ${channelOf(v.id)?.name || ''}` : isNotes(v.id) ? 'Écrire une note, déposer un fichier, garder un lien…' : `Écrire à ${dmOther(S.dms.find((d) => d.id === v.id) || {}).display_name}`);
 /* passage d'une conversation à une autre sans tout reconstruire : seul le fil change, en fondu */
 function swapMain(prev, v) {
   const chat = (x) => ['dm', 'channel'].includes(x.type) && x.id, feed = $('#feed'), ta = $('#composerInput');
@@ -24,7 +27,7 @@ function swapMain(prev, v) {
   if (v.type === 'channel' && !canSend(v.serverId)) return false;
   if (S.call && (S.call.id === prev.id || S.call.id === v.id)) return false;
   refreshHead(); ta.value = ''; autosize(ta); renderReplyBar(); renderTray(); renderTyping();
-  ta.placeholder = v.type === 'dm' ? `Écrire à ${dmOther(S.dms.find((d) => d.id === v.id) || {}).display_name}` : `Écrire dans ${channelOf(v.id)?.name || ''}`;
+  ta.placeholder = composerHint(v);
   const my = v.id, cached = S.msgCache.get(v.id), reveal = () => { if (convId() === my) requestAnimationFrame(() => feed.classList.remove('swap')); };
   feed.classList.add('swap');
   if (cached) { S.messages = cached.messages; S.hasMore = cached.hasMore; setTimeout(() => { if (convId() !== my) return; renderFeed(true); reveal(); }, 85); loadMessages(false, true); }
@@ -38,7 +41,7 @@ function renderMain() {
   if (v.type === 'voice') { main.innerHTML = headHTML() + `<div class="view" id="voiceView"></div>`; renderVoiceView(); return; }
   if (!v.id) { main.innerHTML = headHTML() + '<div class="view"><div class="join-voice"><div><h3>Aucun salon</h3><p>Crée un premier salon depuis la colonne de gauche.</p></div></div></div>'; return; }
   const locked = v.type === 'channel' && !canSend(v.serverId);
-  const ph = v.type === 'dm' ? `Écrire à ${dmOther(S.dms.find((d) => d.id === v.id) || {}).display_name}` : `Écrire dans ${channelOf(v.id)?.name || ''}`;
+  const ph = composerHint(v);
   main.innerHTML = headHTML() + `<div class="view">
     ${S.call?.id === v.id ? '<div class="stage half" id="stage"></div>' : ''}
     <div class="feed" id="feed"></div><div class="typing" id="typing"></div>
@@ -107,6 +110,7 @@ function msgHTML(m, prev, fresh = false) {
 }
 function feedStartHTML() {
   const v = S.view;
+  if (v.type === 'dm' && isNotes(v.id)) return '<div class="feed-start"><div class="big-emo">📝</div><h3>Mes notes</h3><p>Ton espace à toi : messages, photos, fichiers et liens que tu veux garder. Personne d\'autre ne les voit.</p></div>';
   if (v.type === 'dm') { const o = dmOther(S.dms.find((d) => d.id === v.id) || {}); return `<div class="feed-start">${avatar(o, 68)}<h3 style="margin-top:14px">${esc(o.display_name)}</h3><p>Le début de votre conversation privée.</p></div>`; }
   const c = channelOf(v.id) || {}; return `<div class="feed-start"><div class="big-emo">${esc(c.emoji || '💬')}</div><h3>${esc(c.name || '')}</h3><p>${esc(c.topic || 'Le tout début de ce salon.')}</p></div>`;
 }

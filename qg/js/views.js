@@ -13,6 +13,7 @@ function setView(v) {
     renderSide(); renderMembers();
     const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
   }
+  if ((prev.serverId || null) !== (v.serverId || null)) applyPrefs();
   if (!swapMain(prev, v)) renderMain();
 }
 function markDock() {
@@ -21,7 +22,7 @@ function markDock() {
 }
 function markSide() {
   const v = S.view;
-  $$('#side .side-list .row').forEach((r) => r.classList.toggle('on', r.dataset.friends != null ? v.type === 'home' : (r.dataset.dm || r.dataset.chan) === v.id));
+  $$('#side .side-list .row').forEach((r) => r.classList.toggle('on', r.dataset.friends != null ? v.type === 'home' : r.dataset.notes != null ? v.type === 'dm' && isNotes(v.id) : (r.dataset.dm || r.dataset.chan) === v.id));
   placePill(true);
 }
 /* la surbrillance du salon actif est un seul élément qui glisse d'une ligne à l'autre */
@@ -57,7 +58,7 @@ function renderDock() {
   const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
   const srv = S.servers.map((s) => {
     const un = S.channels.some((c) => c.server_id === s.id && S.unread[c.id]);
-    const inner = s.icon_url && safeUrl(s.icon_url) ? `<img src="${esc(s.icon_url)}" alt="">` : esc(s.name.trim().slice(0, 2).toUpperCase());
+    const inner = s.icon_url && safeUrl(s.icon_url) ? `<span class="av-m">${mediaHTML(s.icon_url)}</span>` : esc(s.name.trim().slice(0, 2).toUpperCase());
     return `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner}${un ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
   }).join('');
   $('#dock').innerHTML = `
@@ -75,13 +76,14 @@ $('#dock').addEventListener('click', (e) => {
 
 /* ---------- colonne latérale ---------- */
 function renderSide() {
+  if (S.dragging) return;   /* on ne redessine pas pendant qu'un salon est déplacé */
   const v = S.view; let head, list;
   if (v.serverId) {
     const s = serverOf(v.serverId); if (!s) return;
     const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
     const row = (c) => {
       const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
-      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+      return `<button class="row ${on ? 'on' : ''} ${S.unread[c.id] ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${esc(c.emoji)}</span><span class="name">${esc(c.name)}</span>${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
         (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
@@ -89,9 +91,10 @@ function renderSide() {
       <div class="side-label"><span>Vocal</span>${manage ? `<button data-add-chan="voice" title="Nouveau salon vocal">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'voice').map(row).join('')}`;
   } else {
     const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
-    const dms = S.dms.map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (S.unread[b.d.id] ? 1 : 0) - (S.unread[a.d.id] ? 1 : 0));
+    const dms = S.dms.filter((d) => d.user_a !== d.user_b).map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (S.unread[b.d.id] ? 1 : 0) - (S.unread[a.d.id] ? 1 : 0));
     head = '<span class="logo-tile mini">QG</span><h2>QG</h2>';
     list = `<button class="row ${v.type === 'home' ? 'on' : ''}" data-friends><span class="emo">${icon('users')}</span><span class="name">Amis</span>${pend ? `<i class="badge">${pend}</i>` : ''}</button>
+      <button class="row ${v.type === 'dm' && isNotes(v.id) ? 'on' : ''}" data-notes><span class="emo">📝</span><span class="name">Mes notes</span></button>
       <div class="side-label"><span>Messages privés</span></div>
       ${dms.map(({ d, o }) => `<button class="row person ${v.id === d.id ? 'on' : ''} ${S.unread[d.id] ? 'unread' : ''}" data-dm="${d.id}" style="--c:${safeColor(o.accent)}">${avatar(o, 32, true)}<span class="name">${esc(o.display_name)}<span class="sub">@${esc(o.username)}</span></span></button>`).join('') || '<p style="padding:8px 12px;font-size:13px;color:var(--ink-3)">Ajoute un ami pour lui écrire.</p>'}`;
   }
@@ -117,7 +120,9 @@ $('#side').addEventListener('click', (e) => {
   if (t.closest('[data-goto-call]')) return gotoCall();
   if (t.closest('[data-settings]')) return settingsModal();
   if (t.closest('[data-server-settings]')) return serverSettingsModal(S.view.serverId);
+  if (chanDrag.justDropped) { chanDrag.justDropped = false; return; }
   if (t.closest('[data-friends]')) { Sound.play('tick'); return goHome(); }
+  if (t.closest('[data-notes]')) { Sound.play('tick'); return openNotes(); }
   const dm = t.closest('[data-dm]'); if (dm) { Sound.play('tick'); return setView({ type: 'dm', id: dm.dataset.dm }); }
   const ch = t.closest('[data-chan]'); if (ch) {
     Sound.play('tick'); const c = channelOf(ch.dataset.chan);
@@ -125,6 +130,43 @@ $('#side').addEventListener('click', (e) => {
   }
 });
 $('#scrim').addEventListener('click', () => $('#shell').classList.remove('nav-open'));
+
+async function openNotes() {
+  let dm = notesDm();
+  if (!dm) { const { data, error } = await sb.rpc('alc_open_dm', { p_other: uid() }); if (error) return toast("Impossible d'ouvrir tes notes.", 'err'); await loadAll(); dm = S.dms.find((d) => d.id === data); }
+  if (dm) setView({ type: 'dm', id: dm.id });
+}
+
+/* ---------- déplacer un salon : maintenir, puis glisser vers le haut ou le bas ---------- */
+const chanDrag = { justDropped: false };
+$('#side').addEventListener('pointerdown', (e) => {
+  const row = e.target.closest('[data-chan]'); if (!row || e.button || e.target.closest('.gear') || !S.view.serverId || !canManageChannels(S.view.serverId)) return;
+  const kind = row.dataset.kind, y0 = e.clientY; let active = false, rows = [], from = 0, to = 0, h = 0;
+  const begin = () => {
+    active = true; S.dragging = true; rows = $$(`#side [data-chan][data-kind="${kind}"]`); from = to = rows.indexOf(row); h = row.offsetHeight + 2;
+    row.classList.add('dragging'); $('#side').classList.add('sorting'); const pill = $('.side-pill'); if (pill) pill.style.opacity = 0; Sound.play('pop');
+    try { row.setPointerCapture(e.pointerId); } catch (_) { /* pointeur relâché */ }
+  };
+  const timer = setTimeout(begin, 260);
+  const move = (ev) => {
+    if (!active) { if (Math.abs(ev.clientY - y0) > 7) clearTimeout(timer); return; }
+    const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px) scale(1.03)`;
+    to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
+    rows.forEach((r, i) => { if (r === row) return; r.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ''; });
+  };
+  const end = async () => {
+    clearTimeout(timer); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+    if (!active) return; chanDrag.justDropped = true; setTimeout(() => { chanDrag.justDropped = false; }, 400);
+    S.dragging = false; $('#side').classList.remove('sorting');
+    if (to === from) { rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('dragging'); placePill(false); return; }
+    const ids = rows.map((r) => r.dataset.chan); ids.splice(to, 0, ids.splice(from, 1)[0]);
+    const base = kind === 'voice' ? 1000 : 0; ids.forEach((id, i) => { const c = channelOf(id); if (c) c.position = base + i; });
+    S.channels.sort((a, b) => a.position - b.position); renderSide(); Sound.play('success');
+    const res = await Promise.all(ids.map((id, i) => sb.from('alc_channels').update({ position: base + i }).eq('id', id)));
+    if (res.some((r) => r.error)) { toast("L'ordre n'a pas pu être enregistré.", 'err'); softReload(); }
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+});
 
 /* ---------- membres ---------- */
 function renderMembers() {
@@ -202,11 +244,12 @@ function bindFriends(root) {
 /* ---------- cadrage d'une photo, d'un GIF ou d'une vidéo ---------- */
 function cropModal(file, shape) {
   return new Promise((res) => {
-    const url = URL.createObjectURL(file), isV = file.type.startsWith('video/'); let x = 50, y = 50, z = 1, done = false;
+    const existing = !(file instanceof Blob), url = existing ? file.url : URL.createObjectURL(file), isV = existing ? !!file.video : file.type.startsWith('video/');
+    let x = existing ? file.crop.x : 50, y = existing ? file.crop.y : 50, z = existing ? file.crop.z : 1, done = false;
     const m = openModal({
-      title: shape === 'banner' ? 'Cadrer la bannière' : 'Cadrer la photo', width: 470,
+      title: shape === 'banner' ? 'Cadrer la bannière' : shape === 'wide' ? 'Cadrer le fond' : 'Cadrer la photo', width: 470,
       body: `<div class="crop ${shape}" id="cropBox">${isV ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="" draggable="false">`}</div>
-        <div class="set-row" style="border:0;padding-bottom:2px"><b style="font-size:13.5px">Zoom</b><input type="range" id="cropZ" min="1" max="3" step="0.01" value="1" style="flex:1;width:auto"></div>
+        <div class="set-row" style="border:0;padding-bottom:2px"><b style="font-size:13.5px">Zoom</b><input type="range" id="cropZ" min="1" max="3" step="0.01" value="${z}" style="flex:1;width:auto"></div>
         <p class="hint" style="margin:0;text-align:center;font-size:12.5px">Fais glisser pour placer, molette ou curseur pour zoomer.</p>`,
       foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="cropOk">Valider le cadrage</button>',
       onMount(w, close) {
@@ -221,8 +264,32 @@ function cropModal(file, shape) {
         $('#cropOk', w).onclick = () => { done = true; close(); res({ x: Math.round(x), y: Math.round(y), z: +z.toFixed(2) }); };
       },
     });
-    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); URL.revokeObjectURL(url); if (!done) res(null); } }); obs.observe($('#modalHost'), { childList: true });
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!existing) URL.revokeObjectURL(url); if (!done) res(null); } }); obs.observe($('#modalHost'), { childList: true });
   });
+}
+/* choisir un fichier, le cadrer, l'envoyer : renvoie l'adresse prête à enregistrer */
+async function pickMedia(input, shape) {
+  const f = input.files[0]; input.value = ''; if (!f) return null;
+  const isV = f.type.startsWith('video/'); if (!isV && !f.type.startsWith('image/')) { toast('Choisis une image, un GIF ou une vidéo.', 'err'); return null; }
+  if (f.size > MAX_FILE) { toast('Fichier trop lourd (50 Mo maximum).', 'err'); return null; }
+  const crop = await cropModal(f, shape); if (!crop) return null;
+  const t = el('<div class="toast">Envoi en cours… 0 %</div>'); $('#toasts').append(t);
+  try {
+    const file = isV || f.type === 'image/gif' ? f : await slimImage(f);
+    const poster = isV ? await videoPoster(f) : null, posterUrl = poster ? await uploadFile(poster) : '';
+    const url = await uploadFile(file, (p) => { t.textContent = `Envoi en cours… ${Math.round(p * 100)} %`; });
+    t.remove(); Sound.play('pop'); return mediaTag(url, crop, posterUrl);
+  } catch (_) { t.remove(); toast("L'envoi a échoué. Vérifie ta connexion et réessaie.", 'err'); return null; }
+}
+/* menu sur une image déjà en place : changer, recadrer, supprimer */
+function mediaMenu(anchor, url, shape, { change, set }) {
+  if (!url || !mediaParts(url)) return change();
+  const p = openPop(anchor, `<button class="mi" data-a="change">${icon('edit')}Changer</button><button class="mi" data-a="crop">${icon('screen')}Recadrer</button><button class="mi danger" data-a="del">${icon('trash')}Supprimer</button>`);
+  p.onclick = async (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; closePops();
+    if (a === 'change') return change(); if (a === 'del') { Sound.play('off'); return set(null); }
+    const m = mediaParts(url), crop = await cropModal({ url: m.src, video: m.video, crop: m }, shape); if (crop) set(mediaTag(m.src, crop, m.poster));
+  };
 }
 
 /* ---------- réglages perso ---------- */
@@ -265,23 +332,14 @@ function settingsModal() {
         S.prefs.notif = !S.prefs.notif; b.classList.toggle('on', S.prefs.notif); savePrefs(); Sound.play('on');
       };
       let bannerUrl = me.banner_url;
-      const pick = async (input, shape) => {
-        const f = input.files[0]; input.value = ''; if (!f) return null;
-        const isV = f.type.startsWith('video/'); if (!isV && !f.type.startsWith('image/')) { toast('Choisis une image, un GIF ou une vidéo.', 'err'); return null; }
-        if (f.size > MAX_FILE) { toast('Fichier trop lourd (50 Mo maximum).', 'err'); return null; }
-        const crop = await cropModal(f, shape); if (!crop) return null;
-        const t = el('<div class="toast">Envoi en cours… 0 %</div>'); $('#toasts').append(t);
-        try {
-          const file = isV || f.type === 'image/gif' ? f : await slimImage(f);
-          const poster = isV ? await videoPoster(f) : null, posterUrl = poster ? await uploadFile(poster) : '';
-          const url = await uploadFile(file, (p) => { t.textContent = `Envoi en cours… ${Math.round(p * 100)} %`; });
-          t.remove(); Sound.play('pop'); return mediaTag(url, crop, posterUrl);
-        } catch (_) { t.remove(); toast("L'envoi a échoué. Vérifie ta connexion et réessaie.", 'err'); return null; }
-      };
+      const paintAv = () => { $('#setAvBox', w).innerHTML = avatar({ ...me, avatar_url: avatarUrl }, 92); };
+      const paintBanner = () => { const box = $('#setBannerBox', w); box.querySelector('.av-m')?.remove(); if (bannerUrl) box.insertAdjacentHTML('afterbegin', `<span class="av-m">${mediaHTML(bannerUrl)}</span>`); };
       $('#setAvatarBtn', w).onclick = () => $('#setAvatar', w).click();
-      $('#setBannerBtn', w).onclick = () => $('#setBanner', w).click();
-      $('#setAvatar', w).onchange = async (e) => { const u = await pick(e.target, 'round'); if (!u) return; avatarUrl = u; $('#setAvBox', w).innerHTML = avatar({ ...me, avatar_url: u }, 92); };
-      $('#setBanner', w).onchange = async (e) => { const u = await pick(e.target, 'banner'); if (!u) return; bannerUrl = u; const box = $('#setBannerBox', w); box.querySelector('.av-m')?.remove(); box.insertAdjacentHTML('afterbegin', `<span class="av-m">${mediaHTML(u)}</span>`); };
+      $('#setBannerBtn', w).onclick = (e) => { e.stopPropagation(); $('#setBanner', w).click(); };
+      $('#setAvBox', w).onclick = (e) => mediaMenu(e.currentTarget, avatarUrl, 'round', { change: () => $('#setAvatar', w).click(), set: (u) => { avatarUrl = u; paintAv(); } });
+      $('#setBannerBox', w).onclick = (e) => { if (e.target.closest('button,input')) return; mediaMenu(e.currentTarget, bannerUrl, 'banner', { change: () => $('#setBanner', w).click(), set: (u) => { bannerUrl = u; paintBanner(); } }); };
+      $('#setAvatar', w).onchange = async (e) => { const u = await pickMedia(e.target, 'round'); if (u) { avatarUrl = u; paintAv(); } };
+      $('#setBanner', w).onchange = async (e) => { const u = await pickMedia(e.target, 'banner'); if (u) { bannerUrl = u; paintBanner(); } };
       $('#setOut', w).onclick = signOut;
       $('#setSave', w).onclick = async () => {
         const display_name = $('#setName', w).value.trim() || me.username;
@@ -347,7 +405,7 @@ function channelModal(chan, kind = 'text') {
 }
 function serverSettingsModal(sid) {
   const s = serverOf(sid); if (!s) return; const admin = isAdmin(sid), owner = isOwner(sid);
-  let tab = 'general';
+  let tab = 'general', iconUrl = s.icon_url, bgUrl = s.bg_url;
   const body = () => {
     const roles = S.roles.filter((r) => r.server_id === sid), mem = S.members.filter((m) => m.server_id === sid);
     if (tab === 'roles') return `<p class="hint">Un rôle donne une couleur au pseudo et des droits. Clique sur un droit pour l'activer.</p>
@@ -358,8 +416,9 @@ function serverSettingsModal(sid) {
     if (tab === 'members') return mem.map((m) => { const p = prof(m.user_id); return `<div class="set-row" data-member="${p.id}">${avatar(p, 38)}<div class="grow"><b>${esc(p.display_name)}</b><small>${p.id === s.owner_id ? 'Propriétaire' : '@' + esc(p.username)}</small></div>
       <select style="width:150px;height:36px" ${admin ? '' : 'disabled'}><option value="">Sans rôle</option>${roles.map((r) => `<option value="${r.id}" ${m.role_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
       ${admin && p.id !== s.owner_id && p.id !== uid() ? `<button class="icon-btn" data-kick title="Retirer du serveur">${icon('x')}</button>` : ''}</div>`; }).join('');
-    return `<div class="av-edit"><label title="Changer l'icône"><span class="av" style="--s:76px;border-radius:24px;overflow:hidden" id="srvIcon">${s.icon_url ? `<img src="${esc(s.icon_url)}" style="border-radius:0" alt="">` : esc(s.name.slice(0, 2).toUpperCase())}</span>${admin ? '<input type="file" accept="image/*" hidden id="srvIconIn">' : ''}</label>
+    return `<div class="av-edit"><span class="av" style="--s:76px;border-radius:24px;cursor:${admin ? 'pointer' : 'default'}" id="srvIcon" title="Icône du serveur">${iconUrl ? `<span class="av-m">${mediaHTML(iconUrl)}</span>` : esc(s.name.slice(0, 2).toUpperCase())}</span>${admin ? '<input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvIconIn">' : ''}
       <label class="field" style="flex:1;margin:0"><span>Nom du serveur</span><input id="srvRename" maxlength="40" value="${esc(s.name)}" ${admin ? '' : 'disabled'}></label></div>
+      ${admin ? `<div class="field"><span>Fond du serveur · remplace l'ambiance quand on est dans ce serveur</span><div class="set-banner srv-bg" id="srvBgBox" style="--c:#2a2d3c;margin:0;height:104px">${bgUrl ? `<span class="av-m">${mediaHTML(bgUrl)}</span>` : ''}<button class="btn sm" id="srvBgBtn">${bgUrl ? 'Changer le fond' : 'Choisir un fond'}</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="srvBgIn"></div></div>` : ''}
       <div class="field"><span>Code pour inviter ton ami sur ce serveur</span><div class="codebox"><span>${esc(s.invite_code)}</span><button class="btn sm" id="srvCopy">${icon('copy')}Copier</button></div></div>
       <div style="display:flex;gap:8px;margin-top:20px">${admin ? '<button class="btn primary" id="srvSave">Enregistrer</button>' : ''}<span style="flex:1"></span>
       ${owner ? '<button class="btn danger" id="srvDelete">Supprimer le serveur</button>' : '<button class="btn danger" id="srvLeave">Quitter le serveur</button>'}</div>`;
@@ -368,15 +427,17 @@ function serverSettingsModal(sid) {
     title: s.name, width: 560,
     body: `<div class="seg" style="--n:3" id="ssTabs"><button class="on" data-t="general">Général</button><button data-t="roles">Rôles</button><button data-t="members">Membres</button><i class="seg-pill"></i></div><div id="ssBody"></div>`,
     onMount(w, close) {
-      let iconUrl = s.icon_url;
       const paint = () => { $('#ssBody', w).innerHTML = body(); };
       const refresh = async () => { await loadAll(); paint(); renderMembers(); renderSide(); renderDock(); };
       paint();
       $('#ssTabs', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; $$('#ssTabs button', w).forEach((x, i) => { x.classList.toggle('on', x === b); if (x === b) $('#ssTabs', w).style.setProperty('--i', i); }); Sound.play('tick'); paint(); };
       w.addEventListener('click', async (e) => {
         const t = e.target;
+        if (admin && t.closest('#srvIcon')) return mediaMenu(t.closest('#srvIcon'), iconUrl, 'round', { change: () => $('#srvIconIn', w).click(), set: (u) => { iconUrl = u; paint(); } });
+        if (t.closest('#srvBgBtn')) return $('#srvBgIn', w).click();
+        if (t.closest('#srvBgBox') && !t.closest('input')) return mediaMenu(t.closest('#srvBgBox'), bgUrl, 'wide', { change: () => $('#srvBgIn', w).click(), set: (u) => { bgUrl = u; paint(); } });
         if (t.closest('#srvCopy')) { navigator.clipboard?.writeText(s.invite_code); toast('Code copié'); return Sound.play('pop'); }
-        if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }
+        if (t.closest('#srvSave')) { const { error } = await sb.from('alc_servers').update({ name: $('#srvRename', w).value.trim() || s.name, icon_url: iconUrl, bg_url: bgUrl }).eq('id', sid); if (error) return toast('Enregistrement impossible.', 'err'); Sound.play('success'); toast('Serveur enregistré'); close(); return softReload(); }
         if (t.closest('#srvDelete')) { if (!await confirmBox('Supprimer ce serveur ?', 'Tous les salons et messages seront effacés définitivement.', 'Supprimer')) return; await sb.from('alc_servers').delete().eq('id', sid); close(); await loadAll(); return goHome(); }
         if (t.closest('#srvLeave')) { if (!await confirmBox('Quitter ce serveur ?', 'Il te faudra le code pour revenir.', 'Quitter')) return; await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', uid()); close(); await loadAll(); return goHome(); }
         if (t.closest('#roleAdd')) { await sb.from('alc_roles').insert({ server_id: sid, name: 'Nouveau rôle', color: '#c79bff', position: 0 }); Sound.play('pop'); return refresh(); }
@@ -389,7 +450,8 @@ function serverSettingsModal(sid) {
       });
       w.addEventListener('change', async (e) => {
         const t = e.target, rr = t.closest('[data-role]'), mr = t.closest('[data-member]');
-        if (t.id === 'srvIconIn') { const f = t.files[0]; if (!f) return; try { iconUrl = await uploadFile(f); $('#srvIcon', w).innerHTML = `<img src="${esc(iconUrl)}" style="border-radius:0" alt="">`; } catch (_) { toast("L'icône n'a pas pu être envoyée.", 'err'); } return; }
+        if (t.id === 'srvIconIn') { const u = await pickMedia(t, 'round'); if (u) { iconUrl = u; paint(); } return; }
+        if (t.id === 'srvBgIn') { const u = await pickMedia(t, 'wide'); if (u) { bgUrl = u; paint(); } return; }
         if (rr && t.type === 'color') { await sb.from('alc_roles').update({ color: t.value }).eq('id', rr.dataset.role); return refresh(); }
         if (rr && t.classList.contains('rn')) { await sb.from('alc_roles').update({ name: t.value.trim() || 'Rôle' }).eq('id', rr.dataset.role); return refresh(); }
         if (mr && t.tagName === 'SELECT') { const { error } = await sb.from('alc_members').update({ role_id: t.value || null }).eq('server_id', sid).eq('user_id', mr.dataset.member); if (error) toast('Modification refusée.', 'err'); else Sound.play('pop'); return refresh(); }

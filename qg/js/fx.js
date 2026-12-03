@@ -144,7 +144,9 @@ const Wall = (() => {
   function setPhoto(id) {
     const el = document.querySelector('.wp-photo'); if (!el) return; const my = ++token;
     if (!id) { el.classList.remove('on'); return; }
-    const url = photoUrl(id, Math.min(3840, Math.max(1920, Math.ceil(innerWidth * (window.devicePixelRatio || 1) / 640) * 640)));
+    const custom = typeof id === 'object' ? id : null; if (custom) id = custom.src;
+    const url = custom ? custom.src : photoUrl(id, Math.min(3840, Math.max(1920, Math.ceil(innerWidth * (window.devicePixelRatio || 1) / 640) * 640)));
+    el.style.backgroundPosition = custom ? `${custom.x}% ${custom.y}%` : 'center';
     if (el.dataset.id === id) { el.classList.add('on'); return; }
     el.classList.remove('on'); const img = new Image();
     img.onload = () => { if (my !== token) return; el.style.backgroundImage = `url("${url}")`; el.dataset.id = id; requestAnimationFrame(() => el.classList.add('on')); };
@@ -155,16 +157,18 @@ const Wall = (() => {
   function setVideo(id) {
     const photo = document.querySelector('.wp-photo');
     if (!vbox) { vbox = document.createElement('div'); vbox.className = 'wp-video'; vids = [0, 1].map(() => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); vbox.append(v); return v; }); photo.after(vbox); }
-    const key = id ? id + (S.prefs.videoHD ? 'h' : 's') : null; if (key === vid) return; vid = key; clearInterval(vtimer);
+    const custom = id && typeof id === 'object' ? id : null;
+    const key = custom ? custom.src : id ? id + (S.prefs.videoHD ? 'h' : 's') : null; if (key === vid) return; vid = key; clearInterval(vtimer);
     vids.forEach((v) => { v.classList.remove('on'); v.pause(); });
     if (!id) { vbox.classList.remove('on'); setTimeout(() => { if (!vid) vids.forEach((v) => { v.removeAttribute('src'); v.load(); }); }, 1500); return; }
-    const my = ++token, poster = videoUrl(id, 'thumb-1080-0.jpg'), src = videoUrl(id, (S.prefs.videoHD ? '1080' : '720') + '.mp4');
-    photo.style.backgroundImage = `url("${poster}")`; photo.dataset.id = 'v' + id; photo.classList.add('on'); vbox.classList.add('on');
+    const my = ++token, poster = custom ? custom.poster : videoUrl(id, 'thumb-1080-0.jpg'), src = custom ? custom.src : videoUrl(id, (S.prefs.videoHD ? '1080' : '720') + '.mp4');
+    vids.forEach((v) => { v.style.objectPosition = custom ? `${custom.x}% ${custom.y}%` : ''; });
+    photo.style.backgroundImage = poster ? `url("${poster}")` : 'none'; photo.style.backgroundPosition = custom ? `${custom.x}% ${custom.y}%` : 'center'; photo.dataset.id = 'v' + key; photo.classList.add('on'); vbox.classList.add('on');
     if (still.matches) return;
     vcur = 0; const a = vids[0]; const begin = () => { if (my === token) vids.forEach((v) => { v.src = src; }); };
     if (performance.now() < 4000) setTimeout(begin, 1800); else begin();
     a.oncanplay = () => { if (my !== token) return; a.oncanplay = null; a.play().then(() => a.classList.add('on')).catch(() => {}); };
-    a.onerror = () => { if (my === token && S.prefs.videoHD) { vids.forEach((v) => { v.src = videoUrl(id, '720.mp4'); }); } };
+    a.onerror = () => { if (my === token && S.prefs.videoHD && !custom) { vids.forEach((v) => { v.src = videoUrl(id, '720.mp4'); }); } };
     vtimer = setInterval(() => {
       const cur = vids[vcur], nxt = vids[1 - vcur]; if (!cur.duration || document.hidden) return;
       if (cur.duration - cur.currentTime < 1.6 && nxt.paused) { nxt.currentTime = 0; nxt.play().then(() => { nxt.classList.add('on'); cur.classList.remove('on'); vcur = 1 - vcur; setTimeout(() => cur.pause(), 1700); }).catch(() => {}); }
@@ -205,6 +209,6 @@ const Wall = (() => {
     on = !!on && !still.matches; if (on === dropsOn) return; dropsOn = on; clearInterval(dtimer);
     if (on) dtimer = setInterval(dropStep, 33); else document.querySelectorAll('.pane-fx').forEach((c) => c.remove());
   }
-  return { set(theme) { setDrops(theme.drops); if (theme.kind === 'video') { ++token; setVideo(theme.vid); } else { setVideo(null); setPhoto(theme.kind === 'photo' ? theme.img : null); } setFx(theme.fx || null); } };
+  return { set(theme) { setDrops(theme.drops); if (theme.kind === 'video') { ++token; setVideo(theme.custom || theme.vid); } else { setVideo(null); setPhoto(theme.kind === 'photo' ? (theme.custom || theme.img) : null); } setFx(theme.fx || null); } };
 })();
 applyPrefs();

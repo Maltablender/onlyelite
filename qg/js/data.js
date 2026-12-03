@@ -69,6 +69,7 @@ function markRead(conv) {
 const friendsOf = () => S.friendships.filter((f) => f.status === 'accepted').map((f) => prof(f.requester === uid() ? f.addressee : f.requester));
 const dmOther = (dm) => prof(dm.user_a === uid() ? dm.user_b : dm.user_a);
 const dmWith = (other) => S.dms.find((d) => (d.user_a === other && d.user_b === uid()) || (d.user_b === other && d.user_a === uid()));
+const notesDm = () => S.dms.find((d) => d.user_a === uid() && d.user_b === uid());
 const serverOf = (id) => S.servers.find((s) => s.id === id);
 const channelOf = (id) => S.channels.find((c) => c.id === id);
 const memberOf = (sid, u = uid()) => S.members.find((m) => m.server_id === sid && m.user_id === u);

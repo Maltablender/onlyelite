@@ -274,7 +274,7 @@ function renderStage() {
 
 /* ---------- appels privés : sonnerie ---------- */
 async function startDmCall(video = false) {
-  const v = S.view; if (v.type !== 'dm') return; const dm = S.dms.find((d) => d.id === v.id); if (!dm) return; const o = dmOther(dm);
+  const v = S.view; if (v.type !== 'dm') return; const dm = S.dms.find((d) => d.id === v.id); if (!dm || dm.user_a === dm.user_b) return; const o = dmOther(dm);
   if (S.call?.id === dm.id) return;
   const ok = await joinCall(dm.id, { kind: 'dm', title: o.display_name, other: o.id, video }); if (!ok) return;
   const c = S.call; if (c.peers.size) return;           // l'autre était déjà dans l'appel

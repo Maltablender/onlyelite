@@ -462,6 +462,13 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .crop.banner{width:100%;aspect-ratio:3/1;border-radius:16px}
 .crop>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 
+.row.dragging{z-index:5;background:var(--glass-3);box-shadow:0 14px 30px -12px rgba(0,0,0,.7),0 0 0 1px var(--line-2);cursor:grabbing;transition:box-shadow .2s,background .2s}
+.side.sorting .row:not(.dragging){transition:transform .22s var(--ease)}
+.side.sorting{user-select:none}
+#setAvBox,#setBannerBox,#srvBgBox{cursor:pointer}
+#setAvBox .av,#srvIcon{transition:filter .2s,transform .25s var(--spring)} #setAvBox:hover .av,#srvIcon:hover{filter:brightness(1.12);transform:scale(1.03)}
+.crop.wide{width:100%;aspect-ratio:16/9;border-radius:16px}
+
 /* ---------- micro-animations ---------- */
 .btn,.cc,.send,.icon-btn,.chip,.rx{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 62%);pointer-events:none;transform:scale(0);animation:rip .6s var(--ease) forwards;z-index:0}

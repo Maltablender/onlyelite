@@ -218,7 +218,10 @@ document.addEventListener('pointermove', (e) => {
 }, { passive: true });
 
 function applyPrefs() {
-  const de = document.documentElement, key = THEMES[S.prefs.theme] ? S.prefs.theme : 'aurore', t = THEMES[key];
+  const de = document.documentElement, key = THEMES[S.prefs.theme] ? S.prefs.theme : 'aurore'; let t = THEMES[key];
+  /* un serveur peut avoir son propre fond : il remplace l'ambiance tant qu'on est dans ce serveur */
+  const srv = S.view && S.view.serverId ? S.servers.find((x) => x.id === S.view.serverId) : null, cm = srv && srv.bg_url ? mediaParts(srv.bg_url) : null;
+  if (cm) t = { name: 'Serveur', kind: cm.video ? 'video' : 'photo', custom: cm, bg: '#0b0d12' };
   de.dataset.motion = S.prefs.motion === false ? 'off' : 'on'; de.dataset.theme = key; de.dataset.kind = t.kind === 'video' ? 'photo' : t.kind; de.dataset.look = t.look || 'verre';
   ['bg', 'b1', 'b2', 'b3'].forEach((v) => (t[v] ? de.style.setProperty('--' + v, t[v]) : de.style.removeProperty('--' + v)));
   $('meta[name=theme-color]')?.setAttribute('content', t.bg || getComputedStyle(de).getPropertyValue('--bg').trim() || '#0d1020');
@@ -243,7 +246,7 @@ function syncChrome(key, t) {
     if (S.prefs.theme !== key) return;
     send(mixHex(avg(g.getImageData(0, 0, 32, 2).data), '#040806', t.look === 'immersif' ? 0.1 : 0.13)); tint(avg(g.getImageData(0, 0, 32, 20).data));
   } catch (_) { /* image protégée : on garde la couleur de base */ } };
-  im.src = photoUrl(t.img, 64);
+  im.src = t.custom ? t.custom.src : photoUrl(t.img, 64);
 }
 function savePrefs() { store.set('prefs', S.prefs); applyPrefs(); }
 Object.assign(S.prefs, store.get('prefs', {}));
