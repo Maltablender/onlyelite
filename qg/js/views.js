@@ -115,7 +115,7 @@ $('#members').addEventListener('click', (e) => { const r = e.target.closest('[da
 
 function profileCard(id, anchor) {
   const p = prof(id), me = id === uid(), friend = friendsOf().some((f) => f.id === id);
-  const pop = openPop(anchor, `<div class="card-banner" style="--c:${safeColor(p.accent)}"></div>${avatar(p, 68, true)}
+  const pop = openPop(anchor, `<div class="card-banner" style="--c:${safeColor(p.accent)}">${p.banner_url ? `<span class="av-m">${mediaHTML(p.banner_url)}</span>` : ''}</div>${avatar(p, 68, true)}
     <div class="card-info"><b>${esc(p.display_name)}</b><span>@${esc(p.username)} · <span data-status="${p.id}">${S.online.has(p.id) ? 'En ligne' : 'Hors ligne'}</span></span>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
     <div style="display:flex;gap:8px;margin-top:14px">${me ? '<button class="btn sm" data-a="edit">Modifier mon profil</button>' : friend ? `<button class="btn sm primary" data-a="msg">${icon('chat')}Message</button><button class="btn sm" data-a="call">${icon('phone')}Appeler</button>` : '<button class="btn sm primary" data-a="add">Ajouter en ami</button>'}</div></div>`, { cls: 'card-pop', align: 'right' });
@@ -172,14 +172,42 @@ function bindFriends(root) {
   };
 }
 
+/* ---------- cadrage d'une photo, d'un GIF ou d'une vidéo ---------- */
+function cropModal(file, shape) {
+  return new Promise((res) => {
+    const url = URL.createObjectURL(file), isV = file.type.startsWith('video/'); let x = 50, y = 50, z = 1, done = false;
+    const m = openModal({
+      title: shape === 'banner' ? 'Cadrer la bannière' : 'Cadrer la photo', width: 470,
+      body: `<div class="crop ${shape}" id="cropBox">${isV ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="" draggable="false">`}</div>
+        <div class="set-row" style="border:0;padding-bottom:2px"><b style="font-size:13.5px">Zoom</b><input type="range" id="cropZ" min="1" max="3" step="0.01" value="1" style="flex:1;width:auto"></div>
+        <p class="hint" style="margin:0;text-align:center;font-size:12.5px">Fais glisser pour placer, molette ou curseur pour zoomer.</p>`,
+      foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="cropOk">Valider le cadrage</button>',
+      onMount(w, close) {
+        const box = $('#cropBox', w), md = box.firstElementChild, zr = $('#cropZ', w), cl = (v) => Math.min(100, Math.max(0, v));
+        const paint = () => { md.style.objectPosition = `${x}% ${y}%`; md.style.transformOrigin = `${x}% ${y}%`; md.style.transform = `scale(${z})`; }; paint();
+        let drag = null;
+        box.onpointerdown = (e) => { drag = { px: e.clientX, py: e.clientY, x, y }; box.setPointerCapture(e.pointerId); box.classList.add('grab'); };
+        box.onpointermove = (e) => { if (!drag) return; const r = box.getBoundingClientRect(); x = cl(drag.x - ((e.clientX - drag.px) / r.width) * 130 / z); y = cl(drag.y - ((e.clientY - drag.py) / r.height) * 130 / z); paint(); };
+        box.onpointerup = box.onpointercancel = () => { drag = null; box.classList.remove('grab'); };
+        box.onwheel = (e) => { e.preventDefault(); z = Math.min(3, Math.max(1, z - e.deltaY * 0.0015)); zr.value = z; paint(); };
+        zr.oninput = () => { z = +zr.value; paint(); };
+        $('#cropOk', w).onclick = () => { done = true; close(); res({ x: Math.round(x), y: Math.round(y), z: +z.toFixed(2) }); };
+      },
+    });
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); URL.revokeObjectURL(url); if (!done) res(null); } }); obs.observe($('#modalHost'), { childList: true });
+  });
+}
+
 /* ---------- réglages perso ---------- */
 function settingsModal() {
   const me = S.me;
   const m = openModal({
     title: 'Réglages', width: 520,
-    body: `<div class="av-edit"><label title="Changer la photo">${avatar(me, 84)}<input type="file" accept="image/*" hidden id="setAvatar"></label>
+    body: `<div class="set-banner" id="setBannerBox" style="--c:${safeColor(me.accent)}">${me.banner_url ? `<span class="av-m">${mediaHTML(me.banner_url)}</span>` : ''}<button class="btn sm" id="setBannerBtn">Changer la bannière</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="setBanner"></div>
+      <div class="av-edit under"><span id="setAvBox">${avatar(me, 92)}</span>
         <div><b style="font-size:18px">${esc(me.display_name)}</b><div style="color:var(--ink-3);font-size:13px">@${esc(me.username)}</div>
-        <button class="btn sm" style="margin-top:8px" onclick="document.getElementById('setAvatar').click()">Changer la photo</button></div></div>
+        <button class="btn sm" style="margin-top:8px" id="setAvatarBtn">Changer la photo</button><input type="file" accept="image/*,video/mp4,video/webm" hidden id="setAvatar"></div></div>
+      <p class="hint" style="font-size:12.5px;margin:-6px 0 14px">Photo, GIF ou courte vidéo, pour la photo comme pour la bannière (50 Mo maximum). Tu choisis ensuite le cadrage.</p>
       <label class="field"><span>Nom affiché</span><input id="setName" maxlength="32" value="${esc(me.display_name)}"></label>
       <label class="field"><span>À propos</span><textarea id="setBio" rows="2" maxlength="190" placeholder="Quelques mots sur toi">${esc(me.bio)}</textarea></label>
       <div class="field"><span>Ta couleur</span><div class="swatches" id="setAccent">${ACCENTS.map((c) => `<button class="sw ${me.accent === c ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
@@ -209,14 +237,28 @@ function settingsModal() {
         if (!S.prefs.notif) { if (!('Notification' in window)) return toast('Ce navigateur ne gère pas les notifications.', 'err'); const p = await Notification.requestPermission(); if (p !== 'granted') return toast('Notifications bloquées par le navigateur.', 'err'); }
         S.prefs.notif = !S.prefs.notif; b.classList.toggle('on', S.prefs.notif); savePrefs(); Sound.play('on');
       };
-      $('#setAvatar', w).onchange = async (e) => {
-        const f = e.target.files[0]; if (!f) return; if (f.size > 8 * 1048576) return toast('Photo trop lourde (8 Mo maximum).', 'err');
-        try { avatarUrl = await uploadFile(f); $('.av-edit .av', w).innerHTML = `<img src="${esc(avatarUrl)}" alt="">`; Sound.play('pop'); } catch (_) { toast("La photo n'a pas pu être envoyée.", 'err'); }
+      let bannerUrl = me.banner_url;
+      const pick = async (input, shape) => {
+        const f = input.files[0]; input.value = ''; if (!f) return null;
+        const isV = f.type.startsWith('video/'); if (!isV && !f.type.startsWith('image/')) { toast('Choisis une image, un GIF ou une vidéo.', 'err'); return null; }
+        if (f.size > MAX_FILE) { toast('Fichier trop lourd (50 Mo maximum).', 'err'); return null; }
+        const crop = await cropModal(f, shape); if (!crop) return null;
+        const t = el('<div class="toast">Envoi en cours… 0 %</div>'); $('#toasts').append(t);
+        try {
+          const file = isV || f.type === 'image/gif' ? f : await slimImage(f);
+          const poster = isV ? await videoPoster(f) : null, posterUrl = poster ? await uploadFile(poster) : '';
+          const url = await uploadFile(file, (p) => { t.textContent = `Envoi en cours… ${Math.round(p * 100)} %`; });
+          t.remove(); Sound.play('pop'); return mediaTag(url, crop, posterUrl);
+        } catch (_) { t.remove(); toast("L'envoi a échoué. Vérifie ta connexion et réessaie.", 'err'); return null; }
       };
+      $('#setAvatarBtn', w).onclick = () => $('#setAvatar', w).click();
+      $('#setBannerBtn', w).onclick = () => $('#setBanner', w).click();
+      $('#setAvatar', w).onchange = async (e) => { const u = await pick(e.target, 'round'); if (!u) return; avatarUrl = u; $('#setAvBox', w).innerHTML = avatar({ ...me, avatar_url: u }, 92); };
+      $('#setBanner', w).onchange = async (e) => { const u = await pick(e.target, 'banner'); if (!u) return; bannerUrl = u; const box = $('#setBannerBox', w); box.querySelector('.av-m')?.remove(); box.insertAdjacentHTML('afterbegin', `<span class="av-m">${mediaHTML(u)}</span>`); };
       $('#setOut', w).onclick = signOut;
       $('#setSave', w).onclick = async () => {
         const display_name = $('#setName', w).value.trim() || me.username;
-        const { error } = await sb.from('alc_profiles').update({ display_name, bio: $('#setBio', w).value.trim(), accent, avatar_url: avatarUrl }).eq('id', uid());
+        const { error } = await sb.from('alc_profiles').update({ display_name, bio: $('#setBio', w).value.trim(), accent, avatar_url: avatarUrl, banner_url: bannerUrl }).eq('id', uid());
         if (error) return toast('Enregistrement impossible.', 'err');
         Sound.play('success'); toast('Profil enregistré'); close(); softReload();
       };

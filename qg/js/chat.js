@@ -80,7 +80,7 @@ function msgHTML(m, prev, fresh = false) {
   const atts = (m.attachments || []).length ? `<div class="atts">${m.attachments.map(attHTML).join('')}</div>` : '';
   const embeds = (m.embeds || []).map(embedHTML).join('');
   return `<article class="msg ${head ? 'head' : ''} ${fresh ? 'fresh' : ''}" data-id="${m.id}">
-    ${head ? avatar(p, 40) : `<span class="gutter">${fmtTime(m.created_at)}</span>`}
+    ${head ? avatar(p, 40, false, false) : `<span class="gutter">${fmtTime(m.created_at)}</span>`}
     <div class="msg-body">${reply}${head ? `<div class="msg-top"><span class="msg-author" data-card="${p.id}" style="color:${safeColor(role?.color, '#f4f2fa')}">${esc(p.display_name)}</span>${role ? `<span class="role-tag" style="--rc:${safeColor(role.color, '#9aa4b8')}">${esc(role.name)}</span>` : ''}<time>${fmtTime(m.created_at)}</time></div>` : ''}
       ${text}${atts}${embeds}<div class="rxs">${rxHTML(m)}</div></div>
     <div class="msg-tools"><button data-quick="👍">👍</button><button data-quick="❤️">❤️</button><button data-quick="😂">😂</button>

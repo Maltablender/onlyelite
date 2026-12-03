@@ -75,9 +75,24 @@ const icon = (n) => (OFF_OF[n]
   ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="cut-${n}"><rect width="24" height="24" fill="#fff"/><path d="M4.500 3.500l16 16" stroke="#000" stroke-width="5" stroke-linecap="round"/></mask></defs><g mask="url(#cut-${n})">${ICONS[OFF_OF[n]]}</g><path d="M4.200 4.200l15.600 15.600"/></svg>`
   : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`);
 
-function avatar(p, size = 36, withDot = false) {
-  const c = safeColor(p.accent);
-  const inner = p.avatar_url && safeUrl(p.avatar_url) ? `<img src="${esc(p.avatar_url)}" alt="" loading="lazy">` : esc((p.display_name || '?').trim().charAt(0).toUpperCase());
+/* photo, GIF ou vidéo de profil / bannière : l'adresse porte le cadrage (#c=x,y,zoom) et, pour une vidéo, son image fixe (&p=) */
+function mediaParts(url) {
+  const u = safeUrl(url); if (!u) return null; const i = u.indexOf('#'), base = i < 0 ? u : u.slice(0, i), q = new URLSearchParams(i < 0 ? '' : u.slice(i + 1));
+  const c = (q.get('c') || '50,50,1').split(',').map(Number), n = (v, d, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+  return { src: base, video: /\.(mp4|webm|mov|m4v)$/i.test(base.split('?')[0]), x: n(c[0], 50, 0, 100), y: n(c[1], 50, 0, 100), z: n(c[2], 1, 1, 4), poster: safeUrl(q.get('p') || '') };
+}
+function mediaHTML(url, live = true) {
+  const m = mediaParts(url); if (!m) return ''; const st = `object-position:${m.x}% ${m.y}%;transform:scale(${m.z});transform-origin:${m.x}% ${m.y}%`;
+  if (m.video && (live || !m.poster)) return `<video src="${esc(m.src)}"${m.poster ? ` poster="${esc(m.poster)}"` : ''} autoplay loop muted playsinline disablepictureinpicture style="${st}"></video>`;
+  return `<img src="${esc(m.video ? m.poster : m.src)}" alt="" loading="lazy" style="${st}">`;
+}
+const mediaTag = (base, crop, poster) => `${base}#c=${crop.x},${crop.y},${crop.z}${poster ? '&p=' + encodeURIComponent(poster) : ''}`;
+/* toutes les copies d'une même vidéo de profil restent calées sur la même horloge : pas de saut quand un panneau se redessine */
+document.addEventListener('loadedmetadata', (e) => { const v = e.target; if (v.matches?.('.av-m video') && v.duration > 1) { try { v.currentTime = (Date.now() / 1000) % v.duration; } catch (_) { /* lecture simple */ } } }, true);
+
+function avatar(p, size = 36, withDot = false, live = true) {
+  const c = safeColor(p.accent), media = p.avatar_url ? mediaHTML(p.avatar_url, live) : '';
+  const inner = media ? `<span class="av-m">${media}</span>` : esc((p.display_name || '?').trim().charAt(0).toUpperCase());
   const dot = withDot ? `<i class="dot ${S.online.has(p.id) ? 'on' : ''}"></i>` : '';
   return `<span class="av" style="--s:${size}px;--c:${c}" data-uid="${esc(p.id)}">${inner}${dot}</span>`;
 }

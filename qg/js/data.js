@@ -164,6 +164,17 @@ async function slimImage(file) {
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
   } catch (_) { return file; }
 }
+/* image fixe tirée d'une vidéo (affichée dans les listes de messages) */
+function videoPoster(file) {
+  return new Promise((res) => {
+    const v = document.createElement('video'), u = URL.createObjectURL(file); let done = false;
+    const end = (out) => { if (done) return; done = true; URL.revokeObjectURL(u); res(out); };
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+    v.onloadeddata = () => { try { v.currentTime = Math.min(0.4, (v.duration || 1) / 2); } catch (_) { end(null); } };
+    v.onseeked = () => { try { const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob((b) => end(b ? new File([b], 'apercu.jpg', { type: 'image/jpeg' }) : null), 'image/jpeg', 0.84); } catch (_) { end(null); } };
+    v.onerror = () => end(null); setTimeout(() => end(null), 9000);
+  });
+}
 function imageSize(file) {
   return new Promise((res) => {
     if (!file.type.startsWith('image/')) return res({});
