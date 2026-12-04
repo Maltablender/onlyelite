@@ -254,7 +254,8 @@ async function sendMessage() {
     }
   } catch (_) { sendMessage.busy = false; refreshSend(); return toast("L'envoi du fichier a échoué. Vérifie ta connexion et réessaie.", 'err'); }
   const row = { author_id: uid(), content, attachments, reply_to: reply?.id || null, [type === 'dm' ? 'dm_id' : 'channel_id']: conv };
-  const { data, error } = await sb.from('alc_messages').insert(row).select().single();
+  let data = null, error = null;
+  try { ({ data, error } = await sb.from('alc_messages').insert(row).select().single()); } catch (err) { error = err || true; }   /* une coupure réseau ne doit jamais bloquer les envois suivants */
   sendMessage.busy = false;
   if (error) { refreshSend(); return toast("Le message n'est pas parti.", 'err'); }
   files.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
@@ -284,7 +285,6 @@ function bindComposer() {
   const ta = $('#composerInput'); if (!ta) return;
   ta.addEventListener('input', () => { autosize(ta); refreshSend(); if (ta.value) sendTyping(); });
   ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
     if (e.key === 'ArrowUp' && !ta.value) { const last = [...S.messages].reverse().find((m) => m.author_id === uid() && m.content); if (last) { e.preventDefault(); startEdit(last.id); } }
     if (e.key === 'Escape' && S.replyTo) { S.replyTo = null; renderReplyBar(); }
   });
@@ -383,4 +383,29 @@ document.addEventListener('keydown', (e) => {
   if (!paste && (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1)) return;
   if (e.key === ' ' && a && a !== document.body && /^(BUTTON|A|SUMMARY)$/.test(a.tagName)) return;
   ta.focus({ preventScroll: true }); const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (_) { /* champ non sélectionnable */ }
+});
+
+/* Entrée envoie le message. Posé une fois pour toute la page (et non sur la zone d'écriture elle-même) : l'envoi marche
+   quelle que soit la façon dont la zone a été affichée, avec la touche Entrée du pavé numérique, et avec les claviers de téléphone. */
+let shiftEnterAt = 0;
+document.addEventListener('keydown', (e) => {
+  if (e.target?.id !== 'composerInput') return;
+  const enter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.keyCode === 13;
+  if (!enter) return;
+  if (e.shiftKey) { shiftEnterAt = Date.now(); return; }                    /* Maj+Entrée : retour à la ligne */
+  if (e.isComposing && e.keyCode === 229) return;                           /* saisie assistée en cours : traité juste en dessous */
+  e.preventDefault(); sendMessage();
+}, true);
+document.addEventListener('beforeinput', (e) => {
+  if (e.target?.id !== 'composerInput' || (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph')) return;
+  if (Date.now() - shiftEnterAt < 400) return;
+  e.preventDefault(); sendMessage();
+}, true);
+
+/* Dans une fenêtre (nouveau salon, code d'accès, mot de passe…), Entrée dans un champ valide comme le bouton principal. */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target; if (!t || t.tagName !== 'INPUT' || /^(checkbox|radio|file|range|button|submit)$/.test(t.type)) return;
+  const b = t.closest('.modal')?.querySelector('.modal-foot .btn.primary:not([disabled])'); if (!b) return;
+  e.preventDefault(); b.click();
 });
