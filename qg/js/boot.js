@@ -103,3 +103,43 @@
   const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (_) { /* non géré par ce téléphone */ } };
   lock(); document.addEventListener('visibilitychange', () => { if (!document.hidden) lock(); });
 })();
+
+/* Téléphone : glisser le doigt vers la droite ouvre le panneau (conversations, ou salons du serveur où l'on se trouve) ;
+   le glisser vers la gauche le referme. Le panneau suit le doigt. */
+(function () {
+  const phone = () => matchMedia('(max-width:860px)').matches;
+  const shell = () => document.getElementById('shell');
+  const panels = () => [document.getElementById('dock'), document.getElementById('side')].filter(Boolean);
+  const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 6) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; };
+  let g = null;
+  const width = () => { const s = document.getElementById('side'); return s ? 80 + s.offsetWidth + 16 : 320; };
+  const free = () => panels().forEach((p) => { p.style.transition = ''; p.style.transform = ''; });
+  document.addEventListener('touchstart', (e) => {
+    g = null; const sh = shell(); if (!sh || !phone() || e.touches.length !== 1 || sh.hidden) return;
+    const t = e.target; if (!t.closest || t.closest('.modal-wrap, #lightbox, #popHost, #turn, input[type=range], .tiles, video')) return;
+    const open = sh.classList.contains('nav-open'); if (!open && scrollsX(t)) return;
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), open, on: false, dx: 0, w: width() };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!g) return; if (e.touches.length !== 1) { if (g.on) free(); g = null; return; }
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (!g.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }           /* geste vertical : on laisse défiler */
+      if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if ((g.open && dx > 0) || (!g.open && dx < 0)) { g = null; return; }
+      g.on = true; const sel = getSelection && getSelection(); if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    }
+    if (e.cancelable) e.preventDefault();                                                     /* le geste est pour QG : pas de « page précédente » du navigateur */
+    g.dx = dx; const off = g.open ? Math.max(-g.w, Math.min(0, dx)) : Math.max(-g.w, Math.min(0, dx - g.w));
+    panels().forEach((p) => { p.style.transition = 'none'; p.style.transform = `translateX(${off}px)`; });
+  }, { passive: false });
+  const end = () => {
+    if (!g) return; const s = g; g = null; if (!s.on) return;
+    const fast = Date.now() - s.t < 320 && Math.abs(s.dx) > 36, far = Math.abs(s.dx) > s.w * 0.33;
+    const open = (fast || far) ? !s.open : s.open;
+    panels().forEach((p) => { p.style.transition = ''; void p.offsetWidth; p.style.transform = ''; });
+    shell().classList.toggle('nav-open', open);
+  };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', () => { if (g && g.on) free(); g = null; }, { passive: true });
+})();
