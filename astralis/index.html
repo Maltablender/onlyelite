@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#faf6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Astralis">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="robots" content="noindex,nofollow">
+<title>Astralis</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1b3d;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);--line:rgba(255,255,255,.13);--ink:#f5f2ff;--mut:#bdb6dc;--soft:#ddd7f3;--ac:#ffd3ad;--ac2:#cdb9ff;--ok:#a6e8cb;--warn:#ffb4a8;--r:24px;--grad:linear-gradient(135deg,#ffd3ad,#e7bfe6 55%,#cdb9ff)}
+body.night{--bg:#0d0a14;--card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.06);--line:rgba(255,255,255,.07);--ink:#d8c9c6;--mut:#8f7f8a;--soft:#b3a3a6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(90vmax 70vmax at 15% -10%,#4a3a86 0%,transparent 60%),radial-gradient(80vmax 60vmax at 110% 20%,#6a3f7a 0%,transparent 55%),radial-gradient(90vmax 70vmax at 50% 120%,#2b4a7c 0%,transparent 60%),#1d1b3d;transition:opacity 1.5s}
+body::after{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40vmax 30vmax at 30% 30%,rgba(255,211,173,.13),transparent 60%),radial-gradient(40vmax 34vmax at 72% 62%,rgba(205,185,255,.16),transparent 60%);animation:drift 28s ease-in-out infinite alternate;pointer-events:none}
+body.night::before{opacity:.18}body.night::after{opacity:.25}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+h1,h2,h3,p{margin:0}
+main{max-width:640px;margin:0 auto;padding:20px 18px 128px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.brand{font-weight:800;letter-spacing:.3em;font-size:.76rem;color:var(--mut)}
+.sync{font-size:.72rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--warn)}.sync.ok i{background:var(--ok)}
+h1{font-size:clamp(1.7rem,6.4vw,2.2rem);font-weight:800;line-height:1.18}
+h2{font-size:1.3rem;font-weight:800;line-height:1.25}
+h3{font-size:1.02rem;font-weight:800}
+.mut{color:var(--mut)}.small{font-size:.88rem}.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}.wrapx{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border-radius:99px;background:var(--grad);color:#2a1f45;font-weight:800;text-align:center;transition:transform .2s,box-shadow .2s,filter .2s;min-height:52px;box-shadow:0 10px 30px -12px rgba(255,200,170,.7)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.btn:active{transform:scale(.97)}
+.btn.big{width:100%;padding:19px;font-size:1.12rem}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:9px 16px;min-height:42px;font-size:.9rem}
+.chip{padding:10px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:.9rem;font-weight:700;transition:all .2s;min-height:42px;color:var(--soft)}
+.chip:hover{background:var(--card2)}.chip.on{background:var(--grad);color:#2a1f45;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.task{display:flex;gap:12px;align-items:flex-start;width:100%;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
+.box{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;margin-top:1px;font-size:.8rem;font-weight:800;color:transparent;transition:all .25s}
+.task.done .box{background:var(--ok);border-color:var(--ok);color:#1d1b3d}.task.done>div{opacity:.6}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;border-radius:9px;background:var(--grad);transition:width .6s}
+.stat{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.stat b{display:block;font-size:1.8rem;font-weight:800;line-height:1.1}.stat span{font-size:.78rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px;min-height:132px;transition:all .25s;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tile:hover{background:var(--card2);transform:translateY(-3px)}.tile.reco{border-color:rgba(255,211,173,.6)}
+input[type=text],input[type=time],textarea,select{width:100%;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);font:inherit;outline:none;margin-top:8px;color-scheme:dark}
+input:focus,textarea:focus{border-color:var(--ac2)}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mut);margin-top:20px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:10px}
+summary{list-style:none;cursor:pointer;padding:17px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--mut);font-size:1.3rem;font-weight:400}details[open] summary::after{content:"–"}
+.body{padding:0 20px 20px;color:var(--soft)}.body p+p{margin-top:9px}.body ol,.body ul{margin:8px 0 0;padding-left:20px}.body li{margin-top:6px}
+.body h4{margin:14px 0 0;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.entry{padding:14px 0;border-top:1px solid var(--line)}.entry:first-child{border-top:0}
+.pill{font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--card2);white-space:nowrap}
+.pill.s3{background:rgba(205,185,255,.25)}.pill.s4{background:rgba(255,211,173,.25);color:var(--ac)}.pill.s5{background:var(--ok);color:#1d1b3d}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:rgba(40,34,78,.82);border:1px solid var(--line);border-radius:99px;display:flex;padding:6px;z-index:20;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);width:min(430px,calc(100% - 24px));box-shadow:0 14px 40px -14px rgba(0,0,0,.6)}
+body.night nav{background:rgba(18,14,26,.9)}
+nav button{flex:1;padding:9px 4px;border-radius:99px;font-size:.72rem;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:all .25s}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#2a1f45;background:var(--grad)}
+.hello{font-size:1.02rem;color:var(--mut);font-weight:700;margin-top:14px}
+.orb{width:min(46vw,190px);height:min(46vw,190px);margin:26px auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3e2 0%,#ffd3ad 26%,#d9b5ea 58%,#8f7fe0 100%);box-shadow:0 0 70px 6px rgba(205,185,255,.45),inset -14px -18px 40px rgba(60,40,120,.35);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.9);box-shadow:0 0 50px 2px rgba(205,185,255,.3),inset -14px -18px 40px rgba(60,40,120,.35)}40%{transform:scale(1.04);box-shadow:0 0 90px 14px rgba(255,211,173,.5),inset -14px -18px 40px rgba(60,40,120,.35)}}
+body.night .orb{filter:saturate(.5) brightness(.45)}
+.nowc{text-align:center;margin-top:6px}
+.nowc h2{font-size:clamp(1.5rem,6vw,1.9rem);margin-top:6px}
+.nowc p{max-width:440px;margin:10px auto 20px;color:var(--soft)}
+.linkb{display:block;margin:14px auto 0;color:var(--mut);font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+.grp{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--mut);margin:16px 0 2px;display:flex;justify-content:space-between}
+.grp.cur{color:var(--ac)}
+.plist{list-style:none;margin:18px auto 22px;padding:0;max-width:440px;text-align:left;display:grid;gap:10px}
+.plist li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:var(--ink);font-weight:700;font-size:1.02rem;line-height:1.35}
+.plist b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#2a2140;font-size:.9rem}
+.how .plist{margin:12px 0 4px}.how .plist li{padding:10px 12px;font-size:.92rem}
+.prep{display:grid;gap:8px;margin-top:16px}
+.prep div{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);font-size:.95rem;color:var(--ink)}
+.prep b{flex:none;width:76px;color:var(--ac);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}
+.tip{margin-top:10px;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.05);border-left:3px solid var(--ac2);font-size:.93rem;color:var(--soft);text-align:left}
+.tip b{display:block;color:var(--ink);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.tip.ok{border-left-color:#9be7c0}
+.plist.mini{margin:8px 0 4px;max-width:none;gap:6px}.plist.mini li{padding:9px 12px;font-size:.92rem;font-weight:600}.plist.mini b{width:24px;height:24px;font-size:.78rem}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 8px}
+.wd{height:44px;border-radius:14px;background:rgba(255,255,255,.06);display:grid;place-items:center;position:relative;font-weight:800;color:var(--mut)}
+.wd.past{background:rgba(255,211,173,.2);color:var(--ink)}.wd.cur{background:var(--grad);color:#2a2140}
+.wd i,.moonk{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;box-shadow:inset 3px 0 0 currentColor}
+.moonk{position:static;display:inline-block;margin-right:6px;color:var(--ac2)}
+#oStars,#oAura{position:absolute!important;inset:0;pointer-events:none;overflow:hidden;z-index:0!important}
+#oStars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.12;animation:tw 6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.85}}
+#oAura::before,#oAura::after{content:'';position:absolute;width:110vmax;height:110vmax;border-radius:50%;opacity:.5;animation:drift 46s ease-in-out infinite alternate}
+#oAura::before{left:-50vmax;top:-45vmax;background:radial-gradient(circle,var(--a1,#7a6cff) 0%,transparent 62%)}
+#oAura::after{right:-55vmax;bottom:-55vmax;background:radial-gradient(circle,var(--a2,#ff9e7a) 0%,transparent 62%);animation-duration:58s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(16vmax,12vmax) scale(1.18)}}
+#over>*{position:relative;z-index:1;transition:opacity .7s}
+#over.c-souffle{--a1:#e8875f;--a2:#6f61e6}#over.c-veille{--a1:#4438a8;--a2:#1c6a8a}#over.c-merkaba{--a1:#b98a34;--a2:#2c75c8}#over.c-geste{--a1:#a34a72;--a2:#5546c4}#over.c-soir{--a1:#2b2b80;--a2:#59306e}
+#over.black #oStars,#over.black #oAura,#over.black #oSeg,#over.black #oCount{display:none}
+#oSeg{display:flex;gap:5px;width:min(420px,84vw);margin:0 auto 18px}
+#oSeg i{height:4px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden;position:relative}
+#oSeg i b{position:absolute;inset:0;background:var(--grad);transform-origin:left;transform:scaleX(0);transition:transform .3s linear}
+#oCount{margin-top:10px;font-size:.84rem;color:var(--mut);font-weight:700}
+#over.dim{background:#06050d}
+#over.dim>#oTop,#over.dim>#oMid,#over.dim>#oCtl{opacity:.1;transition:opacity 3s}#over.dim>#oAura{opacity:.3;transition:opacity 3s}
+.how{display:none;margin-top:6px;font-size:.9rem;color:var(--soft)}
+.task.open .how{display:block}
+.steps{counter-reset:s;margin-top:14px}
+.steps div{counter-increment:s;display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.steps div::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#2a1f45;font-weight:800;font-size:.84rem;display:grid;place-items:center}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:8px;font-weight:700;transition:all .2s}
+.opt:hover{background:var(--card2);transform:translateX(3px)}.opt.on{border-color:var(--ac);background:rgba(255,211,173,.14)}
+.opt i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:.9rem}
+.opt.on i{background:var(--grad);color:#2a1f45}
+.view{display:none}.view.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#over{position:fixed;inset:0;z-index:50;background:radial-gradient(90vmax 70vmax at 50% 0%,#3c3078 0%,#1a1836 70%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
+#over.on{display:flex;animation:in .5s}
+#over.black{background:#000;color:#a98a86}
+#oName{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+#oTime{font-size:clamp(3.2rem,16vw,5.4rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin-top:10px}
+#oMid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:600px;width:100%}
+#oStep{font-size:clamp(1.5rem,6vw,2.2rem);font-weight:800;line-height:1.2}
+#over.black #oStep{font-size:clamp(1.9rem,8.5vw,3.2rem)}
+#oText{margin-top:14px;color:var(--soft);font-size:1.1rem;min-height:4.5em}
+#over.black #oText{color:#8a6f6c}
+#oRing{width:min(46vw,200px);height:min(46vw,200px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3e2,#ffd3ad 30%,#cdb9ff 75%);box-shadow:0 0 70px rgba(205,185,255,.5);margin:0 auto 28px;display:none;transition:transform 4s ease-in-out,opacity 4s}
+#modal{position:fixed;inset:0;z-index:60;background:rgba(14,10,34,.7);display:none;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#modal.on{display:flex}
+.sheet{background:#2a2552;border:1px solid var(--line);border-radius:28px 28px 0 0;padding:24px 20px calc(26px + env(safe-area-inset-bottom,0px));width:min(640px,100%);max-height:92vh;overflow:auto;animation:up .4s cubic-bezier(.2,.8,.2,1)}
+body.night .sheet{background:#17131f}
+@keyframes up{from{transform:translateY(50px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#fff;color:#2a1f45;padding:11px 20px;border-radius:99px;font-weight:800;font-size:.9rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:70;white-space:nowrap}
+#toast.on{opacity:1}
+@media (max-width:560px){#sync span{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== thème clair, épuré ===== */
+:root{--bg:#faf6f1;--card:rgba(255,255,255,.74);--card2:#fff;--line:rgba(70,50,110,.09);--ink:#2a2440;--mut:#8d86a0;--soft:#5d5672;--ac:#c4743f;--ac2:#8a78e0;--ok:#4fb38a;--warn:#e2806f;--r:28px;--grad:linear-gradient(135deg,#ffd9b8,#f0c8e6 55%,#cfc0ff);--sheet:#fffdfa;--navbg:rgba(255,255,255,.86);--field:#fff;--tint:rgba(90,70,140,.055);--btn:#2a2440;--btnink:#fff;--shadow:0 22px 60px -30px rgba(90,60,140,.4)}
+body.night,#over.dim,#over.black,#over.c-merkaba,.darkp{--bg:#0d0a14;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--ink:#e9e2f5;--mut:#978fae;--soft:#c5bdd8;--ac:#ffd3ad;--ac2:#cdb9ff;--ok:#a6e8cb;--sheet:#17131f;--navbg:rgba(18,14,26,.92);--field:rgba(255,255,255,.06);--tint:rgba(255,255,255,.06);--btn:var(--grad);--btnink:#2a1f45;--shadow:none;color:var(--ink)}
+h1,h2,.nowc h2,#oStep,#oTime,.stat b{font-family:'Fraunces','Iowan Old Style','Palatino Linotype',Georgia,serif;font-weight:500;letter-spacing:-.015em}
+h1{font-size:clamp(1.9rem,7vw,2.5rem)}h2{font-size:1.45rem}
+.nowc h2{font-size:clamp(1.9rem,7.4vw,2.5rem);line-height:1.12;margin-top:8px}
+.nowc p{font-size:1.05rem;margin:12px auto 24px}
+main{padding-top:24px}
+.hello{text-align:center;margin-top:26px;font-weight:600}
+body::before{background:radial-gradient(90vmax 60vmax at 8% -12%,#ffe3c9 0%,transparent 60%),radial-gradient(80vmax 60vmax at 112% 8%,#eadbff 0%,transparent 55%),radial-gradient(90vmax 70vmax at 50% 122%,#d9e9ff 0%,transparent 60%),#faf6f1}
+body::after{background:radial-gradient(40vmax 30vmax at 30% 30%,rgba(255,196,150,.28),transparent 60%),radial-gradient(40vmax 34vmax at 72% 62%,rgba(190,170,255,.26),transparent 60%)}
+body.night::before{opacity:1;background:#0d0a14}body.night::after{opacity:.14}
+.card,.tile,details,.stat{box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn{background:var(--btn);color:var(--btnink);box-shadow:0 16px 36px -18px rgba(42,36,64,.6)}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:none}
+.chip.on,nav button.on,.wd.cur{background:var(--btn);color:var(--btnink)}
+nav{background:var(--navbg);box-shadow:var(--shadow)}
+.sheet,body.night .sheet{background:var(--sheet)}
+input[type=text],input[type=time],textarea,select{background:var(--field);color-scheme:light}
+body.night input,body.night textarea{color-scheme:dark}
+#toast{background:#2a2440;color:#fff}
+.plist li,.prep div,.tip,.wd{background:var(--tint);border-color:transparent}
+.wd.past{background:rgba(196,116,63,.16)}
+.task.done .box,.pill.s5{color:#fff}
+.opt.on{background:rgba(196,116,63,.08)}.tile.reco{border-color:rgba(196,116,63,.4)}
+.tile{min-height:0;padding:20px 18px}.tile h3{font-size:1.06rem}
+.orb{box-shadow:0 34px 80px -14px rgba(160,130,255,.6),inset -14px -18px 40px rgba(120,90,200,.22);animation-name:breatheL}
+@keyframes breatheL{0%,100%{transform:scale(.92)}40%{transform:scale(1.04)}}
+#oRing{box-shadow:0 34px 80px -14px rgba(160,130,255,.6)}
+#modal{background:rgba(42,36,64,.35)}body.night #modal{background:rgba(5,3,12,.75)}
+#over{background:linear-gradient(180deg,#fff2e4 0%,#f4e9fb 52%,#e2ecfd 100%);color:var(--ink)}
+#over.dim{background:#0b0914}#over.black{background:#000;color:#a98a86}
+#over.c-merkaba{background:radial-gradient(90vmax 70vmax at 50% 0%,#2c2560 0%,#100e22 70%)}
+#oStars{display:none}#over.dim #oStars,#over.c-merkaba #oStars{display:block}
+#oAura::before,#oAura::after{opacity:.6}#over.dim>#oAura{opacity:.1}
+#over.c-souffle{--a1:#ffc79f;--a2:#cdbbff}#over.c-veille{--a1:#cfc3ff;--a2:#bfe0f5}#over.c-geste{--a1:#ffc4d6;--a2:#cfc3ff}#over.c-soir{--a1:#c9c6ff;--a2:#e6c9f0}#over.c-merkaba{--a1:#b98a34;--a2:#2c75c8}
+#oSeg i{background:var(--tint)}#oSeg i b{background:var(--ink)}
+#oName{color:var(--mut)}#oText{font-size:1.15rem;max-width:460px;margin-left:auto;margin-right:auto}
+.darkp{background:#17142e;border-radius:22px;padding:16px 14px}
+.pills3{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pills3 span{padding:9px 14px;border-radius:99px;background:var(--tint);font-size:.9rem;font-weight:700;color:var(--soft)}
+.sheet details{box-shadow:none;background:var(--tint);border:0;margin-top:14px}.sheet details .body{padding-top:0}
+</style></style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">ASTRALIS</div><div class="row" style="gap:8px"><div class="sync" id="sync"><i></i><span>Sur cet appareil</span></div><button class="chip" id="bSet">Réglages et sons</button></div></div>
+  <section class="view on" id="v-jour"></section>
+  <section class="view" id="v-pratique"></section>
+  <section class="view" id="v-journal"></section>
+  <section class="view" id="v-methode"></section>
+</main>
+<nav id="nav"></nav>
+<div id="over"><div id="oStars"></div><div id="oAura"></div><div id="oTop"><div id="oSeg"></div><div id="oName"></div><div id="oTime"></div><div id="oCount"></div></div><div id="oMid"><canvas id="oCv" width="560" height="560" style="display:none;width:min(62vw,280px);height:min(62vw,280px);margin:0 auto 18px"></canvas><div id="oRing"></div><div id="oStep"></div><div id="oText"></div></div><div class="row wrapx" style="justify-content:center" id="oCtl"></div></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [x, v] of Object.entries(a)) { if (v === false || v == null) continue; if (x === 'class') e.className = v; else if (x === 'html') e.innerHTML = v; else if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } for (const c of k.flat(9)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); } return e; };
+const dkey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* ============ CONTENU ============ */
+const STAGES = ['Rien', 'Corps endormi', 'Images, sons du seuil', 'Paralysie ou vibrations', 'Début de séparation', 'Sortie complète'];
+const WHEN = ['Au réveil', 'Nuit (après réveil programmé)', 'Sieste', 'Au coucher', 'En séance'];
+const STOPS = { endormi: 'Je me suis endormi', eveille: 'Trop éveillé, rien ne vient', bouge: "J'ai bougé au réveil", rien: "Je n'ai rien senti", peur: 'La peur', excitation: "L'excitation m'a réveillé", rappel: "J'ai été ramené au corps", ok: "Rien : j'ai choisi de rentrer" };
+const FIX = {
+  endormi: ['Tu t’endors avant le seuil', 'Déplace tes tentatives : matin après 6 h de sommeil, ou sieste de début d’après-midi. Jamais le soir épuisé. Garde l’avant-bras levé à la verticale, coude posé : s’il tombe, il te réveille au bon moment. Et donne du travail à l’esprit : compte de 1 à 100 en boucle.', 'veilleur'],
+  eveille: ['Tu es trop alerte', 'Raccourcis le temps éveillé du réveil programmé à 10-15 minutes, sans écran ni lumière forte. Cesse de surveiller ce qui se passe : laisse l’attention dériver, puis reviens. Passe par la technique du réveil plutôt que par l’entrée directe.', 'seuil'],
+  bouge: ['Tu bouges en te réveillant', 'C’est un réflexe, il se reprogramme. Chaque soir, répète le protocole du réveil, et endors-toi sur une seule phrase : « au réveil, je ne bouge pas ». Si tu as bougé, immobilise-toi aussitôt et tente quand même : ça reste jouable.', 'reveil'],
+  rien: ['Tu attends une sensation', 'N’attends rien. Au réveil, la séparation se tente tout de suite, sans signe préalable : roule, lève-toi. Les vibrations ne sont pas obligatoires. Vérifie aussi ton rappel de rêves : s’il est bas, tu manques de sommeil paradoxal conscient, dors plus.', 'separation'],
+  peur: ['La peur ferme la porte', 'Elle est normale : le cerveau est en mode rêve et en alerte. Ta respiration reste sous ton contrôle, sers-t’en : expire lentement. Nomme ce qui se passe : « paralysie, c’est le bon endroit ». Puis utilise l’état au lieu de le fuir.', 'vibrations'],
+  excitation: ['L’excitation te réveille', 'Décide à l’avance de ta première action : frotter tes mains, toucher le sol, parler lentement. L’émotion retombe dès que tu as une tâche. Répète cette séquence éveillé jusqu’à ce qu’elle soit automatique.', 'stabilisation'],
+  rappel: ['Tu es rappelé au corps', 'Quitte la chambre immédiatement et ne regarde pas ton corps. Touche tout ce que tu croises. Si tu es ramené quand même : ne bouge pas, et ressors aussitôt. Les ressorties sont les plus faciles de toutes.', 'stabilisation'],
+  ok: ['Tu maîtrises le retour', 'Allonge maintenant tes sorties : un objectif précis par sortie, écrit la veille.', 'stabilisation']
+};
+const PHASES = [
+  { name: 'Ancrage', goal: 'Te souvenir d’un rêve 5 matins sur 7', why: 'Sans mémoire du matin, une sortie réussie peut être oubliée. Le rappel de rêves est aussi le signe que tu dors assez.', tech: 'reveil', drills: ['coh', 'immobile', 'mantra'] },
+  { name: 'Le seuil', goal: 'Atteindre 3 fois le seuil conscient (images ou sons)', why: 'Tu apprends à laisser le corps s’endormir pendant que tu restes là.', tech: 'direct', drills: ['veilleur', 'seuil', 'balayage'] },
+  { name: 'La bascule', goal: 'Atteindre 3 fois la paralysie ou les vibrations', why: 'C’est la porte. Il faut y arriver, puis y rester calme.', tech: 'reveil', drills: ['vibrations', 'mk1', 'veilleur'] },
+  { name: 'La sortie', goal: 'Réussir ta première sortie complète', why: 'Tu sais atteindre la porte. Il reste le geste : se séparer, sans effort.', tech: 'reveil', drills: ['separation', 'mk2', 'vibrations'] },
+  { name: 'La stabilité', goal: '3 sorties de plus d’une minute', why: 'Une sortie de trois secondes ne sert à rien. Tu apprends à la faire durer.', tech: 'reveil', drills: ['stabilisation', 'merkaba', 'separation'] },
+  { name: 'À volonté', goal: '4 sorties complètes en 14 jours', why: 'La régularité : sortir parce que tu l’as décidé.', tech: 'reveil', drills: ['merkaba', 'stabilisation', 'veilleur'] }
+];
+const CATS = [['souffle', 'Respirer et relâcher', 'Calmer le corps avant de pratiquer'], ['veille', 'Rester conscient', 'Laisser le corps s’endormir sans s’endormir avec lui'], ['merkaba', 'Merkaba', 'Les deux tétraèdres qui tournent en sens inverse'], ['geste', 'Sortir et tenir', 'Les gestes à connaître par cœur'], ['soir', 'Le soir', 'Préparer la nuit']];
+const DRILLS = {
+  coh: { c: 'souffle', n: 'Cohérence 5-5', min: 6, skill: 'Équilibrer le cœur et le souffle', d: 'Inspire 5 secondes, expire 5. Le rythme le plus étudié pour calmer le système nerveux.', pacer: [5, 0, 5, 0], steps: [[0, 'Suis la sphère', 'Inspire quand elle grandit. Expire quand elle se referme. Par le nez.'], [.9, 'Laisse faire', 'Lâche le contrôle. Reste présent.']] },
+  souffle: { c: 'souffle', n: 'Expiration longue 4-6', min: 8, skill: 'Faire descendre l’agitation', d: 'Inspire 4, expire 6. L’expiration longue ralentit le cœur.', pacer: [4, 0, 6, 0], steps: [[0, 'Suis la sphère', 'Inspire 4 secondes. Expire 6. Mâchoire et épaules relâchées.'], [.9, 'Laisse faire', 'Ne contrôle plus rien.']] },
+  carre: { c: 'souffle', n: 'Respiration carrée', min: 6, skill: 'Stabiliser l’attention', d: 'Inspire 4, retiens 4, expire 4, retiens 4. Idéale avant une séance de visualisation.', pacer: [4, 4, 4, 4], steps: [[0, 'Quatre temps égaux', 'Inspire. Retiens poumons pleins. Expire. Retiens poumons vides.'], [.9, 'Relâche', 'Reviens à un souffle naturel.']] },
+  r478: { c: 'souffle', n: 'Respiration 4-7-8', min: 5, skill: 'Glisser vers le sommeil', d: 'Inspire 4, retiens 7, expire 8. Pour le retour au lit après un réveil de nuit.', pacer: [4, 7, 8, 0], soft: true, steps: [[0, 'Lentement', 'Inspire par le nez. Retiens sans forcer. Expire très lentement par la bouche.'], [.85, 'Laisse-toi partir', 'Garde seulement ta phrase : mon corps dort, je reste conscient.']] },
+  immobile: { c: 'veille', n: 'Corps endormi', min: 20, skill: 'Rester conscient quand le corps s’endort', d: 'Le socle : immobilité totale, esprit éveillé.', steps: [[0, 'Sur le dos', 'Bras légèrement écartés. Une seule décision : mon corps s’endort, je reste éveillé.'], [.1, 'Relâche', 'Des pieds jusqu’au visage, lentement. Chaque zone devient lourde, puis lointaine.'], [.35, 'Plus un geste', 'Les démangeaisons et l’envie de bouger sont des tests du corps. Laisse-les passer. Il s’endort juste après.'], [.55, 'Garde le fil', 'Compte de un à cent, en boucle. Entre chaque nombre : je suis éveillé.'], [.85, 'Reste au bord', 'Si des images ou des sons arrivent, ne les suis pas. Observe.'], [.97, 'Reviens', 'Bouge les doigts. Note tout de suite ce que tu as atteint.']] },
+  veilleur: { c: 'veille', n: 'Le veilleur', min: 15, skill: 'Tenir plus longtemps sans s’endormir', d: 'Quatre ancres qui gardent l’esprit allumé pendant que le corps décroche.', steps: [[0, 'L’avant-bras levé', 'Allongé, lève un avant-bras à la verticale, coude posé. S’il tombe, il te réveille : tu étais en train de partir. Relève-le.'], [.25, 'Les deux doigts', 'Repose le bras. Sur une main, appuie tour à tour l’index puis le majeur, d’un mouvement presque invisible. Très lent. Garde ce balancement.'], [.5, 'Le compte', 'Arrête les doigts. Compte de cent à un. À chaque nombre, sens une partie du corps différente.'], [.72, 'La question', 'Toutes les dix respirations, demande-toi : suis-je encore là ? Réponds oui, et reviens au souffle.'], [.9, 'Choisis ton ancre', 'Laquelle t’a gardé le plus éveillé ? Garde celle-là pour tes tentatives.'], [.97, 'Reviens', 'Bouge doucement. Note ton ancre dans le journal.']] },
+  mantra: { c: 'veille', n: 'Le mantra du seuil', min: 12, skill: 'S’endormir avec une phrase', d: 'Une phrase à chaque expiration, de plus en plus espacée, jusqu’au bord du sommeil.', steps: [[0, 'Ta phrase', 'À chaque expiration, dis intérieurement : mon corps dort, je reste conscient.'], [.3, 'Espace', 'Une expiration sur deux. Dans le silence entre deux phrases, écoute.'], [.6, 'Plus loin', 'Une expiration sur quatre. La phrase devient un fil très fin.'], [.85, 'Le fil seul', 'Ne dis plus rien. Garde seulement le sens de la phrase, sans les mots.'], [.97, 'Reviens', 'Bouge les doigts. Note jusqu’où tu es allé.']] },
+  balayage: { c: 'veille', n: 'Balayage du corps', min: 12, skill: 'Occuper l’esprit pendant que le corps lâche', d: 'L’attention tourne sans s’arrêter : elle n’a pas le temps de s’endormir.', steps: [[0, 'Le tour lent', 'Pied droit, jambe, hanche. Main droite, bras, épaule. Tête. Puis le côté gauche en descendant. Un tour par minute.'], [.35, 'Le tour rapide', 'Même trajet, en dix secondes. Encore. Encore. Comme un phare.'], [.65, 'Le corps entier', 'Sens tout le corps d’un seul coup, comme une forme lumineuse.'], [.85, 'Au-delà', 'Sens la forme dépasser le corps de quelques centimètres, puis d’une longueur de bras.'], [.97, 'Reviens', 'Note tes sensations.']] },
+  seuil: { c: 'veille', n: 'Le seuil', min: 20, skill: 'Observer les images sans s’endormir', d: 'Regarder le noir jusqu’à ce qu’une scène tienne.', steps: [[0, 'Oublie le corps', 'Détends-toi comme tu sais le faire. Aucune attente.'], [.15, 'Regarde le noir', 'Derrière tes paupières, à un mètre devant toi. Sans rien chercher.'], [.4, 'De biais', 'Des taches, des formes, des fragments. Ne les fixe pas : le regard direct les efface.'], [.65, 'La profondeur', 'Quand une image tient, remarque ce qu’il y a derrière elle, à côté.'], [.85, 'Le toucher', 'Pose tes mains sur un objet de la scène. Si un sol apparaît sous toi, bouge.'], [.97, 'Reviens', 'Note ce que tu as vu et entendu.']] },
+  vibrations: { c: 'veille', n: 'Appeler les vibrations', min: 22, skill: 'Atteindre et amplifier l’état vibratoire', d: 'Écouter le son intérieur, le laisser grandir, rester passif.', steps: [[0, 'Descends', 'Corps lourd, engourdi, lointain. Garde un fil de présence.'], [.3, 'Le son', 'Porte l’attention au centre de la tête. Écoute ce sifflement très fin. Laisse-le grandir.'], [.55, 'Passif', 'Si un bourdonnement ou un courant arrive : ne bouge pas, n’analyse pas, ne te réjouis pas.'], [.7, 'La vague', 'Fais monter la sensation des pieds à la tête en inspirant, redescendre en expirant.'], [.88, 'Sors', 'Roule sur le côté comme un tronc, sans un muscle. Puis éloigne-toi.'], [.97, 'Reviens', 'Bouge un orteil. Note tout.']] },
+  mk1: { c: 'merkaba', n: 'Merkaba · la construire', min: 8, skill: 'Voir et sentir les deux formes', d: 'Tu regardes les deux tétraèdres se former à l’écran, puis tu les gardes les yeux fermés.', mk: true, steps: [[0, 'Le tétraèdre doré', 'Regarde-le : sa pointe monte au-dessus de ta tête, sa base est à tes genoux. Il t’entoure.', [0, -1]], [.25, 'Le tétraèdre bleu', 'Sa pointe descend sous tes pieds, sa base est à ta poitrine. Les deux s’imbriquent en étoile.', [0, 0]], [.5, 'Ferme les yeux', 'Garde l’étoile autour de toi. Respire dans l’axe qui relie les deux pointes.', [0, 0]], [.75, 'Un premier tour', 'Le doré tourne vers la gauche, lentement. Le bleu vers la droite. Un tour par souffle.', [.5, .5]], [.95, 'Reviens', 'Laisse les formes s’arrêter. Ouvre les yeux.', [.1, .1]]] },
+  mk2: { c: 'merkaba', n: 'Merkaba · la contre-rotation', min: 14, skill: 'Faire tourner chaque forme dans son sens', d: 'D’abord une forme seule, puis l’autre, puis les deux en sens inverse, de plus en plus vite.', mk: true, steps: [[0, 'L’étoile', 'Construis les deux tétraèdres autour de toi. Souffle calme.', [0, 0]], [.12, 'Le doré seul', 'Seul le tétraèdre doré tourne, vers la gauche. Sens son poids, son élan.', [.7, 0]], [.3, 'Le bleu seul', 'Le doré s’arrête. Le bleu tourne, vers la droite. Même élan, sens inverse.', [0, .7]], [.48, 'Les deux', 'Maintenant ensemble : le doré à gauche, le bleu à droite. Un tour par souffle.', [.8, .8]], [.65, 'Plus vite', 'À chaque expiration, accélère. Écoute le ronronnement grave qui naît entre les deux.', [2.2, 2.2]], [.82, 'Le disque', 'Les formes se fondent en un disque de lumière. Le son emplit le corps.', [6, 6]], [.95, 'Ralentis', 'Laisse tout ralentir jusqu’à l’arrêt. Reviens.', [.3, .3]]] },
+  merkaba: { c: 'merkaba', n: 'Merkaba · vers la sortie', min: 20, skill: 'Déclencher les vibrations et sortir', d: 'La séance complète : construire, tourner, laisser le son te porter, sortir par l’axe.', mk: true, steps: [[0, 'L’axe', 'Colonne droite, corps relâché. Sens la ligne verticale qui te traverse.', [0, 0]], [.1, 'L’étoile', 'Les deux tétraèdres, doré vers le haut, bleu vers le bas.', [0, 0]], [.22, 'Le souffle', 'Inspire : la lumière entre par les deux pointes jusqu’au cœur. Expire : elle rayonne.', [.15, .15]], [.36, 'Rotation', 'Le doré tourne à gauche, le bleu à droite. Un tour par souffle.', [.8, .8]], [.55, 'Plus vite', 'À chaque expiration, accélère. Ne fabrique pas le son, laisse-le venir.', [2.5, 2.5]], [.74, 'Lâche l’image', 'Les formes deviennent un disque. Laisse le bourdonnement te porter.', [7, 7]], [.88, 'Par le haut', 'Laisse-toi aspirer le long de l’axe. Puis éloigne-toi du corps.', [7, 7]], [.97, 'Reviens', 'Ralentis jusqu’à l’arrêt. Note tout.', [.3, .3]]] },
+  separation: { c: 'geste', n: 'Le geste de sortie', min: 6, skill: 'Rendre la séparation automatique', d: 'Éveillé, tu répètes le geste jusqu’à ce qu’il devienne un réflexe.', steps: [[0, 'Allongé, éveillé', 'Roule réellement sur le côté, lentement. Mémorise chaque sensation : le poids qui bascule, l’épaule, la hanche.'], [.2, 'En pensée', 'Reviens sur le dos. Refais exactement le même mouvement, sans contracter un seul muscle.'], [.45, 'Se lever', 'Lève-toi réellement une fois, puis en pensée trois fois.'], [.7, 'Enchaîne', 'Rouler, se lever, flotter : trois gestes, en pensée, à la suite.'], [.92, 'Ancre', 'Dis-toi : au prochain réveil, je fais ça avant tout le reste.']] },
+  stabilisation: { c: 'geste', n: 'Stabiliser', min: 5, skill: 'Faire durer une sortie', d: 'La séquence des dix premières secondes.', steps: [[0, 'Un', 'Tu viens de sortir. Tu t’éloignes du corps tout de suite, sans le regarder.'], [.2, 'Deux', 'Frotte tes mains l’une contre l’autre. Fais-le réellement maintenant.'], [.4, 'Trois', 'Touche le mur, le sol, un objet. Le toucher ancre l’état.'], [.6, 'Quatre', 'Dis à voix haute : clarté, maintenant.'], [.8, 'Cinq', 'Rappelle ton premier objectif, et vas-y.']] },
+  cible: { c: 'soir', n: 'La cible', min: 12, skill: 'S’endormir l’attention hors du corps', d: 'Trois objets d’une autre pièce, touchés en pensée, en boucle.', soft: true, steps: [[0, 'Trois objets', 'Rappelle-toi tes trois objets, dans l’autre pièce. Leur place exacte.'], [.15, 'Lève-toi en pensée', 'Sens le sol sous tes pieds. Marche jusqu’à la porte.'], [.35, 'Touche', 'Prends chaque objet. Son poids, sa texture.'], [.6, 'En boucle', 'Recommence, plus lentement. Laisse-toi t’endormir dans la marche.']] },
+  reveil: { c: 'soir', n: 'Répéter le réveil', min: 2, skill: 'Programmer le réflexe du matin', d: '90 secondes : tu joues le réveil pour qu’il se fasse tout seul.', wake: true }
+};
+Object.assign(DRILLS, {
+  detente: { c: 'souffle', n: 'Relâchement profond', min: 10, skill: 'Endormir le corps zone par zone', d: 'Tu serres chaque zone cinq secondes, puis tu lâches d’un coup. Le corps apprend la différence entre tendu et relâché.', steps: [[0, 'Les pieds et les jambes', 'Inspire et serre les orteils, les mollets, les cuisses. Tiens cinq secondes. Expire et lâche tout d’un coup. Recommence une fois.'], [.2, 'Le ventre et le dos', 'Serre le ventre, creuse légèrement le dos. Tiens. Lâche. Sens le matelas te porter.'], [.38, 'Les mains et les bras', 'Ferme les poings, serre les bras. Tiens. Lâche. Les mains deviennent chaudes et lourdes.'], [.55, 'Les épaules et le visage', 'Monte les épaules vers les oreilles, plisse le visage. Tiens. Lâche. Desserre les dents, laisse la langue tomber.'], [.72, 'Le corps entier', 'Ne serre plus rien. Cherche la moindre tension qui reste. Laisse-la fondre à chaque expiration.'], [.92, 'Reste là', 'Ton corps est lourd. Ton esprit est clair. Retiens cette sensation : c’est ton point de départ.']] },
+  sens: { c: 'veille', n: 'Les cycles des sens', min: 12, skill: 'Garder un fil de conscience en s’endormant', d: 'Tu passes de la vue à l’ouïe puis au toucher, en boucle. Faite après un réveil de nuit, c’est l’une des méthodes qui marchent le mieux.', soft: true, steps: [[0, 'La vue', 'Yeux fermés, regarde le noir devant toi. Sans rien chercher.'], [.08, 'L’ouïe', 'Écoute. Les bruits de la pièce, puis le son très fin à l’intérieur de ta tête.'], [.16, 'Le toucher', 'Sens ton corps : le poids, la chaleur, le drap, les picotements.'], [.24, 'Cycles rapides', 'Vue, ouïe, toucher : trois secondes chacun. Fais quatre tours, sans t’appliquer.'], [.45, 'Cycles lents', 'Les trois mêmes sens, trente secondes chacun. Si tu t’égares, reviens simplement à la vue.'], [.85, 'Lâche', 'Prends ta position pour dormir et laisse-toi partir. Si tu te réveilles ensuite : ne bouge pas, et sors.']] },
+  intention: { c: 'soir', n: 'L’intention', min: 6, skill: 'Programmer le déclic pendant le rêve', d: 'Tu revis ton dernier rêve et tu t’y vois comprendre que tu rêves. À faire au lit, juste avant de dormir.', soft: true, steps: [[0, 'Ton dernier rêve', 'Rappelle-toi un rêve récent. Rejoue-le depuis le début, comme un film.'], [.25, 'Le détail étrange', 'Trouve un moment qui n’aurait pas pu arriver en vrai. Arrête-toi dessus.'], [.45, 'Le déclic', 'Rejoue la scène. Cette fois, à ce moment précis, tu comprends : je rêve. Sens le déclic.'], [.65, 'Ton plan', 'Dans le rêve, tu frottes tes mains, puis tu fais ton premier objectif.'], [.82, 'La phrase', 'Répète en y croyant : la prochaine fois que je rêve, je m’en rends compte.']] }
+});
+Object.assign(DRILLS.separation, { min: 8, d: 'Éveillé, tu essaies quatre gestes de sortie, tu gardes le plus net et tu le répètes jusqu’au réflexe.', steps: [[0, 'Rouler, en vrai', 'Allongé sur le dos, roule réellement sur le côté, très lentement. Mémorise le poids qui bascule, l’épaule, la hanche.'], [.14, 'Rouler, en pensée', 'Reviens sur le dos. Refais exactement ce mouvement sans contracter un seul muscle. Trois fois.'], [.32, 'Se lever', 'Lève-toi réellement une fois, lentement. Recouche-toi. Puis lève-toi en pensée, trois fois.'], [.5, 'Flotter', 'En pensée, ton corps devient léger et monte de vingt centimètres au-dessus du matelas. Sens le vide sous ton dos.'], [.66, 'S’enfoncer', 'En pensée, laisse-toi tomber à travers le matelas, comme dans un ascenseur qui descend.'], [.8, 'Ton geste', 'Lequel était le plus net ? C’est ton geste. Refais-le cinq fois.'], [.94, 'Ancre', 'Dis-toi : au prochain réveil, je fais ce geste avant tout le reste.']] });
+const META = {
+  coh: ['Assis, dos droit, pieds au sol', 'Ouverts, sur la sphère', 'Ton souffle suit la sphère sans que tu y penses, et tes épaules sont descendues.', 'Forcer l’air. Respire petit, par le nez : c’est le rythme qui compte, pas le volume.'],
+  souffle: ['Assis ou allongé', 'Ouverts, sur la sphère', 'Tu bâilles, ou tes mains se réchauffent : le corps a ralenti.', 'Vouloir vider tout l’air. Garde une expiration douce, comme pour faire trembler une flamme sans l’éteindre.'],
+  carre: ['Assis, dos droit', 'Ouverts, sur la sphère', 'Les pauses deviennent confortables et tes pensées s’espacent.', 'Bloquer la gorge pendant les pauses. Garde-la ouverte : tu arrêtes simplement de bouger l’air.'],
+  r478: ['Allongé dans ton lit', 'Fermés dès que tu connais le rythme', 'Tu perds le compte : c’est exactement le but, laisse-toi glisser.', 'Compter trop vite. Ralentis : la sphère donne le tempo.', 0, 1],
+  detente: ['Allongé sur le dos, bras un peu écartés', 'Fermés', 'Tu ne sens plus très bien où sont tes mains.', 'Contracter fort. Serre à moitié seulement, puis lâche d’un coup.', 0, 1],
+  immobile: ['Allongé sur le dos, un coussin sous les genoux', 'Fermés', 'Ton corps devient lourd, puis tu ne sens plus ses contours.', 'L’envie d’avaler ou de te gratter. Laisse passer trente secondes : elle disparaît, et le corps s’endort juste après.', 120, 1],
+  veilleur: ['Allongé sur le dos', 'Fermés', 'Ton bras tombe et tu t’en rends compte aussitôt.', 'Te crisper pour rester éveillé. Reste mou : seule l’attention veille.', 90, 1],
+  mantra: ['Allongé sur le dos', 'Fermés', 'La phrase continue toute seule alors que ton corps a décroché.', 'Réciter comme une machine. Pense le sens de chaque mot.', 150, 1],
+  balayage: ['Allongé sur le dos', 'Fermés', 'Tu sens tout ton corps en même temps, comme une seule forme.', 'Aller trop vite au début. Le tour lent doit vraiment durer une minute.', 150, 1],
+  seuil: ['Allongé, ou à demi assis si tu t’endors vite', 'Fermés', 'Une image tient plus de trois secondes sans que tu la fabriques.', 'Regarder l’image en face : elle s’efface. Regarde juste à côté.', 120, 1],
+  vibrations: ['Allongé sur le dos', 'Fermés', 'Un bourdonnement, un courant ou une vague traverse ton corps.', 'La peur ou la joie : le cœur s’emballe et tout s’arrête. Dis-toi « c’est normal, je laisse faire ».', 150, 1],
+  sens: ['Allongé, dans la position où tu dors', 'Fermés', 'Tu décroches au milieu d’un cycle : c’est fait pour ça.', 'T’appliquer. Passe sur chaque sens sans effort, comme on feuillette un livre.', 0, 1],
+  mk1: ['Assis, dos droit', 'Ouverts sur l’écran, puis fermés', 'Yeux fermés, tu sens encore l’étoile autour de toi.', 'Vouloir une image nette. Une impression de forme suffit.'],
+  mk2: ['Assis ou allongé', 'Ouverts au début, fermés à partir de « Les deux »', 'Tu entends ou tu sens un ronronnement grave.', 'Faire tourner les deux formes dans le même sens. Vérifie sur l’écran : le doré à gauche, le bleu à droite.'],
+  merkaba: ['Allongé sur le dos', 'Fermés à partir de « Rotation »', 'Le bourdonnement continue quand tu lâches l’image.', 'T’accrocher à l’image. À « Lâche l’image », tu ne gardes que le son.'],
+  separation: ['Dans ton lit', 'Ouverts, puis fermés', 'Le geste en pensée devient presque aussi net que le vrai.', 'Contracter un muscle pendant le geste en pensée. Rien ne doit bouger.'],
+  stabilisation: ['Debout dans ta chambre', 'Ouverts', 'Tu enchaînes les cinq gestes sans regarder l’écran.', 'Regarder ton corps dans le lit : ça te ramène dedans. Tu t’éloignes d’abord.'],
+  cible: ['Dans ton lit, prêt à dormir', 'Fermés', 'Tu t’endors pendant la marche.', 'Rester dans ta tête. Sens tes pieds sur le sol de l’autre pièce.', 0, 1],
+  intention: ['Dans ton lit, prêt à dormir', 'Fermés', 'Tu te vois clairement comprendre « je rêve » dans la scène.', 'Le dire sans le vouloir. Il faut en avoir vraiment l’intention.', 0, 1]
+};
+for (const k in META) { const m = META[k]; Object.assign(DRILLS[k], { pos: m[0], eyes: m[1], sign: m[2], trap: m[3], ping: m[4] || 0, dark: !!m[5] }); }
+const WEEK = [
+  { n: 'Les bases', why: 'Tu apprends à calmer le corps, puis à le laisser s’endormir pendant que tu restes là. Nuit de repos.', drills: ['coh', 'immobile'], night: 0 },
+  { n: 'Rester éveillé', why: 'Le corps part, toi non. Cette nuit, premier réveil : c’est après lui que les sorties arrivent le plus souvent.', drills: ['detente', 'veilleur'], night: 1 },
+  { n: 'Le seuil', why: 'Tu observes les images et les sons qui précèdent la sortie. Nuit de repos.', drills: ['carre', 'seuil'], night: 0 },
+  { n: 'La porte', why: 'Tu choisis ton geste de sortie et tu appelles les vibrations. Cette nuit, deux réveils.', drills: ['separation', 'vibrations'], night: 2 },
+  { n: 'La Merkaba', why: 'Les deux tétraèdres en sens inverse : une autre route vers les vibrations. Nuit de repos.', drills: ['mk1', 'mk2'], night: 0 },
+  { n: 'La sortie', why: 'Tout s’assemble : stabiliser, tourner, sortir. Cette nuit, deux réveils.', drills: ['stabilisation', 'merkaba'], night: 2 },
+  { n: 'Le bilan', why: 'Deux séances légères et une nuit douce. Demain, la semaine recommence, réglée sur ce qui t’a bloqué.', drills: ['sens', 'intention'], night: 1 }
+];
+const DEEP = ['immobile', 'seuil', 'vibrations', 'merkaba', 'mk2', 'veilleur', 'mantra', 'sens'];
+function wkIdx(dt = new Date()) { const [y, m, d] = st.wk.split('-').map(Number); return Math.max(0, Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - new Date(y, m - 1, d)) / 864e5)); }
+function drMin(id) { return Math.max(2, Math.round(DRILLS[id].min * ((st.dr[id] || {}).k || 1))); }
+const WAKE = [[6, 'Ne bouge pas', 'Yeux fermés. Pas un muscle.'], [10, 'Sors', 'Roule sur le côté. Ou lève-toi. Sans effort.']];
+const CYCLE = [[4, 'Main fantôme', 'Remue une main sans la bouger.'], [4, 'Tourne', 'Tourne sur ton axe, tête-pieds.'], [4, 'Écoute', 'Le son dans ta tête. Fais-le monter.'], [4, 'Regarde', 'Les images dans le noir.'], [4, 'Sors', 'Roule. Lève-toi.']];
+const TECHS = [
+  ['reveil', 'La technique du réveil', 'La plus rentable. À chaque réveil.', 'Au réveil, le cerveau sort du sommeil paradoxal : le corps est encore paralysé, la conscience revient. Cette fenêtre dure moins d’une minute et ne demande aucune relaxation.', ['Ne bouge pas, n’ouvre pas les yeux.', 'Tente tout de suite de sortir : roule, lève-toi, sans contracter un muscle.', 'Sinon, alterne toutes les 4 secondes : main fantôme, rotation, écoute du son, images.', 'Dès qu’une chose « prend », reste dessus, amplifie, puis sors.', '4 tours au maximum, une minute. Ensuite rendors-toi en visant le réveil suivant.'], 'Attendre une sensation avant d’essayer · dépasser une minute · contracter réellement.'],
+  ['nuit', 'Le réveil programmé', 'L’amplificateur. 3 nuits par semaine au maximum.', 'Le sommeil paradoxal se concentre en fin de nuit. Te réveiller après 6 heures, rester éveillé un court moment, puis te recoucher te place juste devant les périodes les plus longues.', ['Réveil 6 heures après le coucher.', 'Reste éveillé 15 à 30 minutes, lumière faible, sans écran. Relis ton plan.', 'Recouche-toi avec une seule phrase : « au prochain réveil, je ne bouge pas et je sors ».', 'À chaque réveil qui suit : technique du réveil.'], 'Le faire toutes les nuits : la dette de sommeil détruit tout.'],
+  ['direct', 'L’entrée directe', 'Matin ou sieste. Jamais le soir.', 'Tu gardes la conscience pendant que le corps s’endort. Tu traverses les images, puis la paralysie, puis les vibrations.', ['Immobilité totale jusqu’à l’engourdissement.', 'Laisse passer images, voix, sursauts.', 'Aux vibrations : passivité, puis fais-les monter et descendre avec le souffle.', 'Roule sur le côté, puis éloigne-toi du corps.'], 'Se crisper · vérifier si le corps bouge · essayer épuisé.'],
+  ['merkaba', 'La Merkaba contre-rotative', 'Pour déclencher les vibrations.', 'La visualisation de deux tétraèdres tournant en sens inverse occupe toute l’attention pendant que le corps s’endort. Le bourdonnement que produit la contre-rotation se confond avec l’état vibratoire et l’appelle.', ['Construis les deux pyramides autour de toi.', 'Respire dans l’axe qui relie les deux pointes.', 'Lance les rotations opposées, un tour par souffle, puis accélère.', 'Quand le son emplit le corps, lâche l’image et sors par le haut.'], 'Forcer la netteté de l’image · accélérer avant l’engourdissement · garder l’image une fois les vibrations là.'],
+  ['seuilt', 'L’immersion dans la scène', 'Sans vibrations.', 'Au lieu de sortir du corps, tu déplaces l’attention : une scène intérieure prend de la profondeur jusqu’à ce que tu t’y tiennes debout.', ['Regarde le noir, de biais.', 'Laisse une scène tenir, donne-lui de la profondeur.', 'Entre par le toucher.', 'Dès qu’il y a un sol, bouge.'], 'Suivre une pensée · vouloir contrôler les images.'],
+  ['reve', 'Depuis un rêve lucide', 'La porte dérobée.', 'Si tu te sais en train de rêver, tu es déjà hors des sens physiques. La sortie ne demande qu’une intention.', ['Stabilise : frotte tes mains, touche.', 'Dis : « je sors de mon corps, maintenant ».', 'Laisse-toi tomber en arrière, ou ferme les yeux du rêve et sens ton corps allongé.', 'Sépare-toi.'], 'S’exciter · oublier son plan.']
+];
+const PRINCIPES = ['La fenêtre du matin vaut dix séances du soir : c’est là que le cerveau veut rêver et que tu as assez dormi pour rester conscient.', 'Les vibrations ne sont pas obligatoires. N’attends aucun signe pour tenter de sortir.', 'C’est l’intention du geste qui sépare, jamais l’effort. Si tu forces, tu te réveilles.', 'Ton rappel de rêves est ton thermomètre. S’il baisse, tu manques de sommeil : ralentis.', 'Une technique se juge sur deux semaines, pas sur un essai. Ton journal décide, pas ton humeur.', 'La paralysie du sommeil est sans danger. C’est exactement l’endroit d’où l’on sort.', 'Les dix premières secondes d’une sortie décident de sa durée : éloigne-toi, touche, demande la clarté.', 'Sans plan, on erre et l’état s’effondre. Trois objectifs, écrits la veille.', 'Toute réaction ferme la fenêtre : peur, joie, analyse. Regarde ce qui arrive comme on regarde la pluie.', 'Si tu es ramené au corps : ne bouge pas, ressors aussitôt. C’est la sortie la plus facile.', 'Trois nuits d’entraînement par semaine au maximum. Le reste du temps, dors.', 'Note chaque tentative, surtout les ratées. C’est la cause de l’échec qui dit quoi changer.', 'Le soir, répète le réveil. Ce que tu répètes endormi se fait tout seul au matin.', 'Ne regarde pas ton corps au début, et quitte la pièce : plus tu restes près de lui, plus il te rappelle.'];
+
+/* ============ ÉTAT ============ */
+const S0 = () => ({ v: 2, upd: 0, ob: 0, set: { sound: 1, voice: 1, vox: 'buttery', slow: 1, tap: 0, bell: 'bol', alarm: 'douce', amb: 'bol', bed: '23:30', nights: [2, 4, 6] }, days: {}, log: [], plan: ['Frotter mes mains et les regarder', 'Traverser la porte de ma chambre', 'Sortir dehors et regarder le ciel'], phrase: 'Mon corps dort, je reste conscient.', wk: '', dr: {} });
+let st = S0(), DOC = null, TTS = null, pushing = false, dirty = false, tab = 'jour';
+function fixSt() { const z = S0(); if (!Array.isArray(st.plan) || !st.plan.some(x => x && x.trim())) st.plan = z.plan; if (!st.phrase || !st.phrase.trim()) st.phrase = z.phrase; if (!/^\d{4}-\d\d-\d\d$/.test(st.wk || '')) st.wk = dkey(); if (!st.dr || typeof st.dr !== 'object') st.dr = {}; }
+try { const r = JSON.parse(localStorage.getItem('astralis2') || 'null'); if (r && r.v === 2) { st = Object.assign(S0(), r); st.set = Object.assign(S0().set, r.set || {}); } } catch (e) {}
+fixSt();
+function save() { st.upd = Date.now(); try { localStorage.setItem('astralis2', JSON.stringify(st)); } catch (e) {} dirty = true; clearTimeout(save.t); save.t = setTimeout(push, 900); }
+async function push() { if (!DOC || pushing || !dirty) return; pushing = true; dirty = false; try { await DOC.set({ upd: st.upd, json: JSON.stringify(st) }); sync(true); } catch (e) { sync(false); } pushing = false; if (dirty) push(); }
+function sync(ok) { const s = $('#sync'); s.classList.toggle('ok', ok); s.lastChild.textContent = ok ? 'Synchronisé' : 'Sur cet appareil'; }
+async function cloud() {
+  let c = null; for (let i = 0; i < 30 && !(c = window.claude); i++) await new Promise(r => setTimeout(r, 100));
+  if (!c || !c.use) return; c.use('tts').then(t => { TTS = t; }).catch(() => {});
+  try { const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
+    DOC = db.doc('data/users/' + id + '/methode'); const s = await DOC.get();
+    if (s.exists) { const r = JSON.parse(s.data().json || '{}'); if ((r.upd || 0) > (st.upd || 0)) { st = Object.assign(S0(), r); st.set = Object.assign(S0().set, r.set || {}); fixSt(); render(); } else if ((st.upd || 0) > (r.upd || 0)) { dirty = true; push(); } sync(true); }
+    else { if (st.upd) { dirty = true; push(); } else sync(true); }
+  } catch (e) { DOC = null; }
+}
+const day = (k = dkey()) => st.days[k] || (st.days[k] = {});
+const lastDays = n => [...Array(n)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dkey(d); });
+function metrics() {
+  const L = st.log, r7 = lastDays(7).filter(k => (st.days[k] || {}).recall === 1).length, t14 = Date.now() - 14 * 864e5;
+  const n2 = L.filter(x => x.stage >= 2).length, n3 = L.filter(x => x.stage >= 3).length, n5 = L.filter(x => x.stage >= 5).length, stable = L.filter(x => x.stage >= 5 && x.dur >= 2).length, n514 = L.filter(x => x.stage >= 5 && x.ts > t14).length;
+  let p = 0, cur = r7, tot = 5;
+  if (r7 >= 5 || n2 >= 1) { p = 1; cur = n2; tot = 3; } if (n2 >= 3) { p = 2; cur = n3; tot = 3; } if (n3 >= 3) { p = 3; cur = n5; tot = 1; } if (n5 >= 1) { p = 4; cur = stable; tot = 3; } if (stable >= 3) { p = 5; cur = n514; tot = 4; }
+  return { p, cur: Math.min(cur, tot), tot, r7, n5, n3, n514 };
+}
+function diag() { const a = st.log.filter(x => x.stage < 5 && x.stop).slice(0, 6); if (a.length < 2) return null; const c = {}; a.forEach(x => c[x.stop] = (c[x.stop] || 0) + 1); const k = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; return c[k] >= 2 ? k : null; }
+function streak() { let n = 0; const d = new Date(); const act = k => { const x = st.days[k]; return x && (x.recall != null || x.drill || x.eve); }; if (!act(dkey(d))) d.setDate(d.getDate() - 1); while (act(dkey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+function wakeTime() { const [h, m] = (st.set.bed || '23:30').split(':').map(Number); const t = (h * 60 + m + 360) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+function tonightTraining() { const d = new Date(); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return WEEK[wkIdx(d) % 7].night; }
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
+
+/* ============ SON ============ */
+let ctx = null;
+function ac2() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C(); } catch (e) { return null; } } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
+function ac() { if (!st.set.sound) return null; if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C(); } catch (e) { return null; } } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
+const SMP = {}, SFILES = { bowl: 'snd/bowl.mp3', koshi: 'snd/koshi.mp3', deep: 'snd/deep.mp3', gong: 'snd/gong.mp3', stream: 'snd/stream.mp3', pond: 'snd/pond.mp3' };
+const BELLS = { bol: ['Bol chantant', 'bowl', 1, .9], grave: ['Bol grave', 'bowl', .5, 1], clair: ['Bol clair', 'bowl', 1.5, .7], koshi: ['Carillon koshi', 'koshi', 1, .9], gong: ['Gong', 'gong', 1, .9] };
+const ALARMS = { douce: ['Bols qui montent', [['bowl', 1], ['bowl', 1.335]], 5], grave: ['Bol grave, lent', [['bowl', .5], ['bowl', .667]], 7], koshi: ['Carillon koshi', [['koshi', 1]], 9] };
+const AMBS = { aucune: ['Silence'], bol: ['Bols lointains', 'bowl'], riviere: ['Ruisseau', 'stream'], nuit: ['Nuit d’été', 'pond'] };
+const has = k => !!SMP[k], okBell = k => has(BELLS[k][1]), okAlarm = k => ALARMS[k][1].every(x => has(x[0])), okAmb = k => k === 'aucune' || has(AMBS[k][1]);
+let rev = null, loading = null;
+function loadSounds() { if (loading) return loading; const c = ac2(); if (!c) return Promise.resolve();
+  const n = c.sampleRate * 3.2, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+  rev = c.createConvolver(); rev.buffer = b; const rg = c.createGain(); rg.gain.value = .32; rev.connect(rg).connect(c.destination);
+  loading = Promise.all(Object.entries(SFILES).map(([k, u]) => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => { SMP[k] = buf; }).catch(() => {}))); return loading; }
+function hit(key, rate, vol, when, dest) { const c = ctx; if (!c || !SMP[key]) return null; const src = c.createBufferSource(), g = c.createGain(); src.buffer = SMP[key]; src.playbackRate.value = rate; g.gain.value = vol; src.connect(g); g.connect(dest || c.destination); if (rev && !dest) g.connect(rev); src.start(c.currentTime + (when || 0)); return src; }
+function synth(f, vol, dur, when) { const c = ctx; if (!c) return; const t = c.currentTime + (when || 0); [[1, 1], [1.003, .8], [2.76, .35], [5.4, .14]].forEach(([m, g], i) => { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f * m; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol * g * .5, t + .03); a.gain.exponentialRampToValueAtTime(.0001, t + dur / (1 + i * .5)); o.connect(a); a.connect(c.destination); if (rev) a.connect(rev); o.start(t); o.stop(t + dur + .1); }); }
+function playBell(kind, vol, when, shift) { const B = BELLS[kind] && okBell(kind) ? BELLS[kind] : BELLS.bol; if (has(B[1])) hit(B[1], B[2] * (shift || 1), vol * B[3], when); else synth(196 * B[2] * (shift || 1), vol, 8, when); }
+function bell(f = 196, vol = .4, dur = 8, when = 0) { const c = ac(); if (!c) return; loadSounds(); playBell(st.set.bell, Math.min(1, vol * 1.6), when, f >= 380 ? 1.5 : f <= 140 ? .75 : 1); }
+function previewBell(k) { const c = ac2(); if (!c) return; loadSounds().then(() => playBell(k, .8, 0)); }
+let ambN = null;
+function amb(kind, preview) { ambStop(); const c = preview ? ac2() : ac(); if (!c || kind === 'aucune' || !AMBS[kind]) return; loadSounds().then(() => { if (!okAmb(kind)) return; const key = AMBS[kind][1], g = c.createGain(); g.gain.value = 0; g.connect(c.destination); if (rev) g.connect(rev); const me = { g, nodes: [], timer: 0 }; ambN = me;
+  if (key === 'bowl') { const rates = [.25, .375, .5, .333]; let i = 0; const go = () => { if (ambN !== me) return; const src = hit('bowl', rates[i++ % rates.length], .5, 0, g); if (src) me.nodes.push(src); me.timer = setTimeout(go, 5200 + Math.random() * 2500); }; go(); }
+  else { const src = c.createBufferSource(); src.buffer = SMP[key]; src.loop = true; const a = c.createGain(); a.gain.value = .55; src.connect(a).connect(g); src.start(); me.nodes.push(src); }
+  g.gain.setTargetAtTime(1, c.currentTime, preview ? .3 : 2.5); if (preview) setTimeout(() => { if (ambN === me) ambStop(); }, 7000); }); }
+function ambStop() { const a = ambN; ambN = null; if (!a) return; clearTimeout(a.timer); try { a.g.gain.setTargetAtTime(0, ctx.currentTime, .6); } catch (e) {} setTimeout(() => a.nodes.forEach(o => { try { o.stop(); } catch (e) {} }), 3000); }
+let sayT = 0;
+function sayLocal(x) { try { const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance(x); u.lang = 'fr-FR'; u.rate = st.set.slow ? .82 : .95; u.pitch = .95; const v = y.getVoices().filter(v => /^fr/i.test(v.lang)); const b = v.find(v => /fr[-_]FR/i.test(v.lang) && /am[eé]lie|audrey|aurelie|thomas|google|enhanced|premium/i.test(v.name)) || v.find(v => /fr[-_]FR/i.test(v.lang)) || v[0]; if (b) u.voice = b; y.speak(u); } catch (e) {} }
+try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch (e) {}
+function say(x, wait = 0, vox) { if (!st.set.voice || !st.set.sound) return; clearTimeout(sayT); sayT = setTimeout(() => { if (!TTS) return sayLocal(x); try { TTS.speak(x, { voice: vox || st.set.vox || 'buttery', rate: st.set.slow ? .8 : .95, language: 'fr' }).catch(() => {}); } catch (e) {} }, wait); }
+function hush() { clearTimeout(sayT); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} try { TTS && TTS.stop(); } catch (e) {} }
+
+/* ============ SÉANCES ============ */
+let run = null, mkS = [0, 0], mkT = [0, 0], mkA = [0, 0];
+const TET = (() => { const r = Math.sqrt(8) / 3, v = [[0, 1, 0]]; for (let i = 0; i < 3; i++) { const a = i * 2.0944; v.push([r * Math.cos(a), -1 / 3, r * Math.sin(a)]); } return v; })(), EDG = [[0, 1], [0, 2], [0, 3], [1, 2], [2, 3], [3, 1]];
+function drawMk(cv, dt, sA, sB, aA, aB) { const g = cv.getContext('2d'), w = cv.width, cx = w / 2, R = w * .36; g.clearRect(0, 0, w, w); mkA[0] += dt * sA; mkA[1] -= dt * sB; g.globalCompositeOperation = 'lighter';
+  const gl = g.createRadialGradient(cx, cx, 0, cx, cx, R * 1.3); gl.addColorStop(0, 'rgba(255,230,200,.22)'); gl.addColorStop(1, 'rgba(255,230,200,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, w);
+  const sp = Math.max(Math.abs(sA), Math.abs(sB)); if (sp > 3) { const k = Math.min(1, (sp - 3) / 4); g.strokeStyle = 'rgba(255,240,210,' + (.8 * k) + ')'; g.shadowColor = '#ffd3ad'; g.shadowBlur = 30; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cx, R * (1.05 + k * .25), R * .3, 0, 0, 6.283); g.stroke(); }
+  [[mkA[0], 1, '#ffd9a0', aA], [mkA[1], -1, '#9fd4ff', aB]].forEach(([ang, flip, col, al]) => { if (al <= 0) return; const pts = TET.map(([x, y, z]) => { y *= flip; const ca = Math.cos(ang), sa = Math.sin(ang); let X = x * ca - z * sa, Z = x * sa + z * ca; const ti = .3, Y = y * Math.cos(ti) - Z * Math.sin(ti); Z = y * Math.sin(ti) + Z * Math.cos(ti); const pr = 1 / (1 + Z * .2); return [cx + X * R * pr, cx - Y * R * pr]; });
+    g.globalAlpha = al; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath(); EDG.forEach(([i, j]) => { g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]); }); g.stroke(); g.globalAlpha = al * .08; g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(pts[2][0], pts[2][1]); g.fill(); });
+  g.globalAlpha = .5; g.shadowBlur = 0; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cx - R * 1.2); g.lineTo(cx, cx + R * 1.2); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+let lastF = 0; function mkLoop(now) { const dt = Math.min(.05, (now - lastF) / 1000); lastF = now; if (run && run.d && run.d.mk && !run.pAt) { mkS[0] += (mkT[0] - mkS[0]) * .02; mkS[1] += (mkT[1] - mkS[1]) * .02; drawMk($('#oCv'), dt, Math.max(0, mkS[0]) * 1.2, Math.max(0, mkS[1]) * 1.2, 1, mkT[1] < 0 ? Math.max(0, 1 + mkS[1]) * 0 : 1); } const d = document.getElementById('demoMk'); if (d && d.offsetParent) drawMk(d, dt, .9, .9, 1, 1); requestAnimationFrame(mkLoop); } requestAnimationFrame(mkLoop);
+function ctl(...b) { const c = $('#oCtl'); c.textContent = ''; b.forEach(x => c.append(x)); }
+const prow = (a, b) => el('div', {}, el('b', {}, a), el('span', {}, b));
+function openDrill(id) {
+  const d = DRILLS[id]; if (d.wake) return startWake(true);
+  const rec = st.dr[id] || {}, base = drMin(id); let mult = 1;
+  const durs = el('div', { class: 'chips' }); [['Courte', .6], ['Normale', 1], ['Longue', 1.4]].forEach(([l, m]) => durs.append(el('button', { class: 'chip' + (m === 1 ? ' on' : ''), onclick: e => { mult = m; [...durs.children].forEach(c => c.classList.toggle('on', c === e.currentTarget)); } }, l + ' · ' + Math.max(2, Math.round(base * m)) + ' min')));
+  const list = plist(d.steps.map(s => s[1])); list.classList.add('mini');
+  modal(el('div', { class: 'eyebrow' }, CATS.find(c => c[0] === d.c)[1] + (rec.n ? ' · faite ' + rec.n + ' fois' : '')), el('h2', { style: 'margin-top:4px;font-size:1.7rem' }, d.n), el('p', { class: 'mut', style: 'margin-top:6px' }, d.skill + '.'),
+    el('div', { class: 'pills3' }, el('span', {}, d.pos), el('span', {}, 'Yeux ' + d.eyes.charAt(0).toLowerCase() + d.eyes.slice(1))),
+    durs,
+    el('div', { class: 'tip ok', style: 'margin-top:16px' }, el('b', {}, 'Tu réussis quand'), d.sign),
+    el('details', {}, el('summary', {}, 'Voir les étapes et le piège'), el('div', { class: 'body' }, list, el('div', { class: 'tip' }, el('b', {}, 'Le piège'), d.trap), d.ping ? el('div', { class: 'tip' }, el('b', {}, 'Le bol du veilleur'), 'Un bol très léger sonne toutes les ' + (d.ping / 60 + '').replace('.', ',') + ' minutes. S’il te surprend, tu étais en train de partir.') : null, d.dark ? el('p', { class: 'small mut', style: 'margin-top:12px' }, 'L’écran s’assombrit tout seul. Touche-le pour revoir la consigne.') : null)),
+    el('button', { class: 'btn big', style: 'margin-top:18px', onclick: () => { closeM(); startDrill(id, Math.max(2, Math.round(base * mult))); } }, 'Commencer'));
+}
+(() => { const s = $('#oStars'); for (let i = 0; i < 70; i++) s.append(el('i', { style: 'left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:-' + (Math.random() * 6).toFixed(1) + 's;animation-duration:' + (4 + Math.random() * 6).toFixed(1) + 's' + (i % 9 ? '' : ';width:3px;height:3px') })); })();
+$('#over').addEventListener('pointerdown', () => { if (run) run.seen = Date.now(); });
+function startDrill(id, min) {
+  const d = DRILLS[id]; if (d.wake) return startWake(true);
+  run = { id, d, dur: (min || drMin(id)) * 60, t0: Date.now() + 12000, pm: 0, pAt: 0, step: -1, bells: 0, pings: 0, seen: Date.now(), stepAt: 0, real: 0, last: Date.now() };
+  $('#over').className = 'on c-' + d.c; $('#oName').textContent = d.n; $('#oRing').style.display = d.pacer ? 'block' : 'none'; $('#oCv').style.display = d.mk ? 'block' : 'none'; mkS = [0, 0]; mkT = [0, 0];
+  const sg = $('#oSeg'); sg.textContent = ''; d.steps.forEach((s, i) => sg.append(el('i', { style: 'flex:' + Math.max(.05, (d.steps[i + 1] || [1])[0] - s[0]) }, el('b'))));
+  $('#oStep').textContent = 'Installe-toi'; $('#oText').textContent = d.pos + '. Yeux ' + d.eyes.charAt(0).toLowerCase() + d.eyes.slice(1) + '.'; $('#oTime').textContent = fmt(run.dur);
+  const pb = el('button', { class: 'btn ghost', onclick: () => { if (run.pAt) { run.pm += Date.now() - run.pAt; run.pAt = 0; pb.textContent = 'Pause'; } else { run.pAt = Date.now(); pb.textContent = 'Reprendre'; hush(); } } }, 'Pause');
+  const nx = el('button', { class: 'btn ghost', onclick: () => { const r = run; if (!r || r.pAt) return; const n = r.d.steps[r.step + 1]; if (r.step < 0) r.t0 = Date.now() - r.pm; else if (n) r.t0 = Date.now() - r.pm - n[0] * r.dur * 1000 - 60; else return endDrill(true); tick(); } }, 'Étape suivante');
+  ctl(pb, nx, el('button', { class: 'btn', onclick: () => endDrill(false) }, 'Terminer'));
+  bell(196, .45, 9); amb(st.set.amb); say('Installe-toi. ' + d.pos + '.', 1800); tick();
+}
+function tick() {
+  if (!run || run.wake) return; if (run.pAt) { run.last = Date.now(); return; } const r = run, now = Date.now(), e = (now - r.t0 - r.pm) / 1000, S = r.d.steps; if (e >= 0) r.real += Math.min(1000, now - r.last); r.last = now;
+  if (e < 0) { $('#oCount').textContent = 'Début dans ' + Math.ceil(-e) + ' s'; return; }
+  const pr = clamp(e / r.dur);
+  let i = 0; S.forEach((s, k) => { if (pr >= s[0]) i = k; });
+  if (i !== r.step) { r.step = i; r.stepAt = now; r.seen = now; r.pk = -1; $('#oStep').textContent = S[i][1]; $('#oText').textContent = S[i][2]; $('#oCount').textContent = r.d.pacer ? S[i][1] + ' · ' + S[i][2] : 'Étape ' + (i + 1) + ' sur ' + S.length; bell(392, i ? .1 : .16, 4); say(S[i][1] + '. ' + S[i][2], 1400); if (S[i][3]) mkT = S[i][3]; }
+  [...$('#oSeg').children].forEach((x, k) => { const a = S[k][0], b = (S[k + 1] || [1])[0]; x.firstChild.style.transform = 'scaleX(' + clamp((pr - a) / (b - a)) + ')'; });
+  if (r.d.ping) { const n = Math.floor(e / r.d.ping); if (n > r.pings) { r.pings = n; if (now - r.stepAt > 15000 && r.dur - e > 30) bell(523, .07, 3); } }
+  else if (!r.d.soft && Math.floor(e / 300) > r.bells && r.dur - e > 40) { r.bells = Math.floor(e / 300); bell(262, .16, 5); }
+  $('#over').classList.toggle('dim', r.d.dark && now - r.seen > 20000);
+  $('#oTime').textContent = fmt(Math.max(0, r.dur - e));
+  if (r.d.pacer) { const P = r.d.pacer, tot = P[0] + P[1] + P[2] + P[3], ph = e % tot, ring = $('#oRing'); let k = 0, acc = 0; while (ph >= acc + P[k]) { acc += P[k]; k++; }
+    if (r.pk !== k) { r.pk = k; ring.style.transitionDuration = (k % 2 ? .3 : P[k]) + 's'; ring.style.transform = k === 0 || k === 1 ? 'scale(1)' : 'scale(.55)'; ring.style.opacity = k < 2 ? 1 : .55; $('#oStep').textContent = ['Inspire', 'Retiens', 'Expire', 'Retiens'][k]; $('#oText').textContent = Math.ceil(P[k]) + ' secondes'; } }
+  if (e >= r.dur) endDrill(true);
+}
+setInterval(() => { if (run) run.wake ? wakeTick() : tick(); else if (night) nightTick(); }, 250);
+function endDrill(done) {
+  const r = run; if (!r) return; run = null; hush(); ambStop(); $('#over').className = '';
+  const e = r.real / 60000; if (done && !r.d.soft) [0, 2.4, 4.8].forEach(w => bell(131, .45, 10, w));
+  if (e >= 1) { const d = day(); d.drill = r.id; d.dn = [...new Set([...(d.dn || []), r.id])]; d.min = (d.min || 0) + Math.round(e); const rec = st.dr[r.id] || (st.dr[r.id] = { n: 0, k: 1 }); rec.n++; save(); render(); after(r, Math.round(e)); }
+}
+function after(r, mins) {
+  const id = r.id, d = r.d, rec = st.dr[id], deep = DEEP.includes(id), left = WEEK[wkIdx() % 7].drills.filter(x => !(day().dn || []).includes(x))[0], res = el('div', {});
+  const pickR = (k, msg) => { rec.k = clamp((rec.k || 1) + k, .6, 1.5); save(); render(); chips.style.display = 'none'; q.style.display = 'none';
+    res.append(el('div', { class: 'tip ok' }, el('b', {}, 'Pour la prochaine fois'), msg()),
+      deep ? el('button', { class: 'btn big', style: 'margin-top:16px', onclick: () => { closeM(); logForm({ when: 4, tech: d.mk ? 'merkaba' : 'direct' }); } }, 'Noter ce que j’ai atteint') : null,
+      left ? el('button', { class: 'btn big' + (deep ? ' ghost' : ''), style: 'margin-top:' + (deep ? 10 : 16) + 'px', onclick: () => { closeM(); openDrill(left); } }, 'Séance suivante : ' + DRILLS[left].n) : null,
+      el('button', { class: 'linkb', onclick: closeM }, left || deep ? 'Plus tard' : 'Terminer')); };
+  const q = el('label', {}, 'C’était comment ?'), chips = el('div', { class: 'chips' },
+    el('button', { class: 'chip', onclick: () => pickR(.15, () => 'Je rallonge cette séance : ' + drMin(id) + ' minutes la prochaine fois.') }, 'Trop facile'),
+    el('button', { class: 'chip', onclick: () => pickR(0, () => 'Même durée la prochaine fois. Rappelle-toi le signe : ' + d.sign.charAt(0).toLowerCase() + d.sign.slice(1)) }, 'Bien'),
+    el('button', { class: 'chip', onclick: () => pickR(-.15, () => 'Je raccourcis : ' + drMin(id) + ' minutes la prochaine fois. Le piège le plus courant : ' + d.trap.charAt(0).toLowerCase() + d.trap.slice(1)) }, 'Difficile'),
+    d.dark ? el('button', { class: 'chip', onclick: () => pickR(-.1, () => 'C’est le piège numéro un, et c’est bon signe : ton corps sait s’endormir. La prochaine fois, fais-la à demi assis ou plus tôt dans la journée. Durée : ' + drMin(id) + ' minutes.') }, 'Je me suis endormi') : null);
+  modal(el('div', { class: 'eyebrow' }, 'Séance terminée'), el('h2', { style: 'margin-top:4px' }, d.n), el('p', { class: 'mut', style: 'margin-top:6px' }, mins + ' minute' + (mins > 1 ? 's' : '') + ' de pratique. ' + (rec.n > 1 ? 'C’est ta ' + rec.n + 'e fois.' : 'Première fois faite.')), q, chips, res);
+}
+function startWake(rehearse) {
+  const seq = [...WAKE]; for (let k = 0; k < (rehearse ? 2 : 4); k++) seq.push(...CYCLE);
+  run = { wake: true, rehearse, seq, i: -1, t0: Date.now(), next: 0 };
+  $('#over').className = 'on black'; $('#oName').textContent = rehearse ? 'Répétition du réveil' : ''; $('#oTime').textContent = ''; $('#oRing').style.display = 'none';
+  ctl(el('button', { class: 'btn ghost', onclick: endWake }, rehearse ? 'Terminer' : 'Stop'));
+  if (rehearse) say('Imagine que tu viens de te réveiller. Joue chaque étape en pensée.');
+  wakeTick();
+}
+function wakeTick() {
+  const r = run, e = (Date.now() - r.t0) / 1000; if (e < r.next) return;
+  r.i++; if (r.i >= r.seq.length) return endWake();
+  const s = r.seq[r.i]; r.next = e + s[0]; $('#oStep').textContent = s[1]; $('#oText').textContent = s[2];
+  if (r.rehearse) say(s[1] + '. ' + s[2]); else bell(330, .05, 1.2);
+}
+function endWake() {
+  const r = run; run = null; hush(); $('#over').className = ''; if (!r) return;
+  if (r.rehearse) { day().eveR = 1; day().eve = 1; save(); render(); toast('Protocole répété'); }
+  else { day().wake = (day().wake || 0) + 1; save(); render(); logForm({ when: 0, tech: 'reveil' }); }
+}
+
+/* ============ JOURNAL ============ */
+function modal(...k) { const m = $('#modal'); m.textContent = ''; m.append(el('div', { class: 'sheet' }, k)); m.classList.add('on'); }
+function closeM() { $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { ambStop(); closeM(); } });
+function pick(arr, d, key, vals) { const w = el('div', { class: 'chips' }); arr.forEach((l, i) => { const v = vals ? vals[i] : i; w.append(el('button', { class: 'chip' + (d[key] === v ? ' on' : ''), onclick: e => { d[key] = v; [...w.children].forEach(c => c.classList.toggle('on', c === e.currentTarget)); if (d._re) d._re(); } }, l)); }); return w; }
+function logForm(pre) {
+  const edit = pre && pre.ts, d = Object.assign({ when: new Date().getHours() < 11 ? 0 : 4, tech: 'reveil', stage: null, stop: null, dur: 0, note: '' }, pre); let step = edit ? 3 : 0;
+  const opt = (label, on, fn, n) => el('button', { class: 'opt' + (on ? ' on' : ''), onclick: fn }, el('i', {}, String(n)), label);
+  const finish = () => { const before = metrics().p; if (d.stage == null) d.stage = 0; if (edit) Object.assign(pre, d); else { d.ts = Date.now(); st.log.unshift(d); } save(); closeM(); render(); const after = metrics().p;
+    if (d.stage >= 5 && !edit) { bell(262, .4, 9); bell(392, .3, 9, .5); } toast(after > before ? 'Nouvelle étape : ' + PHASES[after].name : d.stage >= 5 ? 'Sortie complète notée' : 'C’est noté'); };
+  const draw = () => {
+    const head = (n, q) => [el('div', { class: 'eyebrow' }, 'Question ' + n + ' sur 3'), el('h2', { style: 'margin:4px 0 10px' }, q)];
+    if (step === 0) modal(head(1, 'Jusqu’où es-tu allé ?'), STAGES.map((l, i) => opt(l, d.stage === i, () => { d.stage = i; step = i >= 5 ? 1 : 2; draw(); }, i)));
+    else if (step === 1) modal(head(2, 'Combien de temps a duré la sortie ?'), ['Quelques secondes', 'Moins d’une minute', 'Plus d’une minute'].map((l, i) => opt(l, d.dur === i, () => { d.dur = i; step = 2; draw(); }, i + 1)));
+    else if (step === 2) modal(head(2, d.stage >= 5 ? 'Qu’est-ce qui y a mis fin ?' : 'Qu’est-ce qui t’a arrêté ?'), Object.entries(STOPS).map(([k, l], i) => opt(l, d.stop === k, () => { d.stop = k; step = 3; draw(); }, i + 1)));
+    else { const ta = el('textarea', { placeholder: 'Ce que tu as ressenti, dans l’ordre. Facultatif.' }); ta.value = d.note || ''; ta.oninput = () => { d.note = ta.value.slice(0, 3000); };
+      const more = el('details', { style: 'margin-top:14px' }, el('summary', {}, 'Moment et technique'), el('div', { class: 'body' }, el('label', { style: 'margin-top:0' }, 'Moment'), pick(WHEN, d, 'when'), el('label', {}, 'Technique'), pick(TECHS.map(t => t[1].replace(/^(La |Le |L’)/, '')), d, 'tech', TECHS.map(t => t[0]))));
+      modal(head(3, 'Un mot à ajouter ?'), el('div', { class: 'row wrapx', style: 'gap:8px' }, el('button', { class: 'chip', onclick: () => { step = 0; draw(); } }, STAGES[d.stage == null ? 0 : d.stage]), d.stop && el('button', { class: 'chip', onclick: () => { step = 2; draw(); } }, STOPS[d.stop])), ta, more, el('button', { class: 'btn big', style: 'margin-top:18px', onclick: finish }, 'Enregistrer')); }
+  }; draw();
+}
+function dreamForm() {
+  const ta = el('textarea', { placeholder: 'Trois lignes suffisent. Lieux, personnes, émotion.' }); ta.value = day().dream || '';
+  modal(el('div', { class: 'eyebrow' }, 'Ce matin'), el('h2', { style: 'margin-top:4px' }, 'Ton rêve'), ta, el('div', { class: 'row', style: 'margin-top:16px' }, el('button', { class: 'btn ghost', style: 'flex:1', onclick: closeM }, 'Annuler'), el('button', { class: 'btn', style: 'flex:2', onclick: () => { day().recall = 1; day().dream = ta.value.trim().slice(0, 3000); save(); closeM(); render(); toast('Rêve noté'); } }, 'Enregistrer')));
+}
+
+/* ============ VUES ============ */
+function tasksToday() {
+  const m = metrics(), ph = PHASES[m.p], d = day(), dg = diag();
+  const W = WEEK[wkIdx() % 7], dn = d.dn || [], tr = tonightTraining(), logged = st.log.some(x => dkey(new Date(x.ts)) === dkey());
+  const T = [
+    { g: 0, t: 'Au réveil : tenter de sortir', how: 'Ne bouge pas. Yeux fermés. Tente de sortir.', done: !!d.wake, btn: 'Je viens de me réveiller', act: () => startWake(false) },
+    { g: 0, t: 'Rêve de cette nuit', how: 'Te souviens-tu d’un rêve ?', done: d.recall != null, yn: true },
+    { g: 0, t: 'Noter ma tentative', how: 'Trois appuis, même s’il ne s’est rien passé.', done: logged, btn: 'Noter', act: () => logForm({}) },
+    ...W.drills.map(id => ({ g: 1, late: 1, t: DRILLS[id].n + ' · ' + drMin(id) + ' min', how: DRILLS[id].skill + '.', done: dn.includes(id), btn: 'Préparer la séance', act: () => openDrill(id) })),
+    { g: 1, t: 'Tests de réalité · ' + (d.rc || 0) + ' sur 5', how: 'Demande-toi : est-ce que je rêve ? Puis compte tes doigts.', done: (d.rc || 0) >= 5, btn: 'Test fait (+1)', act: () => { d.rc = Math.min(5, (d.rc || 0) + 1); save(); render(); } },
+    { g: 2, t: 'Lire mes trois objectifs', how: 'Ce que tu feras une fois sorti.', list: st.plan.filter(Boolean), done: !!d.eveP, btn: 'C’est lu', act: () => { d.eveP = 1; d.eve = 1; save(); render(); }, alt: ['Changer mes objectifs', planForm] },
+    { g: 2, t: 'Répéter le réveil · 90 secondes', how: 'Tu joues le réveil en pensée.', done: !!d.eveR, btn: 'Lancer la répétition', act: () => startWake(true) },
+    { g: 2, t: tr ? 'Lancer ma nuit' : 'Nuit de repos', how: tr ? 'Appuie au moment de dormir. Je m’occupe des réveils.' : 'Pas de réveil cette nuit. Dors bien.', done: tr ? !!d.night : !!d.eveI, btn: tr ? 'Je vais dormir' : 'D’accord', act: tr ? nightSetup : () => { d.eveI = 1; d.eve = 1; save(); render(); } }
+  ];
+  return T;
+}
+function plist(a) { return el('ol', { class: 'plist' }, ...a.map((x, i) => el('li', {}, el('b', {}, String(i + 1)), el('span', {}, x)))); }
+let skip = 0;
+function vJour() {
+  const v = $('#v-jour'); v.textContent = ''; const m = metrics(), ph = PHASES[m.p], d = day(), h = new Date().getHours(), part = h >= 4 && h < 11 ? 0 : h < 18 ? 1 : 2, dg = diag(), T = tasksToday();
+  document.body.classList.toggle('night', h >= 23 || h < 6);
+  const todo = T.filter(x => !x.done && (x.g >= part || x.late)), next = todo[skip % Math.max(1, todo.length)], G = ['Matin', 'Journée', 'Soir'];
+  v.append(el('div', { class: 'hello' }, (h < 5 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bel après-midi' : 'Bonsoir') + ' Lenny'));
+  const nc = el('div', { class: 'nowc' }, el('div', { class: 'orb' }));
+  if (next) {
+    nc.append(el('div', { class: 'eyebrow' }, next.g <= part ? 'Maintenant' : 'Pour ' + ['ce matin', 'cette journée', 'ce soir'][next.g]), el('h2', {}, next.t), el('p', {}, next.how));
+    if (next.list) nc.append(plist(next.list));
+    if (next.yn) nc.append(el('div', { class: 'row' }, el('button', { class: 'btn', style: 'flex:1', onclick: dreamForm }, 'Oui, je le note'), el('button', { class: 'btn ghost', style: 'flex:1', onclick: () => { d.recall = 0; save(); render(); } }, 'Non')));
+    else nc.append(el('button', { class: 'btn big', onclick: next.act }, next.btn));
+    if (next.alt) nc.append(el('button', { class: 'linkb', onclick: next.alt[1] }, next.alt[0]));
+    if (todo.length > 1) nc.append(el('button', { class: 'linkb', onclick: () => { skip++; vJour(); } }, 'Plus tard, montre-moi autre chose'));
+  } else nc.append(el('div', { class: 'eyebrow' }, 'Journée complète'), el('h2', {}, 'Tout est fait. Dors bien.'), el('p', {}, 'Au réveil : ne bouge pas, et tente de sortir.'));
+  v.append(nc);
+  const wi = wkIdx(), wd = wi % 7, W = WEEK[wd];
+  v.append(el('div', { class: 'card' }, el('div', { class: 'row sp' }, el('div', {}, el('div', { class: 'eyebrow' }, 'Jour ' + (wd + 1) + ' sur 7' + (wi >= 7 ? ' · semaine ' + (Math.floor(wi / 7) + 1) : '')), el('h3', { style: 'margin-top:4px;font-size:1.15rem' }, W.n)), W.night ? el('div', { class: 'small mut', style: 'white-space:nowrap' }, el('span', { class: 'moonk' }), 'réveil cette nuit') : null), el('div', { class: 'wk', style: 'margin-bottom:0' }, WEEK.map((x, i) => el('div', { class: 'wd' + (i < wd ? ' past' : i === wd ? ' cur' : '') }, String(i + 1), x.night ? el('i') : null)))));
+  if (dg) v.append(el('div', { class: 'card' }, el('div', { class: 'eyebrow', style: 'color:var(--warn)' }, 'Mon conseil pour toi'), el('h3', { style: 'margin-top:6px' }, FIX[dg][0]), el('p', { class: 'small', style: 'margin-top:6px;color:var(--soft)' }, FIX[dg][1])));
+  const det = el('details', {}, el('summary', {}, el('span', {}, 'Toute ma journée'), el('span', { class: 'small mut', style: 'margin-left:auto;margin-right:10px;font-weight:700' }, T.filter(x => x.done).length + ' sur ' + T.length))), body = el('div', { class: 'body' }); det.append(body);
+  G.forEach((g, gi) => { body.append(el('div', { class: 'grp' + (gi === part ? ' cur' : '') }, g));
+    T.filter(x => x.g === gi).forEach(x => { const row = el('div', { class: 'task' + (x.done ? ' done' : ''), role: 'button', tabindex: '0', onclick: e => { if (e.target.closest('.btn')) return; row.classList.toggle('open'); } }, el('span', { class: 'box' }, '✓'), el('div', { style: 'flex:1;min-width:0' }, el('div', { style: 'font-weight:700;color:var(--ink)' }, x.t), el('div', { class: 'how' }, x.how, x.list ? plist(x.list) : '', el('div', { style: 'margin-top:10px' }, x.yn ? el('div', { class: 'row' }, el('button', { class: 'btn sm', onclick: dreamForm }, 'Oui'), el('button', { class: 'btn sm ghost', onclick: () => { d.recall = 0; save(); render(); } }, 'Non')) : el('button', { class: 'btn sm', onclick: x.act }, x.btn))))); body.append(row); }); });
+  v.append(det);
+}
+function planForm() {
+  const ins = [0, 1, 2].map(i => { const x = el('input', { type: 'text', placeholder: ['Ex. : traverser le mur du salon', 'Ex. : aller dans le jardin', 'Ex. : regarder mes mains'][i] }); x.value = st.plan[i] || ''; return x; });
+  modal(el('div', { class: 'eyebrow' }, 'Avant de dormir'), el('h2', { style: 'margin-top:4px' }, 'Trois objectifs'), el('p', { class: 'small mut', style: 'margin-top:6px' }, 'Simples, précis, dans l’ordre. Le premier se fait dans les dix premières secondes.'), ins,
+    el('button', { class: 'btn big', style: 'margin-top:16px', onclick: () => { st.plan = ins.map(x => x.value.trim().slice(0, 120)); day().eveP = 1; day().eve = 1; save(); closeM(); render(); } }, 'Enregistrer'));
+}
+function vPratique() {
+  const v = $('#v-pratique'); v.textContent = ''; const wd = wkIdx() % 7, ph = { drills: WEEK[wd].drills, name: WEEK[wd].n };
+  const tile = (id, reco) => { const d = DRILLS[id]; return el('button', { class: 'tile' + (reco ? ' reco' : ''), onclick: () => openDrill(id) }, el('div', { class: 'eyebrow' }, drMin(id) + ' min' + ((st.dr[id] || {}).n ? ' · faite ' + st.dr[id].n + ' fois' : '')), el('h3', {}, d.n), el('div', { class: 'small mut' }, d.skill)); };
+  v.append(el('div', { class: 'eyebrow' }, 'Séances'), el('h1', { style: 'margin-top:6px' }, 'Jour ' + (wd + 1) + ' · ' + ph.name), el('div', { class: 'grid' }, ph.drills.map(id => tile(id, true))));
+  v.append(el('div', { class: 'grid', style: 'margin-top:18px' }, el('button', { class: 'tile', onclick: () => startWake(false) }, el('div', { class: 'eyebrow' }, 'Au réveil · 1 min'), el('h3', {}, 'Je viens de me réveiller'), el('div', { class: 'small mut' }, 'Écran noir, un mot à la fois.')), el('button', { class: 'tile', onclick: nightSetup }, el('div', { class: 'eyebrow' }, 'La nuit'), el('h3', {}, 'Lancer ma nuit'), el('div', { class: 'small mut' }, 'Les réveils aux bons moments, puis des rappels doux quand tu te rendors.'))));
+  CATS.forEach(([c, name, sub]) => { const ids = Object.keys(DRILLS).filter(id => DRILLS[id].c === c); v.append(el('h2', { style: 'margin-top:28px' }, name), el('p', { class: 'small mut' }, sub), el('div', { class: 'grid' }, ids.map(id => tile(id, ph.drills.includes(id))))); });
+}
+function settings() { if (!loading || !has('bowl')) { ac2(); return loadSounds().then(() => { loading = loading || 1; settingsUI(); }); } settingsUI(); }
+function settingsUI() {
+  const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], bed = el('input', { type: 'time' }); bed.value = st.set.bed; const info = el('p', { class: 'small mut', style: 'margin-top:10px' });
+  const upd = () => { info.textContent = 'Ces soirs-là, « Aujourd’hui » te propose de lancer ta nuit. Les heures de réveil se calculent seules quand tu appuies.'; }; upd();
+  bed.onchange = () => { st.set.bed = bed.value || '23:30'; save(); upd(); render(); };
+  const dw = el('div', { class: 'chips' }); days.forEach((l, i) => dw.append(el('button', { class: 'chip' + (st.set.nights.includes(i) ? ' on' : ''), onclick: e => { const n = st.set.nights; if (n.includes(i)) st.set.nights = n.filter(x => x !== i); else if (n.length < 3) n.push(i); else return toast('Trois nuits au maximum'); e.currentTarget.classList.toggle('on'); save(); render(); } }, l)));
+  let prev = null; const stopPrev = () => { if (prev) { prev.stop(); prev = null; } ambStop(); };
+  const choose = (key, list, play, ok) => { const w = el('div', {}); Object.entries(list).filter(([k]) => !ok || ok(k)).forEach(([k, v]) => w.append(el('button', { class: 'opt nosnd' + (st.set[key] === k ? ' on' : ''), onclick: e => { st.set[key] = k; save(); [...w.children].forEach(c => c.classList.toggle('on', c === e.currentTarget)); stopPrev(); play(k); } }, el('i', {}, '♪'), v[0]))); return w; };
+  const tog = (k, l) => el('button', { class: 'chip' + (st.set[k] ? ' on' : ''), onclick: e => { st.set[k] = st.set[k] ? 0 : 1; if (!st.set[k]) hush(); e.currentTarget.classList.toggle('on'); save(); } }, l);
+  modal(el('div', { class: 'eyebrow' }, 'Réglages'), el('h2', { style: 'margin-top:4px' }, 'Mes nuits et mes sons'), el('p', { class: 'small mut', style: 'margin-top:6px' }, 'Un vrai bol chantant enregistré (BambooBeast, domaine public), joué à plusieurs hauteurs. Touche un son pour l’écouter : il est choisi aussitôt.'),
+    el('label', {}, 'Cloche des séances'), choose('bell', BELLS, previewBell, okBell),
+    el('label', {}, 'Ambiance pendant les séances'), choose('amb', AMBS, k => amb(k, true), okAmb),
+    el('label', {}, 'Sonnerie du réveil de nuit'), choose('alarm', ALARMS, k => { prev = alarm(0, 4, k); }, okAlarm),
+    el('label', {}, 'Voix qui guide'), (() => { const w = el('div', { class: 'chips' }); [['buttery', 'Chaude'], ['airy', 'Douce'], ['rounded', 'Ronde'], ['glassy', 'Claire']].forEach(([k, l]) => w.append(el('button', { class: 'chip nosnd' + ((st.set.vox || 'buttery') === k ? ' on' : ''), onclick: e => { st.set.vox = k; save(); [...w.children].forEach(c => c.classList.toggle('on', c === e.currentTarget)); say(st.phrase, 0, k); } }, l))); return w; })(), el('div', { class: 'chips' }, tog('slow', 'Voix lente')),
+    el('label', {}, 'Activer'), el('div', { class: 'chips' }, tog('sound', 'Sons'), tog('voice', 'Voix qui guide'), tog('tap', 'Petit son des boutons')),
+    el('label', {}, 'Ma phrase à répéter'), (() => { const x = el('input', { type: 'text' }); x.value = st.phrase; x.onchange = () => { st.phrase = x.value.trim().slice(0, 90) || 'Mon corps dort, je reste conscient.'; save(); }; return x; })(), el('label', {}, 'Nuits avec réveil'), el('p', { class: 'small mut' }, 'Elles sont fixées par ton programme : les jours 2, 4 et 6. Les autres nuits sont du repos.'), el('button', { class: 'btn ghost sm', style: 'margin-top:10px', onclick: () => { st.wk = dkey(); save(); render(); toast('Programme remis au jour 1'); } }, 'Recommencer mon programme au jour 1'),
+    el('button', { class: 'btn big', style: 'margin-top:22px', onclick: () => { stopPrev(); closeM(); } }, 'Terminé'));
+}
+function guide(first) {
+  modal(el('div', { class: 'eyebrow' }, first ? 'Bienvenue' : 'Guide'), el('h2', { style: 'margin-top:4px' }, 'Comment ça marche'),
+    el('p', { class: 'mut', style: 'margin-top:8px' }, 'Tu n’as qu’un écran à suivre : « Aujourd’hui ». Il te dit quoi faire maintenant, avec un seul bouton.'),
+    el('div', { class: 'steps' }, el('div', {}, el('span', {}, el('b', {}, 'Le soir'), ' : tu relis ton plan déjà prêt, tu répètes le réveil 90 secondes, et certaines nuits tu appuies sur « Je vais dormir » : l’appli te réveille aux bons moments.')), el('div', {}, el('span', {}, el('b', {}, 'Au réveil'), ' : tu ne bouges pas et tu tentes de sortir. C’est là que ça se joue.')), el('div', {}, el('span', {}, el('b', {}, 'Le matin'), ' : tu notes ton rêve et ta tentative, en trois appuis.')), el('div', {}, el('span', {}, el('b', {}, 'En journée'), ' : les deux séances guidées de ton jour, dans le programme de 7 jours.')), el('div', {}, el('span', {}, el('b', {}, 'L’appli règle le reste'), ' : ton étape, ta séance du jour et ce qu’il faut corriger, d’après ton journal.'))),
+    el('button', { class: 'btn big', style: 'margin-top:18px', onclick: () => { if (first) { st.ob = 1; save(); closeM(); render(); } else closeM(); } }, first ? 'Commencer' : 'Compris'));
+}
+/* ============ NUIT : réveil programmé ============ */
+let night = null;
+function alarm(delay, n, kind, soft) { const c = ac2(); if (!c) return null; const A = ALARMS[kind || st.set.alarm] && okAlarm(kind || st.set.alarm) ? ALARMS[kind || st.set.alarm] : ALARMS.douce, g = c.createGain(); g.gain.value = 1; g.connect(c.destination); if (rev) g.connect(rev); const nodes = [], t0 = c.currentTime + Math.max(0, delay);
+  for (let i = 0; i < n; i++) { const [key, rate] = A[1][i % A[1].length], t = t0 + i * A[2], vol = soft ? .22 : Math.min(1, .12 + i * .035);
+    if (SMP[key]) { const src = c.createBufferSource(), a = c.createGain(); src.buffer = SMP[key]; src.playbackRate.value = rate; a.gain.value = vol; src.connect(a).connect(g); src.start(t); nodes.push(src); }
+    else [[1, 1], [2.76, .35]].forEach(([m, k]) => { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = 262 * rate * m; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol * k * .5, t + .03); a.gain.exponentialRampToValueAtTime(.0001, t + 4); o.connect(a).connect(g); o.start(t); o.stop(t + 4.2); nodes.push(o); }); }
+  return { stop() { try { g.gain.setTargetAtTime(0, c.currentTime, .15); setTimeout(() => nodes.forEach(o => { try { o.stop(); } catch (e) {} }), 600); } catch (e) {} } }; }
+const hm = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+function nightPlan(full, t0) { return full ? [{ t: t0 + 270 * 60000, awake: 3, label: 'Premier réveil, court', txt: 'Reste allongé. Rappelle-toi ton rêve, répète ta phrase, rendors-toi.' }, { t: t0 + 360 * 60000, awake: 10, label: 'Réveil principal', txt: 'Lève-toi 10 minutes, lumière faible. Relis ton plan.' }] : [{ t: t0 + 360 * 60000, awake: 10, label: 'Réveil', txt: 'Lève-toi 10 minutes, lumière faible. Relis ton plan.' }]; }
+function nightSetup() {
+  loadSounds(); let full = tonightTraining() !== 1, prev = null; const box = el('div', { class: 'steps' }), now = Date.now();
+  const draw = () => { box.textContent = ''; nightPlan(full, now).forEach(e => box.append(el('div', {}, el('span', {}, el('b', {}, hm(e.t) + ' · ' + e.label), el('br'), e.txt)))); box.append(el('div', {}, el('span', {}, el('b', {}, 'Rappels doux quand tu te rendors'), el('br'), 'Un bol léger et ta phrase, 7, 15 et 25 minutes après chaque retour au lit. Pas besoin de toucher l’écran.'))); };
+  draw(); const chips = el('div', { class: 'chips' }); [['Nuit complète', true], ['Nuit douce, un seul réveil', false]].forEach(([l, v]) => chips.append(el('button', { class: 'chip' + (v === full ? ' on' : ''), onclick: e => { full = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.currentTarget)); draw(); } }, l)));
+  modal(el('div', { class: 'eyebrow' }, 'Cette nuit'), el('h2', { style: 'margin-top:4px' }, 'Je calcule tout pour toi'), el('p', { class: 'small mut', style: 'margin-top:6px' }, 'Les heures partent du moment où tu appuies. Elles tombent à la fin de tes cycles de sommeil, là où les rêves sont les plus longs.'), chips, box,
+    el('p', { class: 'small mut', style: 'margin-top:12px' }, 'Téléphone branché, volume fort, appli ouverte. Si ton téléphone verrouille l’écran, la sonnerie peut ne pas partir : fais le test une fois et garde ton réveil habituel en secours.'),
+    el('button', { class: 'btn big', style: 'margin-top:14px', onclick: () => { if (prev) prev.stop(); startNight(nightPlan(full, Date.now())); } }, 'Je vais dormir'),
+    el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'btn ghost sm nosnd', style: 'flex:1', onclick: () => { if (prev) prev.stop(); loadSounds().then(() => { prev = alarm(0, 4); }); } }, 'Écouter la sonnerie'), el('button', { class: 'btn ghost sm', style: 'flex:1', onclick: () => { if (prev) prev.stop(); startNight([{ t: Date.now() + 60000, awake: 0, label: 'Test', test: true }]); } }, 'Tester dans 1 min')));
+}
+function startNight(events) {
+  closeM(); const c = ac2();
+  night = { ev: events, i: 0, test: !!events[0].test, stage: 'sleep', lock: null, keep: null, al: null, cues: [], lockOk: false };
+  const arm = () => { if (!night) return; const e = night.ev[night.i]; night.al = alarm((e.t - Date.now()) / 1000, 70); };
+  if (c) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 40; g.gain.value = .0004; o.connect(g).connect(c.destination); o.start(); night.keep = o; loadSounds().then(arm); }
+  night.arm = arm;
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (night) { night.lock = l; night.lockOk = true; } else l.release(); }).catch(() => {}); } catch (e) {}
+  if (!night.test) { day().night = 1; day().eve = 1; save(); }
+  $('#over').className = 'on black'; $('#oRing').style.display = 'none'; $('#oCv').style.display = 'none';
+  ctl(el('button', { class: 'btn ghost', onclick: endNight }, night.test ? 'Arrêter le test' : 'Annuler la nuit')); nightTick();
+}
+function cuesFrom(t0) { const n = night; if (!n) return; n.cues.forEach(c => c.al && c.al.stop()); n.cues = [7, 15, 25].map(m => ({ t: t0 + m * 60000, done: false, al: alarm((t0 + m * 60000 - Date.now()) / 1000, 2, null, true) })); }
+function nightTick() {
+  const n = night; if (!n) return; const now = Date.now(), e = n.ev[n.i];
+  n.cues.forEach(c => { if (!c.done && now >= c.t) { c.done = true; if (n.stage === 'sleep' || n.stage === 'dark') { $('#oStep').textContent = st.phrase; n.cueUntil = now + 25000; say('Tu rêves peut-être. ' + st.phrase + ' Ne bouge pas. Sors.'); } } });
+  if (n.stage === 'sleep' || n.stage === 'dark') {
+    $('#oName').textContent = n.test ? 'Test de la sonnerie' : 'Nuit d’entraînement';
+    $('#oTime').textContent = n.test ? fmt(Math.max(0, (e.t - now) / 1000)) : hm(now);
+    if (!(n.cueUntil > now)) $('#oStep').textContent = n.test ? 'Verrouille ton téléphone maintenant' : e ? 'Prochain réveil à ' + hm(e.t) : 'Plus de réveil cette nuit';
+    $('#oText').textContent = n.test ? 'Si le bol sonne dans une minute, écran verrouillé, tu peux compter dessus.' : n.cueUntil > now ? 'Immobile. Yeux fermés. Tente de sortir.' : (n.lockOk ? 'L’écran reste allumé tout seul. ' : '') + 'À chaque réveil : ne bouge pas, tente de sortir.';
+    if (e && now >= e.t) { n.stage = 'ring'; if (ctx && ctx.state !== 'running') { ctx.resume().catch(() => {}); if (n.al) n.al.stop(); n.al = alarm(0, 70); }
+      $('#oTime').textContent = hm(now); $('#oStep').textContent = n.test ? 'La sonnerie fonctionne' : 'Réveille-toi doucement'; $('#oText').textContent = n.test ? 'Tu as entendu le bol : le réveil marche sur cet appareil.' : 'Ne bouge pas tout de suite. Te souviens-tu d’un rêve ?';
+      ctl(el('button', { class: 'btn big', onclick: () => { if (n.al) n.al.stop(); if (n.test) return endNight(); n.stage = 'awake'; n.end = Date.now() + e.awake * 60000; ctl(el('button', { class: 'btn ghost', onclick: () => { n.end = Date.now(); } }, 'Je me rendors maintenant')); nightTick(); } }, n.test ? 'Terminer le test' : 'Je suis réveillé')); }
+  } else if (n.stage === 'awake') {
+    $('#oName').textContent = e.label; $('#oTime').textContent = fmt(Math.max(0, (n.end - now) / 1000)); $('#oStep').textContent = e.awake <= 3 ? 'Reste allongé' : 'Lumière faible, pas d’autre écran';
+    $('#oText').textContent = e.awake <= 3 ? 'Rappelle-toi ton rêve. Répète : « ' + st.phrase + ' »' : 'Ton plan : ' + st.plan.filter(Boolean).join(' · ') + '.';
+    if (now >= n.end) { n.stage = 'back'; playBell(st.set.bell, .5, 0);
+      $('#oName').textContent = 'Retour au sommeil'; $('#oTime').textContent = ''; $('#oStep').textContent = '« ' + st.phrase + ' »'; $('#oText').textContent = 'Répète cette phrase en t’endormant. Je te relance doucement dans 7, 15 et 25 minutes.';
+      ctl(el('button', { class: 'btn big', onclick: () => { n.i++; cuesFrom(Date.now()); if (n.ev[n.i]) n.arm(); n.stage = 'dark'; ctl(el('button', { class: 'btn ghost', onclick: () => { endNight(); startWake(false); } }, 'Je viens de me réveiller'), el('button', { class: 'btn ghost', onclick: endNight }, 'Terminer la nuit')); nightTick(); } }, 'Bonne nuit')); }
+  }
+}
+function endNight() { const n = night; night = null; if (!n) return; try { n.al && n.al.stop(); n.cues.forEach(c => c.al && c.al.stop()); n.keep && n.keep.stop(); n.lock && n.lock.release(); } catch (e) {} hush(); $('#over').className = ''; render(); }
+function vJournal() {
+  const v = $('#v-journal'); v.textContent = ''; const L = st.log, m = metrics(), att = L.length, out = m.n5;
+  v.append(el('div', { class: 'row sp' }, el('div', {}, el('div', { class: 'eyebrow' }, 'Progrès'), el('h1', { style: 'margin-top:6px' }, 'Ce qui marche pour toi')), el('button', { class: 'btn sm', onclick: () => logForm({}) }, 'Noter')));
+  { const ph = PHASES[m.p]; v.append(el('div', { class: 'card' }, el('div', { class: 'row sp' }, el('div', { class: 'eyebrow' }, 'Mon objectif'), el('div', { class: 'small mut' }, 'étape ' + (m.p + 1) + ' sur 6')), el('h3', { style: 'margin-top:6px' }, ph.goal), el('div', { class: 'bar' }, el('i', { style: 'width:' + (m.cur / m.tot * 100) + '%' })), el('div', { class: 'small mut', style: 'margin-top:8px' }, m.cur + ' sur ' + m.tot))); }
+  v.append(el('div', { class: 'grid stats' }, el('div', { class: 'stat' }, el('b', {}, String(out)), el('span', {}, 'sorties complètes')), el('div', { class: 'stat' }, el('b', {}, att ? Math.round(L.filter(x => x.stage >= 3).length / att * 100) + ' %' : '–'), el('span', {}, 'tentatives jusqu’à la porte')), el('div', { class: 'stat' }, el('b', {}, m.r7 + '/7'), el('span', {}, 'matins avec un rêve')), el('div', { class: 'stat' }, el('b', {}, String(streak())), el('span', {}, 'jours de suite'))));
+  if (att >= 3) {
+    const by = (key, labels) => labels.map(([k, l]) => { const a = L.filter(x => x[key] === k); return a.length ? [l, a.length, a.filter(x => x.stage >= 4).length, Math.round(a.reduce((s, x) => s + x.stage, 0) / a.length * 10) / 10] : null; }).filter(Boolean).sort((a, b) => b[3] - a[3]);
+    const tb = (t, rows) => el('div', { class: 'card' }, el('div', { class: 'eyebrow' }, t), rows.map(r => el('div', { class: 'row sp', style: 'padding:10px 0;border-top:1px solid var(--line)' }, el('div', {}, el('div', { style: 'font-weight:700' }, r[0]), el('div', { class: 'small mut' }, r[1] + ' essai' + (r[1] > 1 ? 's' : '') + ' · niveau moyen ' + r[3] + ' sur 5')), el('span', { class: 'pill' + (r[2] ? ' s4' : '') }, r[2] + ' séparation' + (r[2] > 1 ? 's' : '')))));
+    v.append(tb('Par technique', by('tech', TECHS.map(t => [t[0], t[1]]))), tb('Par moment', by('when', WHEN.map((w, i) => [i, w]))));
+    const c = {}; L.filter(x => x.stop && x.stop !== 'ok').forEach(x => c[x.stop] = (c[x.stop] || 0) + 1); const ks = Object.keys(c).sort((a, b) => c[b] - c[a]), mx = Math.max(1, ...Object.values(c));
+    if (ks.length) v.append(el('div', { class: 'card' }, el('div', { class: 'eyebrow' }, 'Ce qui t’arrête'), ks.map(k => el('div', { style: 'margin-top:12px' }, el('div', { class: 'row sp small' }, el('span', {}, STOPS[k]), el('b', {}, String(c[k]))), el('div', { class: 'bar', style: 'margin-top:6px' }, el('i', { style: 'width:' + (c[k] / mx * 100) + '%' }))))));
+  } else v.append(el('div', { class: 'card' }, el('p', { class: 'mut' }, 'Après 3 tentatives notées, tu verras ici quelle technique et quel moment te réussissent, et ce qui t’arrête le plus souvent. C’est ce classement qui règle ton programme.')));
+  const list = el('div', { class: 'card' }, el('div', { class: 'eyebrow' }, 'Tentatives'));
+  if (!att) list.append(el('p', { class: 'mut', style: 'margin-top:8px' }, 'Rien pour l’instant.'));
+  L.slice(0, 80).forEach(x => list.append(el('div', { class: 'entry' }, el('div', { class: 'row sp' }, el('div', {}, el('b', {}, new Date(x.ts).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })), el('span', { class: 'small mut' }, ' · ' + WHEN[x.when])), el('span', { class: 'pill s' + x.stage }, STAGES[x.stage])), x.stop && el('div', { class: 'small mut', style: 'margin-top:4px' }, STOPS[x.stop]), x.note && el('p', { class: 'small', style: 'margin-top:6px;white-space:pre-wrap' }, x.note),
+    el('div', { class: 'row', style: 'margin-top:8px;gap:14px' }, el('button', { class: 'small mut', style: 'text-decoration:underline', onclick: () => logForm(x) }, 'Modifier'), el('button', { class: 'small mut', style: 'text-decoration:underline', onclick: () => { if (x._d) { st.log = st.log.filter(y => y !== x); save(); render(); } else { x._d = 1; toast('Appuie encore pour supprimer'); setTimeout(() => delete x._d, 3000); } } }, 'Supprimer')))));
+  v.append(list);
+  const dr = lastDays(30).map(k => [k, (st.days[k] || {}).dream]).filter(x => x[1]);
+  if (dr.length) v.append(el('div', { class: 'card' }, el('div', { class: 'eyebrow' }, 'Rêves'), dr.map(([k, t]) => el('div', { class: 'entry' }, el('b', { class: 'small' }, new Date(k).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })), el('p', { class: 'small', style: 'margin-top:4px;white-space:pre-wrap' }, t)))));
+}
+const SV = (w, h, inner) => { const d = el('div', { html: '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,sans-serif">' + inner + '</svg>' }); return d; };
+function figNight() { const X = h => 40 + h * 65, rem = [[1.15, .17], [2.65, .33], [4.15, .5], [5.65, .67], [7.15, .8]]; let p = 'M40 60';
+  for (let c = 0; c < 5; c++) { const b = c * 1.5, deep = [150, 140, 112, 96, 92][c]; p += ' L' + X(b + .25) + ' ' + deep + ' L' + X(b + .95) + ' ' + deep + ' L' + X(b + 1.15) + ' 60 L' + X(Math.min(8, b + 1.15 + rem[c][1])) + ' 60'; }
+  return SV(600, 262, '<rect x="40" y="52" width="520" height="110" rx="10" fill="rgba(255,255,255,.04)"/>' + rem.map(([a, l]) => '<rect x="' + X(a) + '" y="46" width="' + (Math.min(8, a + l) - a) * 65 + '" height="16" rx="8" fill="#ffd3ad"/>').join('') + '<path d="' + p + '" fill="none" stroke="#cdb9ff" stroke-width="3" stroke-linejoin="round"/>'
+    + [[4.5, 'Réveil court', '#a6e8cb'], [6, 'Réveil principal', '#ffd3ad']].map(([h, l, c]) => '<line x1="' + X(h) + '" y1="30" x2="' + X(h) + '" y2="172" stroke="' + c + '" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="' + X(h) + '" cy="30" r="6" fill="' + c + '"/><text x="' + X(h) + '" y="20" fill="' + c + '" font-size="21" font-weight="800" text-anchor="' + (h < 5 ? 'end' : 'start') + '">' + l + '</text>').join('')
+    + [6.3, 6.42, 6.58].map(h => '<circle cx="' + X(h) + '" cy="180" r="4.5" fill="#fff"/>').join('') + '<text x="' + X(6.44) + '" y="208" fill="#fff" font-size="19" text-anchor="middle">rappels doux</text>'
+    + [0, 2, 4, 6, 8].map(h => '<text x="' + X(h) + '" y="250" fill="#bdb6dc" font-size="20" text-anchor="middle">' + h + ' h</text>').join('') + '<text x="46" y="40" fill="#ffd3ad" font-size="19" font-weight="800">rêves</text><text x="46" y="158" fill="#cdb9ff" font-size="19" font-weight="800">sommeil profond</text>'); }
+function figSeuil() { const L = [['Détente', 'lourdeur, chaleur'], ['Engourdissement', 'le corps devient lointain'], ['Images et sons', 'formes, voix, sursauts'], ['Paralysie', 'impossible de bouger : c’est normal'], ['Vibrations', 'bourdonnement, courant'], ['Sortie', 'flottement, bascule']];
+  return el('div', {}, L.map(([a, b], i) => el('div', { style: 'display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;margin:6px 0 0 ' + (i * 5) + '%;background:' + (i >= 3 ? 'rgba(255,211,173,.18)' : 'rgba(255,255,255,.07)') + ';border:1px solid ' + (i >= 3 ? 'rgba(255,211,173,.7)' : 'var(--line)') }, el('span', { style: 'flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#2a1f45;background:' + (i >= 3 ? '#ffd3ad' : '#cdb9ff') }, String(i + 1)), el('div', {}, el('div', { style: 'font-weight:800;line-height:1.2' }, a), el('div', { class: 'small mut', style: 'line-height:1.25' }, b))))); }
+function figGestes() { const body = (x, y, rot, op, col) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')" opacity="' + op + '"><rect x="-58" y="-11" width="100" height="22" rx="11" fill="' + col + '"/><circle cx="56" cy="0" r="12" fill="' + col + '"/></g>', bed = x => '<rect x="' + (x - 76) + '" y="116" width="152" height="10" rx="5" fill="rgba(255,255,255,.18)"/>';
+  const cell = (x, t, ghost, arrow) => bed(x) + body(x, 104, 0, 1, '#8f86c8') + ghost + arrow + '<text x="' + x + '" y="156" font-size="23" font-weight="800" fill="#fff" text-anchor="middle">' + t + '</text>';
+  const ar = d => '<path d="' + d + '" fill="none" stroke="#ffd3ad" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah)"/>';
+  return SV(600, 168, '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffd3ad"/></marker></defs>' + cell(100, 'Rouler', body(112, 78, -14, .9, '#ffd3ad'), ar('M40 86 Q30 60 62 52')) + cell(300, 'Se lever', body(286, 62, -62, .9, '#ffd3ad'), ar('M352 92 Q366 60 340 38')) + cell(500, 'Flotter', body(500, 48, 0, .9, '#ffd3ad'), ar('M500 88 L500 66'))); }
+function figBreath() { const P = [['Cohérence', [5, 0, 5, 0]], ['4-6', [4, 0, 6, 0]], ['Carrée', [4, 4, 4, 4]], ['4-7-8', [4, 7, 8, 0]]]; let o = '';
+  P.forEach(([n, p], i) => { const x0 = 14 + i * 148, tot = p[0] + p[1] + p[2] + p[3], sx = 126 / tot; let x = x0, d = 'M' + x + ' 92'; x += p[0] * sx; d += ' L' + x + ' 26'; x += p[1] * sx; d += ' L' + x + ' 26'; x += p[2] * sx; d += ' L' + x + ' 92'; x += p[3] * sx; d += ' L' + x + ' 92';
+    o += '<rect x="' + (x0 - 6) + '" y="10" width="138" height="118" rx="14" fill="rgba(255,255,255,.06)"/><path d="' + d + '" fill="none" stroke="#ffd3ad" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="' + (x0 + 63) + '" y="120" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">' + n + '</text>'; });
+  return SV(600, 138, o); }
+const figure = (title, fig, cap) => el('div', { class: 'card' }, el('div', { class: 'eyebrow' }, title), el('div', { class: 'darkp', style: 'margin-top:12px' }, fig), el('p', { class: 'small', style: 'margin-top:12px;color:var(--soft)' }, cap));
+function vMethode() {
+  const v = $('#v-methode'); v.textContent = ''; const m = metrics();
+  v.append(el('div', { class: 'row sp' }, el('div', {}, el('div', { class: 'eyebrow' }, 'Apprendre'), el('h1', { style: 'margin-top:6px' }, 'La méthode')), el('button', { class: 'btn sm ghost', onclick: () => guide(false) }, 'Revoir le guide')),
+    el('div', { class: 'card' }, el('p', {}, el('b', {}, 'Le bon moment. '), 'Tes tentatives se font au réveil, là où le corps est déjà paralysé et le cerveau encore en rêve. Le reste de la journée sert à préparer cette minute.'), el('p', { style: 'margin-top:10px' }, el('b', {}, 'Un réflexe. '), 'Au réveil tu n’as pas le temps de réfléchir. Tu répètes donc le geste chaque soir, jusqu’à ce qu’il parte tout seul.'), el('p', { style: 'margin-top:10px' }, el('b', {}, 'Une mesure. '), 'Chaque tentative est notée avec ce qui l’a arrêtée. L’appli en tire ton étape, ton entraînement du jour et ton prochain réglage.')),
+    el('div', { class: 'card' }, el('div', { class: 'eyebrow', style: 'color:var(--warn)' }, 'Ce que je ne te promets pas'), el('p', { style: 'margin-top:8px' }, 'Personne ne peut garantir une sortie à chaque essai, et la science lit ces expériences comme produites par le cerveau au seuil du sommeil, là où les traditions y voient un voyage. Ce que cette méthode fait : multiplier tes essais au meilleur moment, supprimer une à une tes causes d’échec, et te montrer en chiffres si tu progresses.')),
+    el('h2', { style: 'margin-top:26px' }, 'En images'),
+    figure('Ta nuit', figNight(), 'Les rêves (en orange) s’allongent vers le matin. L’appli te réveille à la fin de deux cycles, 4 h 30 puis 6 h après ton coucher : c’est là que la porte est la plus large. Les rappels doux te rattrapent quand tu te rendors.'),
+    figure('La descente vers la porte', figSeuil(), 'Le corps passe toujours par ces paliers, dans cet ordre. À partir de la paralysie, tu es à la porte. Au réveil, tu y es déjà sans effort : c’est pour ça que le matin marche mieux.'),
+    figure('Les trois gestes de sortie', figGestes(), 'Le corps violet reste immobile. C’est le corps doré qui bouge : tu as l’intention du geste, sans contracter un seul muscle.'),
+    figure('La Merkaba', el('canvas', { id: 'demoMk', width: '560', height: '560', style: 'display:block;width:min(70%,260px);margin:0 auto' }), 'Le tétraèdre doré pointe vers le haut et tourne à gauche. Le bleu pointe vers le bas et tourne à droite. Tu es au centre, sur l’axe blanc. Leur contre-rotation fait naître le bourdonnement qui appelle les vibrations.'),
+    figure('Les quatre respirations', figBreath(), 'La courbe monte quand tu inspires, reste à plat quand tu retiens, descend quand tu expires. Cohérence et 4-6 pour te calmer, carrée avant une visualisation, 4-7-8 pour te rendormir après un réveil de nuit.'),
+    el('h2', { style: 'margin-top:26px' }, 'Les six étapes'));
+  PHASES.forEach((p, i) => v.append(el('details', i === m.p ? { open: '' } : {}, el('summary', {}, (i + 1) + '. ' + p.name + (i < m.p ? ' · atteinte' : i === m.p ? ' · en cours' : '')), el('div', { class: 'body' }, el('p', {}, el('b', {}, 'Objectif : '), p.goal + '.'), el('p', {}, p.why), el('h4', {}, 'Entraînements'), el('ul', {}, p.drills.map(d => el('li', {}, DRILLS[d].n + ' — ' + DRILLS[d].skill)))))));
+  v.append(el('h2', { style: 'margin-top:26px' }, 'Les techniques'));
+  TECHS.forEach(t => v.append(el('details', {}, el('summary', {}, el('div', {}, t[1], el('div', { class: 'small mut', style: 'font-weight:500' }, t[2]))), el('div', { class: 'body' }, el('p', {}, t[3]), el('h4', {}, 'Déroulé'), el('ol', {}, t[4].map(s => el('li', {}, s))), el('h4', {}, 'Ce qui fait échouer'), el('p', {}, t[5])))));
+  v.append(el('h2', { style: 'margin-top:26px' }, 'Les réglages'));
+  Object.entries(FIX).filter(([k]) => k !== 'ok').forEach(([k, f]) => v.append(el('details', {}, el('summary', {}, f[0]), el('div', { class: 'body' }, el('p', {}, f[1])))));
+  v.append(el('h2', { style: 'margin-top:26px' }, 'Prudence'), el('div', { class: 'card' }, el('p', { class: 'small' }, 'Ne sacrifie pas ton sommeil : trois nuits d’entraînement par semaine au maximum. En cas d’épilepsie, de troubles psychotiques ou de paralysies du sommeil très angoissantes, parles-en à un médecin avant de pratiquer intensivement.')));
+}
+function render() { vJour(); vPratique(); vJournal(); vMethode(); }
+const TABS = [['jour', "Aujourd'hui", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>'], ['pratique', 'Séances', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5Z"/>'], ['journal', 'Progrès', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M9 9h6M9 13h6"/>'], ['methode', 'Apprendre', '<path d="M12 3 3 8l9 5 9-5Z"/><path d="m3 13 9 5 9-5"/>']];
+TABS.forEach(([k, l, ic]) => $('#nav').append(el('button', { class: k === tab ? 'on' : '', 'data-k': k, html: '<svg viewBox="0 0 24 24">' + ic + '</svg>' + l, onclick: () => { tab = k; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + k)); document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.k === k)); scrollTo(0, 0); } })));
+$('#bSet').onclick = settings;
+render(); cloud().then(() => { if (!st.ob) guide(true); }); setInterval(() => { if (!run && !night && !$('#modal').classList.contains('on')) vJour(); }, 600000);
+window.__a = { st: () => st, logForm, startDrill, startWake, nightSetup, startNight, guide, settings, nightPlan, openDrill, after, DRILLS, get run() { return run; } };
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
