@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1796400709";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1796401097";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -2405,11 +2405,11 @@ const EXOS = {
 };
 
 const SESSIONS = {
-  pecs: { n: 'Pectoraux', sub: 'Haut, milieu, bas et intérieur des pecs + abdos', dur: 85, hero: 'chest_press', ex: ['incline_smith', 'chest_press', 'low_fly', 'pec_deck', 'cable_fly', 'bench_smith', 'crunch_machine', 'cable_crunch'] },
-  dos: { n: 'Dos', sub: 'Dos complet', dur: 70, hero: 'lat_pulldown', ex: ['lat_pulldown', 'seated_row', 'close_pulldown', 'straight_arm', 'back_ext', 'crunch_machine', 'cable_crunch'] },
-  jambes: { n: 'Jambes', sub: 'Cuisses, fessiers, mollets', dur: 85, hero: 'leg_press', ex: ['leg_press', 'smith_squat', 'leg_ext', 'leg_curl', 'adductor', 'abductor', 'seated_calf', 'calf'] },
-  epaules: { n: 'Épaules', sub: 'Épaules complètes + trapèzes + abdos', dur: 75, hero: 'shoulder_press', ex: ['shoulder_press', 'cable_lateral', 'reverse_fly', 'face_pull', 'upright_row', 'smith_shrug', 'crunch_machine', 'cable_crunch'] },
-  bras: { n: 'Bras', sub: 'Biceps + triceps', dur: 70, hero: 'preacher', ex: ['preacher', 'cable_curl', 'rope_hammer', 'seated_dip', 'pushdown', 'overhead_ext', 'pushdown_bar', 'cable_crunch'] }
+  pecs: { n: 'Pectoraux', sub: 'Haut, milieu, bas et intérieur des pecs + abdos', dur: 65, hero: 'chest_press', ex: ['incline_smith', 'bench_smith', 'chest_press', 'low_fly', 'pec_deck', 'cable_crunch'] },
+  dos: { n: 'Dos', sub: 'Dos complet', dur: 60, hero: 'lat_pulldown', ex: ['lat_pulldown', 'seated_row', 'close_pulldown', 'straight_arm', 'back_ext', 'cable_crunch'] },
+  jambes: { n: 'Jambes', sub: 'Cuisses, fessiers, mollets', dur: 80, hero: 'leg_press', ex: ['leg_press', 'smith_squat', 'leg_ext', 'leg_curl', 'adductor', 'abductor', 'seated_calf', 'calf'] },
+  epaules: { n: 'Épaules', sub: 'Épaules complètes + trapèzes + abdos', dur: 60, hero: 'shoulder_press', ex: ['shoulder_press', 'cable_lateral', 'reverse_fly', 'face_pull', 'smith_shrug', 'cable_crunch'] },
+  bras: { n: 'Bras', sub: 'Biceps + triceps', dur: 60, hero: 'preacher', ex: ['preacher', 'cable_curl', 'rope_hammer', 'seated_dip', 'pushdown', 'overhead_ext'] }
 };
 
 /* ======================= LE RESTE DE LA SALLE =======================
@@ -2786,7 +2786,7 @@ const PLAN = ['pecs', 'dos', 'jambes', 'epaules', 'bras', null, null];
 /* Les parties du corps qu'il peut combiner dans une séance, avec leurs exercices du plus utile au moins utile.
    n = nom, s = nom court, a = avec l'article, k = nombre d'exercices ajoutés d'un coup quand il choisit cette partie. */
 const GROUPS = {
-  pecs: { n: 'Pectoraux', s: 'Pecs', a: 'les pectoraux', k: 3, ex: ['incline_smith', 'chest_press', 'cable_fly', 'low_fly', 'pec_deck', 'bench_smith', 'incline_db', 'dips_assist', 'bench_db', 'pushups'] },
+  pecs: { n: 'Pectoraux', s: 'Pecs', a: 'les pectoraux', k: 3, ex: ['incline_smith', 'bench_smith', 'chest_press', 'low_fly', 'pec_deck', 'cable_fly', 'incline_db', 'dips_assist', 'bench_db', 'pushups'] },
   dos: { n: 'Dos', s: 'Dos', a: 'le dos', k: 3, ex: ['lat_pulldown', 'seated_row', 'close_pulldown', 'straight_arm', 'back_ext', 'assisted_pullup', 'db_row'] },
   jambes: { n: 'Jambes', s: 'Jambes', a: 'les jambes', k: 4, ex: ['leg_press', 'smith_squat', 'leg_ext', 'leg_curl', 'adductor', 'abductor', 'seated_calf', 'calf', 'lying_curl', 'rdl', 'hip_thrust', 'goblet', 'lunges'] },
   epaules: { n: 'Épaules', s: 'Épaules', a: 'les épaules', k: 3, ex: ['shoulder_press', 'cable_lateral', 'reverse_fly', 'face_pull', 'upright_row', 'smith_shrug', 'lateral_raise', 'db_press', 'front_raise', 'shrug'] },
@@ -4425,7 +4425,7 @@ const ART = (function () {
   const LS = 'jotunn.v1';
   /* g = les séances composées par Lenny : d = jours modifiés (0 = repos, ou { ex: [{ id, s, r }], n }), c = ses propres exercices,
      i = compteur de ces exercices, h = historique des jours d'entraînement (pour juger les jours passés avec le programme de l'époque) */
-  const DEFG = () => ({ v: 6, d: {}, c: {}, i: 0, h: [] });
+  const DEFG = () => ({ v: 7, d: {}, c: {}, i: 0, h: [] });
   const cleanReps = v => String(v).replace(/[^0-9a-zà ]/gi, '').trim().slice(0, 12);
   const DEF = () => ({ set: { v: 2, name: '', h: 187, w0: 65, goal: 80, budget: 70, kadj: 0, start: null, al: [], ex: [] }, j: {}, c: {}, pl: {}, w: {}, p: {}, g: DEFG() });
   function normG(g) {
@@ -4454,7 +4454,7 @@ const ART = (function () {
     }
     /* v2 : les séances pecs composées automatiquement prennent la nouvelle répartition haut, milieu, bas et intérieur */
     /* v3 : séances plus fournies. Les séances composées automatiquement (pas retouchées à la main) prennent les nouveaux exercices */
-    if (+g.v < 6) for (let w = 0; w < 7; w++) {
+    if (+g.v < 7) for (let w = 0; w < 7; w++) {
       const d = o.d[w];
       if (!d || !d.ex) continue;
       /* v4 : machines absentes de beaucoup de salles Basic-Fit remplacées par des équivalents sûrs */
@@ -4842,7 +4842,7 @@ const ART = (function () {
   /* Réglage d'un exercice dans une séance : ses séries et répétitions, celles d'origine si Lenny n'y a pas touché */
   function cfgOf(e) {
     const x = exo(e.id), reps = e.r || x.reps;
-    return { sets: e.s || x.sets, reps, rest: x.rest, hold: x.hold ? (parseInt(reps, 10) || x.hold) : 0 };
+    return { sets: e.s || x.sets, reps, rest: x.rest >= 90 && !x.user ? Math.min(180, x.rest + 30) : x.rest, hold: x.hold ? (parseInt(reps, 10) || x.hold) : 0 };
   }
   function sessDur(ex) {
     let sec = 0;
@@ -5459,7 +5459,7 @@ const ART = (function () {
   function autoN(g, main) {
     if (g === 'abdos') return main ? 2 : 4;
     const big = BIG.indexOf(g) >= 0;
-    if (main <= 1) return g === 'jambes' ? 8 : big ? 7 : 5;
+    if (main <= 1) return g === 'jambes' ? 8 : big ? 6 : 5;            // morphologie fine : séances courtes et lourdes
     if (main === 2) return big ? (g === 'jambes' ? 6 : 5) : 4;
     if (main === 3) return big ? 4 : 3;
     return 2;
