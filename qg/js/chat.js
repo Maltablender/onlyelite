@@ -167,11 +167,15 @@ async function loadMore() {
 }
 
 /* ---------- temps réel ---------- */
+/* Une ligne de date ne reste que si un message la suit : après une suppression, les lignes « Aujourd'hui » orphelines disparaissent. */
+function tidyDays() {
+  $$('#feed .day').forEach((d) => { let n = d.nextElementSibling; while (n && !n.classList.contains('msg') && !n.classList.contains('day')) n = n.nextElementSibling; if (!n || n.classList.contains('day')) d.remove(); });
+}
 function addMessage(m, mine) {
   if (S.messages.some((x) => x.id === m.id)) return; const feed = $('#feed'); if (!feed) return;
   m.alc_reactions = m.alc_reactions || []; const prev = S.messages[S.messages.length - 1], stick = mine || nearBottom();
   S.messages.push(m);
-  if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) feed.append(el(`<div class="day">${fmtDay(m.created_at)}</div>`));
+  if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) { tidyDays(); feed.append(el(`<div class="day">${fmtDay(m.created_at)}</div>`)); }
   feed.append(el(msgHTML(m, prev, true))); if (stick) scrollBottom(true);
 }
 function rerenderMsg(id) {
@@ -182,7 +186,7 @@ function onMessageChange(p) {
   if (p.eventType === 'DELETE') {
     Notif.drop(p.old.id);
     const i = S.messages.findIndex((x) => x.id === p.old.id); if (i < 0) return;
-    S.messages.splice(i, 1); $(`#feed .msg[data-id="${p.old.id}"]`)?.remove(); if (S.messages[i]) rerenderMsg(S.messages[i].id); return;
+    S.messages.splice(i, 1); $(`#feed .msg[data-id="${p.old.id}"]`)?.remove(); if (S.messages[i]) rerenderMsg(S.messages[i].id); tidyDays(); return;
   }
   const m = p.new, conv = m.channel_id || m.dm_id, mine = m.author_id === uid();
   if (p.eventType === 'UPDATE') { Notif.update(m); const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); m.alc_reactions = S.messages[i].alc_reactions; S.messages[i] = m; rerenderMsg(m.id); if (stick) scrollBottom(true); } return; }
