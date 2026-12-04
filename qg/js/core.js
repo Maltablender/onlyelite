@@ -394,3 +394,9 @@ const THEMES = {
 };
 const videoUrl = (id, q) => `https://assets.mixkit.co/videos/${id}/${id}-${q}`;
 const themeThumb = (t) => (t.kind === 'video' ? `url('${videoUrl(t.vid, 'thumb-360-0.jpg')}') center/cover` : t.kind === 'photo' ? `url('${photoUrl(t.img, 400)}') center/cover` : t.thumb || `radial-gradient(circle at 20% 20%,${t.sw[0]},transparent 70%),radial-gradient(circle at 90% 90%,${t.sw[1]},#0c0d16 80%)`);
+
+/* Appelé par l'application Windows quand la fenêtre revient à l'écran : on sort de veille et on force un nouveau dessin de la page. */
+window.qgWake = () => {
+  try { clearTimeout(Idle.t1); clearTimeout(Idle.t2); Idle.t1 = Idle.t2 = 0; Idle.set(false, false); } catch (_) { /* veille indisponible */ }
+  const b = document.body; if (!b) return; b.style.transform = 'translateZ(0)'; void b.offsetHeight; requestAnimationFrame(() => { b.style.transform = ''; });
+};

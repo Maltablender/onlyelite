@@ -139,8 +139,18 @@ function renderFeed(stick = true) {
   S.messages.forEach((m) => { if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) html += `<div class="day">${fmtDay(m.created_at)}</div>`; html += msgHTML(m, prev); prev = m; });
   feed.innerHTML = html; if (stick) scrollBottom(true);
 }
-function scrollBottom(force) { const f = $('#feed'); if (!f) return; S.pinned = true; const go = () => { if (!f.classList.contains('gliding')) f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 900); } }
+/* Les rappels différés (images qui finissent d'arriver) ne ramènent en bas que si l'utilisateur n'a pas remonté entre-temps. */
+function scrollBottom(force) { const f = $('#feed'); if (!f) return; S.pinned = true; const go = (late) => { if (late && !S.pinned) return; if (!f.classList.contains('gliding')) f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(() => go(true)); setTimeout(() => go(true), 250); setTimeout(() => go(true), 900); } }
+/* Dès que l'utilisateur remonte lui-même (molette, doigt, clavier, barre de défilement), la conversation n'est plus tenue en bas ;
+   elle ne le redevient que lorsqu'il revient tout en bas. */
+const unpin = () => { S.pinned = false; unpin.at = Date.now(); };
+document.addEventListener('wheel', (e) => { if (e.deltaY < 0 && e.target.closest?.('#feed')) unpin(); }, { passive: true, capture: true });
+document.addEventListener('touchmove', (e) => { if (e.target.closest?.('#feed')) unpin(); }, { passive: true, capture: true });
+document.addEventListener('keydown', (e) => { if (/^(PageUp|ArrowUp|Home)$/.test(e.key) && $('#feed') && e.target?.tagName !== 'TEXTAREA' && e.target?.tagName !== 'INPUT') unpin(); }, true);
+document.addEventListener('pointerdown', (e) => { const f = e.target.closest?.('#feed'); if (f && e.target === f && e.offsetX > f.clientWidth) unpin(); }, true);   /* barre de défilement */
 const nearBottom = () => { const f = $('#feed'); return !f || f.scrollHeight - f.scrollTop - f.clientHeight < 180; };
+const atBottom = () => { const f = $('#feed'); return !f || f.scrollHeight - f.scrollTop - f.clientHeight < 6; };
+const stuck = () => S.pinned !== false && nearBottom();
 
 /* ---------- chargement ---------- */
 async function fetchReplies(list) {
@@ -173,7 +183,7 @@ function tidyDays() {
 }
 function addMessage(m, mine) {
   if (S.messages.some((x) => x.id === m.id)) return; const feed = $('#feed'); if (!feed) return;
-  m.alc_reactions = m.alc_reactions || []; const prev = S.messages[S.messages.length - 1], stick = mine || nearBottom();
+  m.alc_reactions = m.alc_reactions || []; const prev = S.messages[S.messages.length - 1], stick = mine || stuck();
   S.messages.push(m);
   if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) { tidyDays(); feed.append(el(`<div class="day">${fmtDay(m.created_at)}</div>`)); }
   feed.append(el(msgHTML(m, prev, true))); if (stick) scrollBottom(true);
@@ -189,7 +199,7 @@ function onMessageChange(p) {
     S.messages.splice(i, 1); $(`#feed .msg[data-id="${p.old.id}"]`)?.remove(); if (S.messages[i]) rerenderMsg(S.messages[i].id); tidyDays(); return;
   }
   const m = p.new, conv = m.channel_id || m.dm_id, mine = m.author_id === uid();
-  if (p.eventType === 'UPDATE') { Notif.update(m); const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); m.alc_reactions = S.messages[i].alc_reactions; S.messages[i] = m; rerenderMsg(m.id); if (stick) scrollBottom(true); } return; }
+  if (p.eventType === 'UPDATE') { Notif.update(m); const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = stuck(); m.alc_reactions = S.messages[i].alc_reactions; S.messages[i] = m; rerenderMsg(m.id); if (stick) scrollBottom(true); } return; }
   if (conv === convId()) {
     addMessage(m, mine); if (mine) return;
     S.typing.forEach((t, k) => { if (k === conv + '|' + m.author_id) { clearTimeout(t); S.typing.delete(k); } }); renderTyping();
@@ -281,7 +291,7 @@ async function enrich(m, force) {
   }
   if (!embeds.length && !(force && (m.embeds || []).length)) return;      /* après une modification, un ancien aperçu devenu faux est retiré */
   /* on l'affiche tout de suite chez soi, sans attendre le retour du serveur */
-  const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = nearBottom(); S.messages[i].embeds = embeds; rerenderMsg(m.id); if (stick) scrollBottom(true); }
+  const i = S.messages.findIndex((x) => x.id === m.id); if (i >= 0) { const stick = stuck(); S.messages[i].embeds = embeds; rerenderMsg(m.id); if (stick) scrollBottom(true); }
   await sb.from('alc_messages').update({ embeds }).eq('id', m.id);
 }
 enrich.tried = new Set();
@@ -294,7 +304,7 @@ function bindComposer() {
   });
   ta.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
   $('#fileIn').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
-  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120 && !f.classList.contains('gliding')) loadMore(); S.pinned = nearBottom(); if (S.pinned && S.unread[convId()]) markRead(convId()); }, { passive: true });
+  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120 && !f.classList.contains('gliding')) loadMore(); if (atBottom()) S.pinned = true; else if (!nearBottom() || Date.now() - (unpin.at || 0) < 1500) S.pinned = false; if (nearBottom() && S.unread[convId()]) markRead(convId()); }, { passive: true });
 }
 function startEdit(id) {
   const m = S.messages.find((x) => x.id === id), body = $(`#feed .msg[data-id="${id}"] .msg-body`); if (!m || !body) return;
