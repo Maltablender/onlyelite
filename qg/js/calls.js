@@ -306,6 +306,16 @@ function gotoCall() { const c = S.call; if (!c) return; if (c.kind === 'dm') set
 function syncRemoteVideo() { const c = S.call; if (!c) return; const show = !document.hidden; c.peers.forEach((p) => p.streams.forEach((s) => s.getVideoTracks().forEach((t) => { if (t.enabled !== show) t.enabled = show; }))); }
 document.addEventListener('visibilitychange', syncRemoteVideo);
 
+/* partage d'écran : les bandes vides autour de l'image sont remplies par l'image elle-même, agrandie et floutée.
+   On recopie une miniature de la vidéo une fois par seconde : presque gratuit, contrairement à un flou appliqué à la vidéo en direct. */
+setInterval(() => {
+  if (!S.call || document.hidden || Idle.on) return;
+  document.querySelectorAll('#stage .tile.screen').forEach((t) => {
+    const v = t.querySelector('video'), cv = t.querySelector('.tile-bg'); if (!v || !cv || v.hidden || v.readyState < 2 || !v.videoWidth) return;
+    try { cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); cv.classList.add('on'); } catch (_) { /* image pas encore disponible */ }
+  });
+}, 1000);
+
 /* ---------- qui parle ---------- */
 function watchSpeaking(id, stream) {
   const ctx = Sound.ctx(); if (!ctx) return;
@@ -355,21 +365,21 @@ function renderStage() {
   const box = st.querySelector('.tiles'), seen = new Set();
   tiles.forEach((t) => {
     seen.add(t.key); let n = box.querySelector(`.tile[data-key="${t.key}"]`); const p = prof(t.uid);
-    if (!n) { n = el(`<div class="tile" data-key="${t.key}" data-uid="${t.uid}"><video autoplay playsinline muted hidden></video><span class="avbox"></span><span class="wait"></span><div class="tag"></div></div>`); box.append(n); }
+    if (!n) { n = el(`<div class="tile" data-key="${t.key}" data-uid="${t.uid}"><canvas class="tile-bg" width="64" height="36" aria-hidden="true"></canvas><video autoplay playsinline muted hidden></video><span class="avbox"></span><span class="wait"></span><div class="tag"></div></div>`); box.append(n); }
     n.className = `tile ${t.self ? 'self' : ''} ${t.screen ? 'screen' : ''} ${t.stream && !t.screen ? 'cam' : ''} ${n.classList.contains('speaking') ? 'speaking' : ''}`;
     const vid = n.querySelector('video');
     if (t.stream) { if (vid.srcObject !== t.stream) { vid.srcObject = t.stream; vid.play().catch(() => {}); } vid.hidden = false; } else { vid.hidden = true; if (vid.srcObject) vid.srcObject = null; }
-    n.querySelector('.avbox').innerHTML = t.stream ? '' : avatar(p, 96);
+    setHTML(n.querySelector('.avbox'), t.stream ? '' : avatar(p, 96), true);
     n.querySelector('.wait').textContent = t.joining ? 'Connexion au salon…' : t.wait ? 'Ça sonne…' : t.screen && !t.stream ? "Chargement de l'écran…" : t.state && !['connected', 'new'].includes(t.state) && !t.self ? 'Connexion…' : '';
-    n.querySelector('.tag').innerHTML = `${esc(t.self ? 'Toi' : p.display_name)}${t.screen ? ' · écran' : ''}${t.muted ? icon('micOff') : ''}`;
+    setHTML(n.querySelector('.tag'), `${esc(t.self ? 'Toi' : p.display_name)}${t.screen ? ' · écran' : ''}${t.muted ? icon('micOff') : ''}`);
   });
   [...box.children].forEach((n) => { if (!seen.has(n.dataset.key)) n.remove(); });
-  st.querySelector('.stage-ctl').innerHTML = `
+  setHTML(st.querySelector('.stage-ctl'), `
     <button class="cc ${c.muted ? 'off' : ''}" data-call="mute" title="${c.muted ? 'Réactiver le micro' : 'Couper le micro'} (${esc(MuteKey.get().label)}) · clic droit : choisir le micro">${icon(c.muted ? 'micOff' : 'mic')}</button>
     <button class="cc ${c.deaf ? 'off' : ''}" data-call="deaf" title="${c.deaf ? 'Réactiver le son' : 'Couper le son'} · clic droit : choisir le casque">${icon(c.deaf ? 'headOff' : 'head')}</button>
     <button class="cc ${c.cam ? 'on' : ''}" data-call="cam" title="Caméra · clic droit : choisir la caméra">${icon(c.cam ? 'video' : 'videoOff')}</button>
     <button class="cc ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
-    <button class="cc end" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>`;
+    <button class="cc end" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>`);
   if (c.last) { st.querySelector(`.stage-ctl [data-call="${c.last}"]`)?.classList.add('bump'); c.last = null; }
 }
 

@@ -55,7 +55,29 @@ const uid = () => S.me?.id;
 const emoHTML = (escaped) => String(escaped);
 const emo = (t) => emoHTML(esc(t));
 /* ne redessine un bloc que si son contenu a vraiment changé : pas de clignotement, les images et animations ne repartent pas de zéro */
-function setHTML(node, html) { if (!node) return false; if (node.__html === html && node.childNodes.length) return false; node.__html = html; node.innerHTML = html; return true; }
+function setHTML(node, html, fresh) {
+  if (!node) return false; if (node.__html === html && node.childNodes.length) return false; node.__html = html;
+  if (fresh || !node.childNodes.length) { node.innerHTML = html; return true; }
+  /* mise à jour sur place : seuls les éléments qui diffèrent sont touchés (un logo qui change ne redessine pas ses voisins) */
+  const tpl = document.createElement(node.tagName); tpl.innerHTML = html; morphKids(node, tpl); return true;
+}
+function morphKids(a, b) {
+  const live = [...a.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('side-pill'))), next = [...b.childNodes], n = Math.min(live.length, next.length);
+  for (let i = 0; i < n; i++) morph(live[i], next[i]);
+  for (let i = n; i < next.length; i++) a.appendChild(next[i]);
+  for (let i = n; i < live.length; i++) live[i].remove();
+}
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return a.replaceWith(b);
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  /* une image ou une vidéo dont l'adresse change est remplacée d'un bloc (pas d'ancienne image qui traîne pendant le chargement) */
+  if ((a.tagName === 'IMG' || a.tagName === 'VIDEO') && a.getAttribute('src') !== b.getAttribute('src')) return a.replaceWith(b);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  if (a.namespaceURI !== 'http://www.w3.org/1999/xhtml') { if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; return; }   /* icônes : remplacées telles quelles */
+  morphKids(a, b);
+}
 const prof = (id) => S.profiles.get(id) || { id, username: 'inconnu', display_name: 'Inconnu', accent: '#8892a6', bio: '' };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const store = {

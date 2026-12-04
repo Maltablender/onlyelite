@@ -313,7 +313,10 @@ audio.att-aud{width:min(360px,100%);height:40px;margin-top:2px}
 .tile{position:relative;border-radius:22px;overflow:hidden;background:rgba(0,0,0,.3);border:1px solid var(--line);display:grid;place-items:center;transition:box-shadow .2s,border-color .2s;animation:pop .45s var(--spring) both;min-height:0}
 .tile.speaking{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok),0 0 34px -6px var(--ok)}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.tile.screen video{object-fit:contain}
+.tile.screen video{object-fit:contain;background:transparent}
+.tile-bg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) saturate(1.25) brightness(.5);opacity:0;transition:opacity .8s;pointer-events:none}
+.tile.screen .tile-bg.on{opacity:1} .tile:not(.screen) .tile-bg{display:none}
+.tile.screen{background:#07080c}
 .tile.self.cam video{transform:scaleX(-1)}
 .tile .av{transition:transform .2s} .tile.speaking .av{transform:scale(1.06)}
 .tile .tag{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:12.5px;font-weight:600}

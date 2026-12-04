@@ -173,10 +173,10 @@ function renderSide() {
     </div></div>` : '';
   /* même page, même appel : ce qui est déjà là ne rejoue pas son animation d'entrée, et la liste garde sa position */
   const side = $('#side'), key = (S.view.serverId || 'accueil') + '|' + (c ? c.id : ''), keep = side.querySelector('.side-list')?.scrollTop || 0;
-  side.classList.toggle('noanim', renderSide.key === key); renderSide.key = key;
+  const fresh = renderSide.key !== key; side.classList.toggle('noanim', !fresh); renderSide.key = key;
   if (setHTML(side, `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
     <div class="me person" style="--c:${safeColor(S.me.accent)}">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
-    <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`)) { const l = side.querySelector('.side-list'); if (l && keep) l.scrollTop = keep; }
+    <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`, fresh)) { const l = side.querySelector('.side-list'); if (l && keep) l.scrollTop = keep; }
   placePill(false);
 }
 $('#side').addEventListener('click', (e) => {
