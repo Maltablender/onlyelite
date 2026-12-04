@@ -598,6 +598,15 @@ html[data-idle] .wp-photo{will-change:auto}
 .att-vid{aspect-ratio:16/9;width:min(440px,100%);object-fit:contain;background:#000}
 .feed{overflow-anchor:none}
 
+.dict-btn{position:relative;transition:color .2s,background .2s,transform .25s var(--spring)}
+.dict-btn.on{color:#fff;background:var(--danger);box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 60%,transparent);animation:dictPulse 1.5s ease-out infinite}
+.dict-btn.busy{color:var(--accent)} .dict-btn.busy::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid transparent;border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes dictPulse{70%,100%{box-shadow:0 0 0 12px transparent}} @keyframes spin{to{transform:rotate(360deg)}}
+.dict-bar{position:relative;display:flex;align-items:center;gap:9px;margin:8px 12px 0;padding:8px 12px;border-radius:12px;background:var(--glass-2);font-size:12.5px;color:var(--ink-2);overflow:hidden;animation:rise .3s var(--spring) both}
+.dict-bar.live{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--ink)}
+.dict-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--danger);animation:dictPulse 1.5s ease-out infinite;box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 60%,transparent)}
+.dict-prog{position:absolute;left:0;bottom:0;height:2px;width:var(--p,0%);background:var(--accent);transition:width .3s}
+
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
 .pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}

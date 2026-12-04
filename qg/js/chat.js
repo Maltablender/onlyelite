@@ -28,6 +28,7 @@ function swapMain(prev, v) {
   if (v.type === 'channel' && !canSend(v.serverId)) return false;
   if (S.call && (S.call.id === prev.id || S.call.id === v.id)) return false;
   refreshHead(); ta.value = ''; autosize(ta); renderReplyBar(); renderTray(); renderTyping();
+  if (typeof Dictee !== 'undefined') Dictee.stop(true); const dict = $('[data-dict]'); if (dict) dict.hidden = !(v.type === 'dm' && isNotes(v.id));   /* la dictée n'existe que dans « Mes notes » */
   ta.placeholder = composerHint(v);
   const my = v.id, cached = S.msgCache.get(v.id), reveal = () => { if (convId() === my) requestAnimationFrame(() => feed.classList.remove('swap')); };
   feed.classList.add('swap');
@@ -46,10 +47,10 @@ function renderMain() {
   main.innerHTML = headHTML() + `<div class="view">
     ${S.call?.id === v.id ? '<div class="stage half" id="stage"></div>' : ''}
     <div class="feed" id="feed"></div><div class="typing" id="typing"></div>
-    ${locked ? '<div class="locked">Ton rôle ne permet pas d\'écrire dans ce serveur.</div>' : `<div class="composer"><div id="replyBar"></div><div class="tray" id="tray" hidden></div>
+    ${locked ? '<div class="locked">Ton rôle ne permet pas d\'écrire dans ce serveur.</div>' : `<div class="composer"><div id="replyBar"></div><div id="dictBar" class="dict-bar" hidden></div><div class="tray" id="tray" hidden></div>
       <div class="composer-row"><button class="icon-btn" data-attach title="Joindre un fichier">${icon('clip')}</button><input type="file" id="fileIn" multiple hidden>
       <textarea id="composerInput" rows="1" placeholder="${esc(ph)}" maxlength="4000"></textarea>
-      <button class="gif-btn" data-gif title="Envoyer un GIF">GIF</button><button class="icon-btn" data-emoji data-pop title="Émojis">${icon('smile')}</button><button class="send" id="sendBtn" disabled aria-label="Envoyer">${icon('send')}</button></div></div>`}
+      <button class="icon-btn dict-btn" data-dict title="Dicter : parle, ça s'écrit" ${v.type === 'dm' && isNotes(v.id) ? '' : 'hidden'}>${icon('mic')}</button><button class="gif-btn" data-gif title="Envoyer un GIF">GIF</button><button class="icon-btn" data-emoji data-pop title="Émojis">${icon('smile')}</button><button class="send" id="sendBtn" disabled aria-label="Envoyer">${icon('send')}</button></div></div>`}
   </div>`;
   if (S.call?.id === v.id) renderStage();
   bindComposer();
@@ -257,7 +258,7 @@ async function sendMessage() {
   sendMessage.busy = false;
   if (error) { refreshSend(); return toast("Le message n'est pas parti.", 'err'); }
   files.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
-  if (conv === convId()) { ta.value = ''; autosize(ta); S.pending = []; S.replyTo = null; renderTray(); renderReplyBar(); addMessage(data, true); }
+  if (conv === convId()) { ta.value = ''; autosize(ta); if (typeof Dictee !== 'undefined' && Dictee.state !== 'off') { Dictee.base = ''; Dictee.reset(); } S.pending = []; S.replyTo = null; renderTray(); renderReplyBar(); addMessage(data, true); }
   Sound.play('send'); markRead(conv); enrich(data);
 }
 async function enrich(m, force) {
