@@ -693,3 +693,5 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
   .turn-in b{font-size:17px;font-weight:650} .turn-in span{font-size:13.5px;opacity:.6}
 }
 @keyframes turnPh{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+
+@media (max-width:860px){.feed{overflow-x:hidden}}

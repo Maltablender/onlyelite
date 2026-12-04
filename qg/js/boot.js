@@ -76,7 +76,8 @@
       sessionStorage.setItem('qg-upd', v); location.replace(location.pathname + '?v=' + encodeURIComponent(v)); return true;
     } catch (_) { return false; }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) checkUpdate(false); });
+  /* sur téléphone, une appli rouverte reprend là où elle était sans se relancer : on vérifie donc aussi au retour */
+  document.addEventListener('visibilitychange', () => { if (document.hidden || matchMedia('(pointer:coarse)').matches) checkUpdate(false); });
   setInterval(() => { if (document.hidden) checkUpdate(false); }, 10 * 60000);
 
   (async () => {
@@ -110,7 +111,8 @@
   const phone = () => matchMedia('(max-width:860px)').matches;
   const shell = () => document.getElementById('shell');
   const panels = () => [document.getElementById('dock'), document.getElementById('side')].filter(Boolean);
-  const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 6) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; };
+  /* seul un contenu réellement décalé vers la droite (carrousel déjà avancé) garde le geste pour lui */
+  const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollLeft > 4 && n.id !== 'feed') return true; } return false; };
   let g = null;
   const width = () => { const s = document.getElementById('side'); return s ? 80 + s.offsetWidth + 16 : 320; };
   const free = () => panels().forEach((p) => { p.style.transition = ''; p.style.transform = ''; });
