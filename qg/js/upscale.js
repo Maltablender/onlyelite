@@ -64,7 +64,7 @@ const Upscale = (() => {
       let i = 1 % n, due = performance.now();
       while (my === job) {
         due += Math.max(20, (d || 100000) / 1000); const wait = due - performance.now(); if (wait < -400) due = performance.now(); await sleep(Math.max(0, wait));
-        while (document.hidden && my === job) await sleep(400);
+        while ((document.hidden || Idle.on) && my === job) await sleep(400);
         if (my !== job) break;
         const r = await dec.decode({ frameIndex: i }); if (my !== job) { r.image.close(); break; }
         put(r.image); d = r.image.duration; r.image.close(); draw(); i = (i + 1) % n;
@@ -72,5 +72,7 @@ const Upscale = (() => {
     } catch (_) { if (my === job) { cur = null; cv?.classList.remove('on'); } }   /* en cas de souci, l'image normale reste affichée dessous */
     finally { if (my !== job || !cv || !cv.classList.contains('on') || S.prefs.motion === false) { try { dec?.close(); } catch (_) { /* déjà fermé */ } } }
   }
+  /* absence prolongée : on libère le décodeur ; l'image normale reste dessous et tout repart au retour */
+  Idle.watch((away, deep) => { if (deep && cur) { stop(); } else if (!away && !cur && typeof applyPrefs === 'function') applyPrefs(); });
   return { start, stop };
 })();

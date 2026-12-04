@@ -584,6 +584,10 @@ html[data-look="mono"] .att-vid{box-shadow:0 0 0 1px color-mix(in srgb,var(--me,
 .pw-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px} .pw-meter i{height:4px;border-radius:2px;background:rgba(255,255,255,.14);transition:background .25s}
 .pw-meter[data-n="1"] i:nth-child(-n+1){background:var(--danger)} .pw-meter[data-n="2"] i:nth-child(-n+2){background:#f5b84a} .pw-meter[data-n="3"] i:nth-child(-n+3){background:#8fd46a} .pw-meter[data-n="4"] i{background:var(--ok)}
 
+/* QG n'est pas regardé : les animations décoratives s'arrêtent (rien à calculer pendant qu'on joue) ; notifications et fenêtres restent animées */
+html[data-idle] .wallpaper,html[data-idle] .wallpaper *,html[data-idle] .pip,html[data-idle] .pulse,html[data-idle] .gif-item,html[data-idle] .gif-cat,html[data-idle] .share-art i{animation-play-state:paused!important}
+html[data-idle] .wp-photo{will-change:auto}
+
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
 .pip{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 12px var(--accent);animation:pipIn .45s var(--spring),pipGlow 2.4s ease-in-out .5s infinite;font-style:normal}

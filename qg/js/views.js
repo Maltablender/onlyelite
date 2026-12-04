@@ -1,7 +1,7 @@
 /* QG — navigation, colonnes, amis, réglages, serveurs */
 function setView(v) {
   const prev = S.view, oldConv = convId();
-  if (oldConv) S.msgCache.set(oldConv, { messages: S.messages, hasMore: S.hasMore });   /* pour un retour instantané */
+  if (oldConv) { S.msgCache.delete(oldConv); S.msgCache.set(oldConv, { messages: S.messages.slice(-120), hasMore: S.hasMore || S.messages.length > 120 }); while (S.msgCache.size > 6) S.msgCache.delete(S.msgCache.keys().next().value); }   /* pour un retour instantané */
   S.view = v; S.replyTo = null; S.pending = [];
   if (v.serverId) store.set('lastChan:' + v.serverId, v.id);
   store.set('view:' + uid(), v);

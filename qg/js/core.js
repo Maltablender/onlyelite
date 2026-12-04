@@ -3,6 +3,25 @@ const SB_URL = 'https://inmzqkaerclawagbpofr.supabase.co';
 const SB_KEY = 'sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi';
 const BUCKET = 'alcove';
 const MAX_FILE = 50 * 1024 * 1024;
+/* ---------- économie de ressources : QG se fait tout petit quand on ne le regarde pas (en jeu) ----------
+   « away » : la fenêtre n'est plus active (on joue, on est sur un autre logiciel) → tout ce qui est décoratif se met en pause.
+   « deep » : fenêtre cachée ou délaissée depuis un moment → les vidéos de fond sont déchargées de la mémoire.
+   L'appel, le son et la réception des messages ne sont jamais touchés. */
+const Idle = {
+  on: false, deep: false, subs: [], t1: 0, t2: 0,
+  watch(fn) { Idle.subs.push(fn); },
+  set(on, deep) { if (on === Idle.on && deep === Idle.deep) return; Idle.on = on; Idle.deep = deep; const de = document.documentElement; if (on) de.dataset.idle = deep ? 'deep' : '1'; else delete de.dataset.idle; Idle.subs.forEach((f) => { try { f(on, deep); } catch (_) { /* un abonné en panne ne bloque pas les autres */ } }); },
+  check() {
+    const away = document.hidden || !document.hasFocus();
+    if (!away) { clearTimeout(Idle.t1); clearTimeout(Idle.t2); Idle.t1 = Idle.t2 = 0; return Idle.set(false, false); }
+    if (!Idle.t1) Idle.t1 = setTimeout(() => Idle.set(true, Idle.deep), document.hidden ? 300 : 3500);
+    if (!Idle.t2) Idle.t2 = setTimeout(() => Idle.set(true, true), document.hidden ? 15000 : 90000);
+  },
+};
+['focus', 'blur'].forEach((ev) => window.addEventListener(ev, () => Idle.check()));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(Idle.t1); clearTimeout(Idle.t2); Idle.t1 = Idle.t2 = 0; } Idle.check(); });
+setInterval(() => Idle.check(), 4000);
+
 /* une image qui ne charge pas : réaction décrite par un attribut, traitée ici (aucun code dans le HTML : la page l'interdit) */
 document.addEventListener('error', (e) => {
   const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.err) return; const how = t.dataset.err;

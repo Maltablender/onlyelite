@@ -128,11 +128,11 @@ const Wall = (() => {
 
   function resize() { if (!cv || !kind) return; W = cv.width = innerWidth; H = cv.height = innerHeight; FXS[kind].init(); if (still.matches) FXS[kind].draw(); }
   function loop(now) {
-    raf = 0; if (!kind || document.hidden || still.matches) return;
+    raf = 0; if (!kind || document.hidden || Idle.on || still.matches) return;
     raf = requestAnimationFrame(loop); const fx = FXS[kind]; if (now - last < 1000 / fx.fps) return; last = now; t += 1 / fx.fps; fx.draw();
   }
-  function start() { if (!raf && kind && !document.hidden && !still.matches) raf = requestAnimationFrame(loop); }
-  document.addEventListener('visibilitychange', start);
+  function start() { if (!raf && kind && !document.hidden && !Idle.on && !still.matches) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', start); Idle.watch(start);
   window.addEventListener('resize', debounce(resize, 200));
 
   function setFx(k) {
@@ -170,11 +170,17 @@ const Wall = (() => {
     a.oncanplay = () => { if (my !== token) return; a.oncanplay = null; a.play().then(() => a.classList.add('on')).catch(() => {}); };
     a.onerror = () => { if (my === token && S.prefs.videoHD && !custom) { vids.forEach((v) => { v.src = videoUrl(id, '720.mp4'); }); } };
     vtimer = setInterval(() => {
-      const cur = vids[vcur], nxt = vids[1 - vcur]; if (!cur.duration || document.hidden) return;
+      const cur = vids[vcur], nxt = vids[1 - vcur]; if (!cur.duration || document.hidden || Idle.on) return;
       if (cur.duration - cur.currentTime < 1.6 && nxt.paused) { nxt.currentTime = 0; nxt.play().then(() => { nxt.classList.add('on'); cur.classList.remove('on'); vcur = 1 - vcur; setTimeout(() => cur.pause(), 1700); }).catch(() => {}); }
     }, 250);
   }
-  document.addEventListener('visibilitychange', () => { if (!vid || still.matches) return; const v = vids[vcur]; if (document.hidden) v.pause(); else v.play().catch(() => {}); });
+  /* fond vidéo : en pause dès qu'on ne regarde plus QG ; déchargé de la mémoire si l'absence dure, rechargé au retour */
+  Idle.watch((away, deep) => {
+    if (!vid || still.matches || !vids.length) return;
+    if (vid === '__veille__') { if (!away) { vid = null; applyPrefs(); } return; }
+    if (deep) { clearInterval(vtimer); vids.forEach((v) => { v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load(); }); vid = '__veille__'; return; }
+    const v = vids[vcur]; if (away) vids.forEach((x) => x.pause()); else v.play().catch(() => {});
+  });
   /* gouttes sur les panneaux : elles frappent le verre, perlent puis coulent, sous le texte */
   const PANES = ['dock', 'side', 'main', 'members'], drops = {}; let dropsOn = false, dtimer = 0;
   function paneCanvas(id) {

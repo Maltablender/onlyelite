@@ -116,7 +116,7 @@ function connectPeer(pid) {
   pc.onicecandidate = ({ candidate }) => { if (candidate) sig(pid, { cand: candidate.toJSON() }); };
   pc.ontrack = (e) => {
     const s = e.streams[0]; if (!s) return;
-    p.streams.set(s.id, s); s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
+    p.streams.set(s.id, s); if (e.track.kind === 'video' && document.hidden) e.track.enabled = false; s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
     if (e.track.kind === 'audio' && !p.audios.has(s.id)) {
       const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; Dev.sink(a); $('#audioSink').append(a); a.play().catch(() => {});
       p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s); applyVolume(pid);
@@ -302,17 +302,23 @@ function callAction(a) {
 }
 function gotoCall() { const c = S.call; if (!c) return; if (c.kind === 'dm') setView({ type: 'dm', id: c.id }); else { const ch = channelOf(c.id); if (ch) setView({ type: 'voice', id: c.id, serverId: ch.server_id }); } }
 
+/* fenêtre cachée (rangée près de l'horloge) : on arrête de décoder les caméras et écrans des autres, le son continue */
+function syncRemoteVideo() { const c = S.call; if (!c) return; const show = !document.hidden; c.peers.forEach((p) => p.streams.forEach((s) => s.getVideoTracks().forEach((t) => { if (t.enabled !== show) t.enabled = show; }))); }
+document.addEventListener('visibilitychange', syncRemoteVideo);
+
 /* ---------- qui parle ---------- */
 function watchSpeaking(id, stream) {
   const ctx = Sound.ctx(); if (!ctx) return;
   try { const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); speakers.set(id, { an, buf: new Uint8Array(an.fftSize) }); } catch (_) { return; }
   if (!speakTimer) speakTimer = setInterval(() => {
+    if (document.hidden) return;                      /* personne ne regarde : inutile de mesurer qui parle */
     speakers.forEach((s, who) => {
       s.an.getByteTimeDomainData(s.buf); let sum = 0; for (const v of s.buf) sum += (v - 128) * (v - 128);
       const on = Math.sqrt(sum / s.buf.length) > 4.5 && !(who === uid() && S.call?.muted);
+      if (s.on === on) return; s.on = on;              /* on ne touche à l'affichage que lorsque ça change */
       $$(`.tile[data-uid="${who}"]:not(.screen)`).forEach((t) => t.classList.toggle('speaking', on));
     });
-  }, 130);
+  }, 160);
 }
 
 /* ---------- scène ---------- */
