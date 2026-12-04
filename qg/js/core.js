@@ -225,6 +225,12 @@ const Priv = {
 /* dans l'application Windows : les liens externes s'ouvrent dans le navigateur du PC */
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[target="_blank"]'); if (!a) return;
+  /* un fichier de QG ouvert hors de QG (navigateur, téléchargement) : lien signé, valable 5 minutes */
+  if (typeof Vault !== 'undefined' && Vault.path(a.href)) {
+    e.preventDefault(); const name = a.getAttribute('download') || '', tab = window.qgOpenExternal ? null : window.open('', '_blank');
+    Vault.signed(a.href, name).then((u) => { if (!u) { tab && tab.close(); return toast("Ce fichier est inaccessible pour le moment.", 'err'); } if (window.qgOpenExternal) window.qgOpenExternal(u); else if (tab) tab.location = u; else location.href = u; });
+    return;
+  }
   if (a.closest('#feed') && !a.hasAttribute('download') && Priv.on(convId())) { e.preventDefault(); return Priv.open(a.href); }
   if (!window.qgOpenExternal) return;
   e.preventDefault(); window.qgOpenExternal(a.href);

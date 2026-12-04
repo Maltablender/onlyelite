@@ -267,16 +267,16 @@ function profileCard(id, anchor) {
 async function addFriend(name) {
   name = String(name || '').trim().toLowerCase().replace(/^@/, '');
   if (!name) return;
-  const p = [...S.profiles.values()].find((x) => x.username === name);
-  if (!p) return toast('Aucun compte avec ce pseudo.', 'err');
-  if (p.id === uid()) return toast("C'est ton propre pseudo.", 'err');
-  const ex = S.friendships.find((f) => [f.requester, f.addressee].includes(p.id));
-  if (ex?.status === 'accepted') return toast('Vous êtes déjà amis.');
-  if (ex && ex.addressee === uid()) return answerFriend(ex.id, true);
-  if (ex) return toast('Demande déjà envoyée.');
-  const { error } = await sb.from('alc_friendships').insert({ requester: uid(), addressee: p.id });
+  if (name === S.me.username) return toast("C'est ton propre pseudo.", 'err');
+  /* la recherche se fait côté serveur : personne ne peut parcourir la liste des comptes */
+  const { data, error } = await sb.rpc('alc_add_friend', { p_username: name });
   if (error) return toast("La demande n'est pas partie.", 'err');
-  Sound.play('success'); toast(`Demande envoyée à ${p.display_name}`); softReload();
+  if (data === 'none') return toast('Aucun compte avec ce pseudo.', 'err');
+  if (data === 'self') return toast("C'est ton propre pseudo.", 'err');
+  if (data === 'limit') return toast("Trop de recherches d'un coup. Réessaie dans un quart d'heure.", 'err');
+  if (data === 'already') return toast('Vous êtes déjà amis.');
+  if (data === 'pending') return toast('Demande déjà envoyée.');
+  Sound.play('success'); toast(data === 'accepted' ? 'Vous êtes maintenant amis' : `Demande envoyée à ${name}`); softReload();
 }
 async function answerFriend(id, yes) {
   const q = yes ? sb.from('alc_friendships').update({ status: 'accepted' }).eq('id', id) : sb.from('alc_friendships').delete().eq('id', id);
@@ -361,6 +361,39 @@ function mediaMenu(anchor, url, shape, { change, set }) {
   };
 }
 
+/* ---------- changer son mot de passe ---------- */
+function passwordModal() {
+  const score = (p) => { let n = 0; if (p.length >= 10) n++; if (p.length >= 14) n++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) n++; if (/\d/.test(p)) n++; if (/[^A-Za-z0-9]/.test(p)) n++; if (/^(.)\1+$/.test(p) || /^(?:0123|1234|azerty|qwerty|password|motdepasse)/i.test(p)) n = 0; return Math.min(4, n); };
+  openModal({
+    title: 'Changer mon mot de passe', width: 420,
+    body: `<label class="field"><span>Mot de passe actuel</span><input id="pwOld" type="password" autocomplete="current-password" maxlength="72" autofocus></label>
+      <label class="field" style="margin-bottom:8px"><span>Nouveau mot de passe · 10 caractères minimum</span><input id="pwNew" type="password" autocomplete="new-password" maxlength="72"></label>
+      <div class="pw-meter" id="pwMeter" data-n="0"><i></i><i></i><i></i><i></i></div><p class="hint" id="pwHint" style="margin:6px 0 14px;min-height:18px">Une phrase de plusieurs mots est à la fois solide et facile à retenir.</p>
+      <label class="field" style="margin:0"><span>Confirme le nouveau mot de passe</span><input id="pwNew2" type="password" autocomplete="new-password" maxlength="72"></label>`,
+    foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="pwSave">Enregistrer</button>',
+    onMount(w, close) {
+      const nw = $('#pwNew', w), hint = $('#pwHint', w), words = ['Trop court', 'Faible', 'Correct', 'Solide', 'Très solide'];
+      nw.oninput = () => { const n = nw.value.length < 10 ? 0 : score(nw.value); $('#pwMeter', w).dataset.n = n; hint.textContent = nw.value ? words[n] : 'Une phrase de plusieurs mots est à la fois solide et facile à retenir.'; };
+      let busy = false;
+      const save = async () => {
+        if (busy) return; const old = $('#pwOld', w).value, p = nw.value, p2 = $('#pwNew2', w).value;
+        if (!old) return $('#pwOld', w).focus();
+        if (p.length < 10) return toast('Le nouveau mot de passe doit faire au moins 10 caractères.', 'err');
+        if (p.toLowerCase().includes(S.me.username)) return toast('Le mot de passe ne doit pas contenir ton pseudo.', 'err');
+        if (p === old) return toast("Le nouveau mot de passe est identique à l'ancien.", 'err');
+        if (p !== p2) return toast('Les deux nouveaux mots de passe ne sont pas identiques.', 'err');
+        busy = true; $('#pwSave', w).disabled = true;
+        try {
+          const chk = await sb.auth.signInWithPassword({ email: emailOf(S.me.username), password: old }); if (chk.error) { toast('Le mot de passe actuel est incorrect.', 'err'); return; }
+          const up = await sb.auth.updateUser({ password: p }); if (up.error) { toast("Le mot de passe n'a pas pu être changé. Essaie-en un autre.", 'err'); return; }
+          store.set('pwlen', p.length); Sound.play('success'); toast('Mot de passe changé'); close();
+        } finally { busy = false; const b = $('#pwSave', w); if (b) b.disabled = false; }
+      };
+      $('#pwSave', w).onclick = save; $('#pwNew2', w).onkeydown = (e) => { if (e.key === 'Enter') save(); };
+    },
+  });
+}
+
 /* ---------- réglages perso ---------- */
 function settingsModal() {
   const me = S.me;
@@ -380,6 +413,7 @@ function settingsModal() {
       <div class="set-row"><div class="grow"><b>Ambiances vidéo en haute définition</b><small>Plus net, mais plus lourd à charger. À couper sur une connexion 4G.</small></div><button class="switch ${S.prefs.videoHD ? 'on' : ''}" id="setHD" aria-label="Vidéos en haute définition"></button></div>
       <div class="set-row"><div class="grow"><b>Alléger les photos</b><small>Compresse chaque photo avant l'envoi pour économiser la place et la 4G</small></div><button class="switch ${S.prefs.compress ? 'on' : ''}" id="setCompress" aria-label="Alléger les photos"></button></div>
       ${window.qgQuit ? `<div class="set-row"><div class="grow"><b>Quitter QG</b><small>La croix de la fenêtre range seulement QG près de l'horloge. Ici, tu le fermes pour de bon (l'appel en cours est coupé).</small></div><button class="btn sm danger" id="setQuit">Quitter</button></div>` : ''}
+      <div class="set-row"><div class="grow"><b>Mot de passe</b><small ${store.get('pwlen', 99) < 10 ? 'style="color:var(--danger)"' : ''}>${store.get('pwlen', 99) < 10 ? 'Ton mot de passe actuel est court : c\'est le point faible de ton compte. Choisis-en un long et unique.' : 'Long et unique : c\'est la meilleure protection de ton compte.'}</small></div><button class="btn sm ${store.get('pwlen', 99) < 10 ? 'primary' : ''}" id="setPw">Changer</button></div>
       <div class="set-row"><div class="grow"><b>Touche pour couper le micro</b><small>Un appui coupe, un autre rouvre. Clique sur le bouton puis appuie sur la touche de ton choix.</small></div><button class="btn sm" id="setMuteKey" style="min-width:92px">${esc(MuteKey.get().label)}</button></div>
       <div class="set-row"><div class="grow"><b>Ne pas déranger</b><small>Plus aucun son ni aucune fenêtre de notification. Les petits voyants restent visibles.</small></div><button class="switch ${Mute.get().all ? 'on' : ''}" id="setQuiet" aria-label="Ne pas déranger"></button></div>
       <div class="set-row"><div class="grow"><b>Notifications</b><small>Quand la fenêtre n'est pas au premier plan</small></div><button class="switch ${S.prefs.notif ? 'on' : ''}" id="setNotif" aria-label="Notifications"></button></div>
@@ -399,6 +433,7 @@ function settingsModal() {
       $('#setCompress', w).onclick = (e) => { S.prefs.compress = !S.prefs.compress; e.currentTarget.classList.toggle('on', S.prefs.compress); savePrefs(); Sound.play(S.prefs.compress ? 'on' : 'off'); };
       $('#setVol', w).onchange = (e) => { S.prefs.volume = +e.target.value; savePrefs(); Sound.play('receive'); };
       if ($('#setQuit', w)) $('#setQuit', w).onclick = async () => { if (S.call && !await confirmBox('Quitter QG ?', 'Tu es en appel : il sera coupé.', 'Quitter')) return; try { window.qgQuit(); } catch (_) { /* hors application */ } };
+      $('#setPw', w).onclick = () => passwordModal();
       $('#setMuteKey', w).onclick = (e) => {
         const b = e.currentTarget; if (MuteKey.capturing) return; MuteKey.capturing = true; b.textContent = 'Appuie…'; b.classList.add('primary');
         const done = (label) => { MuteKey.capturing = false; document.removeEventListener('keydown', grab, true); b.classList.remove('primary'); b.textContent = label || MuteKey.get().label; };

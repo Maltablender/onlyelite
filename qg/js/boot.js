@@ -25,6 +25,7 @@
     go.disabled = true; go.textContent = 'Un instant…'; err.textContent = '';
     try {
       const session = mode === 'login' ? await signIn(u, p) : await signUp(u, p, code);
+      store.set('pwlen', p.length);
       Sound.play('success'); await enter(session);
     } catch (ex) {
       err.textContent = ex.message || 'Connexion impossible.'; Sound.play('error');
@@ -60,6 +61,7 @@
   }
   sb.auth.onAuthStateChange((ev, session) => {
     if (session) S.session = session;
+    Vault.push(session);
     if (ev === 'SIGNED_OUT' && S.me) location.reload();
   });
   document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
@@ -80,7 +82,7 @@
 
   (async () => {
     checkUpdate(true);   /* en arrière-plan : le démarrage n'attend plus le réseau */
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    Vault.start();
     try {
       const { data } = await sb.auth.getSession();
       if (data.session) { await enter(data.session); }

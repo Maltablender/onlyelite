@@ -26,7 +26,38 @@ async function signIn(username, password) {
   if (error) throw new Error(/invalid/i.test(error.message) ? 'Pseudo ou mot de passe incorrect.' : 'Connexion impossible. Vérifie ta connexion internet.');
   return data.session;
 }
-async function signOut() { try { if (S.call) await leaveCall(true); } catch (_) { /* on sort quand même */ } await sb.auth.signOut(); location.reload(); }
+async function signOut() { try { if (S.call) await leaveCall(true); } catch (_) { /* on sort quand même */ } Vault.out(); await sb.auth.signOut(); location.reload(); }
+
+/* ---------- fichiers privés ---------- */
+/* Les photos, vidéos et fichiers de QG ne sont lisibles que connecté. Le service worker ajoute la preuve de connexion
+   à chaque demande de fichier ; la page la lui fournit ici. Vers l'extérieur (téléchargement dans le navigateur),
+   on fabrique un lien signé valable quelques minutes. */
+const Vault = {
+  PUB: SB_URL + '/storage/v1/object/public/alcove/',
+  path: (url) => (typeof url === 'string' && url.startsWith(Vault.PUB) ? decodeURIComponent(url.slice(Vault.PUB.length).split(/[?#]/)[0]) : null),
+  push(session) { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage(session ? { type: 'qg-token', token: session.access_token, exp: session.expires_at } : { type: 'qg-token' }); },
+  out() { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage({ type: 'qg-signout' }); },
+  start() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.addEventListener('message', async (e) => {
+      if (!e.data || e.data.type !== 'qg-token?' || !e.ports[0]) return;
+      try { const { data } = await sb.auth.getSession(); e.ports[0].postMessage(data.session ? { token: data.session.access_token, exp: data.session.expires_at } : {}); } catch (_) { e.ports[0].postMessage({}); }
+    });
+    /* le service worker vient de prendre la main : les fichiers demandés juste avant sont redemandés avec lui */
+    navigator.serviceWorker.addEventListener('controllerchange', () => { Vault.push(S.session); setTimeout(Vault.refresh, 400); });
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { Vault.push(S.session); if (!navigator.serviceWorker.controller) setTimeout(Vault.refresh, 1200); }).catch(() => {});
+  },
+  refresh() {
+    document.querySelectorAll('img,video,audio').forEach((n) => { const s = n.currentSrc || n.src; if (s && s.startsWith(Vault.PUB) && (n.tagName !== 'IMG' || !n.complete || !n.naturalWidth)) { n.src = s; } });
+    if (typeof applyPrefs === 'function') { const ph = document.querySelector('.wp-photo'); if (ph && ph.dataset.id && String(ph.dataset.id).startsWith(Vault.PUB)) { delete ph.dataset.id; applyPrefs(); } }
+  },
+  /* lien signé de courte durée, pour ouvrir ou télécharger un fichier hors de QG */
+  async signed(url, name) {
+    const p = Vault.path(url); if (!p) return url;
+    const { data, error } = await sb.storage.from('alcove').createSignedUrl(p, 300, name ? { download: name } : undefined);
+    return error || !data ? null : data.signedUrl;
+  },
+};
 
 /* ---------- chargement ---------- */
 async function loadAll() {
