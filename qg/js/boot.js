@@ -92,3 +92,14 @@
     $('#boot').classList.add('gone');
   })();
 })();
+
+/* Téléphone : aucun zoom possible (pincement et double appui), et l'écran reste à la verticale quand le système le permet */
+(function () {
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let last = 0;
+  document.addEventListener('touchend', (e) => { const now = Date.now(); if (now - last < 320 && !e.target.closest('input,textarea,[contenteditable]')) e.preventDefault(); last = now; }, { passive: false });
+  const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (_) { /* non géré par ce téléphone */ } };
+  lock(); document.addEventListener('visibilitychange', () => { if (!document.hidden) lock(); });
+})();

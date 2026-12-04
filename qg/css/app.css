@@ -679,3 +679,17 @@ html[data-look="mono"] .pip{background:#fff;color:#000;box-shadow:0 0 0 3px rgba
   .incoming{min-width:0;width:calc(100vw - 24px)}
 }
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+
+/* Téléphone : pas de zoom (pincement, double appui, zoom automatique d'iOS sur les champs) et pas de mode paysage */
+#turn{display:none}
+@media (pointer:coarse){
+  html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+  input,textarea,select{font-size:16px!important}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  #turn{display:grid;place-items:center;position:fixed;inset:0;z-index:99999;background:#0d1020;color:#fff;text-align:center;padding:24px}
+  .turn-in{display:grid;justify-items:center;gap:8px}
+  .turn-in svg{margin-bottom:10px;opacity:.9;transform:rotate(-90deg);animation:turnPh 2.2s var(--ease,ease) infinite}
+  .turn-in b{font-size:17px;font-weight:650} .turn-in span{font-size:13.5px;opacity:.6}
+}
+@keyframes turnPh{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
