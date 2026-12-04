@@ -224,8 +224,11 @@ $('#side').addEventListener('pointerdown', (e) => {
     window.getSelection()?.removeAllRanges();
   };
   /* le déplacement démarre si on maintient le clic, ou dès qu'on tire le salon vers le haut ou le bas */
-  const timer = setTimeout(() => begin(y0), 110);
+  /* au doigt (téléphone) : il faut maintenir un peu plus longtemps sans bouger ; bouger avant fait simplement défiler la liste */
+  const touch = e.pointerType === 'touch', x0 = e.clientX;
+  const timer = setTimeout(() => { begin(y0); if (active && touch) { try { navigator.vibrate && navigator.vibrate(12); } catch (_) { /* pas de vibreur */ } } }, touch ? 420 : 110);
   const move = (ev) => {
+    if (!active && touch) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) end(ev); return; }
     if (!active) { if (Math.abs(ev.clientY - y0) > 2) begin(y0); if (!active) return; }
     ev.preventDefault(); const dy = ev.clientY - startY; row.style.transform = `translateY(${dy}px) scale(1.03)`;
     to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
@@ -245,6 +248,9 @@ $('#side').addEventListener('pointerdown', (e) => {
   document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 });
 document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#side')) e.preventDefault(); });
+/* pendant qu'un salon est tenu au doigt, la liste ne défile pas et le menu d'appui long du téléphone ne s'ouvre pas */
+document.addEventListener('touchmove', (e) => { if (S.dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', (e) => { if (S.dragging && e.target.closest?.('#side')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* ---------- membres ---------- */
 function renderMembers() {

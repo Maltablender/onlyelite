@@ -123,7 +123,7 @@
     g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), open, on: false, dx: 0, w: width() };
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
-    if (!g) return; if (e.touches.length !== 1) { if (g.on) free(); g = null; return; }
+    if (!g) return; if (e.touches.length !== 1 || S.dragging) { if (g.on) free(); g = null; return; }
     const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
     if (!g.on) {
       if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }           /* geste vertical : on laisse défiler */
