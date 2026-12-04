@@ -73,7 +73,7 @@ const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|
 
 function attHTML(a, i) {
   const url = safeUrl(a.url); if (!url) return ''; const t = a.type || '', logo = safeUrl(a.icon || '');
-  if (t.startsWith('image/')) { const r = a.w && a.h ? ` width="${Math.round(a.w)}" height="${Math.round(a.h)}" style="aspect-ratio:${a.w}/${a.h};height:auto;width:auto"` : ''; return `<img class="att-img" src="${esc(url)}" alt="${esc(a.name)}" loading="lazy" data-zoom${r}>`; }
+  if (t.startsWith('image/')) { const k = a.w && a.h ? Math.min(1, 440 / a.w, 360 / a.h) : 0, r = k ? ` width="${Math.round(a.w)}" height="${Math.round(a.h)}" style="width:${Math.max(40, Math.round(a.w * k))}px;aspect-ratio:${a.w}/${a.h};height:auto"` : '';   /* la place de l'image est réservée avant son chargement : la conversation ne saute pas */ return `<img class="att-img" src="${esc(url)}" alt="${esc(a.name)}" loading="lazy" data-zoom${r}>`; }
   if (t.startsWith('video/')) return `<video class="att-vid" src="${esc(url)}" controls preload="metadata" playsinline></video>`;
   if (t.startsWith('audio/')) return `<audio class="att-aud" src="${esc(url)}" controls preload="metadata"></audio>`;
   /* un logiciel : juste son logo et son nom, comme une icône d'application ; un clic le télécharge */
@@ -138,7 +138,7 @@ function renderFeed(stick = true) {
   S.messages.forEach((m) => { if (!prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()) html += `<div class="day">${fmtDay(m.created_at)}</div>`; html += msgHTML(m, prev); prev = m; });
   feed.innerHTML = html; if (stick) scrollBottom(true);
 }
-function scrollBottom(force) { const f = $('#feed'); if (!f) return; const go = () => { if (!f.classList.contains('gliding')) f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 900); } }
+function scrollBottom(force) { const f = $('#feed'); if (!f) return; S.pinned = true; const go = () => { if (!f.classList.contains('gliding')) f.scrollTop = f.scrollHeight; }; go(); if (force) { requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 900); } }
 const nearBottom = () => { const f = $('#feed'); return !f || f.scrollHeight - f.scrollTop - f.clientHeight < 180; };
 
 /* ---------- chargement ---------- */
@@ -289,7 +289,7 @@ function bindComposer() {
   });
   ta.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
   $('#fileIn').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
-  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120 && !f.classList.contains('gliding')) loadMore(); if (nearBottom() && S.unread[convId()]) markRead(convId()); }, { passive: true });
+  $('#feed').addEventListener('scroll', () => { const f = $('#feed'); if (f.scrollTop < 120 && !f.classList.contains('gliding')) loadMore(); S.pinned = nearBottom(); if (S.pinned && S.unread[convId()]) markRead(convId()); }, { passive: true });
 }
 function startEdit(id) {
   const m = S.messages.find((x) => x.id === id), body = $(`#feed .msg[data-id="${id}"] .msg-body`); if (!m || !body) return;
@@ -348,3 +348,10 @@ window.addEventListener('dragenter', (e) => { if (!hasFiles(e) || !$('#composerI
 window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropveil').hidden = true; });
 window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
 window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $('#dropveil').hidden = true; addFiles([...e.dataTransfer.files]); });
+
+/* une image ou une vidéo qui finit de charger agrandit la conversation : si on était en bas, on y reste, sans à-coup */
+['load', 'loadedmetadata'].forEach((ev) => document.addEventListener(ev, (e) => {
+  const t = e.target, f = t && t.closest && t.closest('#feed'); if (!f) return;
+  if (ev === 'loadedmetadata' && t.tagName === 'VIDEO' && t.videoWidth && t.videoHeight) t.style.aspectRatio = t.videoWidth + ' / ' + t.videoHeight;
+  if (S.pinned && !f.classList.contains('gliding')) f.scrollTop = f.scrollHeight;
+}, true));

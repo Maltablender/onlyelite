@@ -92,12 +92,12 @@ function renderDock() {
       ? `<div class="dock-group" style="--fc:${c}"><button class="dock-folder-head" data-folder="${esc(f.id)}" title="${esc(f.name)} · cliquer pour replier"><span>${esc(f.name.slice(0, 7))}</span></button>${list.map(tile).join('')}</div>`
       : `<button class="dock-folder ${list.some((s2) => s2.id === v.serverId) ? 'on' : ''}" data-folder="${esc(f.id)}" style="--fc:${c}" title="${esc(f.name)} · ${list.length} serveurs"><span class="ff-grid">${list.slice(0, 4).map((s2) => `<i class="ff-i">${inner(s2, false)}</i>`).join('')}</span>${list.some(unreadOf) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
   });
-  $('#dock').innerHTML = `
+  setHTML($('#dock'), `
     <button class="dock-item ${homeOn ? 'on' : ''}" data-home title="Amis et messages privés">${icon('users')}${dmUnread + pend ? `<i class="badge">${dmUnread + pend}</i>` : ''}</button>
     <i class="dock-sep"></i>${srv}
     <button class="dock-item ghost" data-new-server title="Créer ou rejoindre un serveur">${icon('plus')}</button>
     <i class="dock-spacer"></i>
-    <button class="dock-item ghost" data-settings title="Réglages" style="border-style:solid">${icon('gear')}</button>`;
+    <button class="dock-item ghost" data-settings title="Réglages" style="border-style:solid">${icon('gear')}</button>`);
 }
 const dockDrag = { moved: false };
 $('#dock').addEventListener('click', (e) => {
@@ -171,9 +171,12 @@ function renderSide() {
       <button class="icon-btn ${c.screen ? 'on' : ''}" data-call="screen" title="Partager l'écran">${icon('screen')}</button>
       <button class="icon-btn off" data-call="end" title="Raccrocher">${icon('phoneOff')}</button>
     </div></div>` : '';
-  $('#side').innerHTML = `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
+  /* même page, même appel : ce qui est déjà là ne rejoue pas son animation d'entrée, et la liste garde sa position */
+  const side = $('#side'), key = (S.view.serverId || 'accueil') + '|' + (c ? c.id : ''), keep = side.querySelector('.side-list')?.scrollTop || 0;
+  side.classList.toggle('noanim', renderSide.key === key); renderSide.key = key;
+  if (setHTML(side, `<div class="side-head">${head}</div><div class="side-list">${list}</div><div class="clock">${clockHTML()}</div>${callbar}
     <div class="me person" style="--c:${safeColor(S.me.accent)}">${avatar(S.me, 36, true)}<button class="me-id" data-settings><b>${esc(S.me.display_name)}</b><span>@${esc(S.me.username)}</span></button>
-    <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`;
+    <button class="icon-btn" data-settings title="Réglages">${icon('gear')}</button></div>`)) { const l = side.querySelector('.side-list'); if (l && keep) l.scrollTop = keep; }
   placePill(false);
 }
 $('#side').addEventListener('click', (e) => {
@@ -245,8 +248,8 @@ function renderMembers() {
   const mem = S.members.filter((m) => m.server_id === sid);
   const roles = S.roles.filter((r) => r.server_id === sid);
   const groups = [...roles.map((r) => ({ r, list: mem.filter((m) => m.role_id === r.id) })), { r: { name: 'Sans rôle', color: '#9aa4b8' }, list: mem.filter((m) => !roles.some((r) => r.id === m.role_id)) }];
-  box.innerHTML = groups.filter((g) => g.list.length).map((g) => `<div class="side-label"><span>${esc(g.r.name)} · ${g.list.length}</span></div>` +
-    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row person" data-card="${p.id}" style="--c:${safeColor(p.accent)}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span>${p.id !== uid() && dmWith(p.id) ? pipHTML(dmWith(p.id).id, true) : ''}</button>`; }).join('')).join('');
+  setHTML(box, groups.filter((g) => g.list.length).map((g) => `<div class="side-label"><span>${esc(g.r.name)} · ${g.list.length}</span></div>` +
+    g.list.map((m) => { const p = prof(m.user_id); return `<button class="row person" data-card="${p.id}" style="--c:${safeColor(p.accent)}">${avatar(p, 32, true)}<span class="name" style="color:${safeColor(g.r.color, '#f4f2fa')}">${esc(p.display_name)}</span>${p.id !== uid() && dmWith(p.id) ? pipHTML(dmWith(p.id).id, true) : ''}</button>`; }).join('')).join(''));
 }
 $('#members').addEventListener('click', (e) => { const r = e.target.closest('[data-card]'); if (!r) return; if (e.target.closest('.pip')) { closePops(); return openDm(r.dataset.card); } profileCard(r.dataset.card, r); });
 

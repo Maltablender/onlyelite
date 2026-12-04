@@ -54,6 +54,8 @@ const uid = () => S.me?.id;
 /* emojis : ceux de Windows, tels quels */
 const emoHTML = (escaped) => String(escaped);
 const emo = (t) => emoHTML(esc(t));
+/* ne redessine un bloc que si son contenu a vraiment changé : pas de clignotement, les images et animations ne repartent pas de zéro */
+function setHTML(node, html) { if (!node) return false; if (node.__html === html && node.childNodes.length) return false; node.__html = html; node.innerHTML = html; return true; }
 const prof = (id) => S.profiles.get(id) || { id, username: 'inconnu', display_name: 'Inconnu', accent: '#8892a6', bio: '' };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const store = {
