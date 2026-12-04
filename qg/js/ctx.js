@@ -174,6 +174,10 @@ function ctxItems(t) {
       ['Ouvrir', 'hash', () => openServer(sid)],
       ['Marquer comme lu', 'check', () => markManyRead(S.channels.filter((c) => c.server_id === sid).map((c) => c.id))],
       Mute.get().sv[sid] ? ['Réactiver les notifications du serveur', 'bell', () => Mute.toggle('sv', sid, s.name)] : ['Couper les notifications de tout le serveur', 'belloff', () => Mute.toggle('sv', sid, s.name)],
+      ...(Lock.has(sid)
+        ? [Lock.open(sid) && ['Verrouiller maintenant', 'lock', () => { if (S.view.serverId === sid) goHome(); else Lock.close(sid); toast('Serveur verrouillé'); }],
+           ['Changer le code d\'accès', 'lock', () => Lock.form(sid, 'change')], ['Retirer le code d\'accès', 'x', () => Lock.form(sid, 'remove')]]
+        : [['Créer un code d\'accès', 'lock', () => Lock.form(sid, 'create')]]),
       ['Copier le code d\'invitation', 'copy', () => copyText(s.invite_code, 'Code copié')],
       admin && ['Réglages du serveur', 'gear', () => { if (S.view.serverId !== sid) openServer(sid); serverSettingsModal(sid); }],
       admin && ['Renommer', 'edit', () => quickRename('Renommer le serveur', s.name, 40, async (v) => { const { error } = await sb.from('alc_servers').update({ name: v }).eq('id', sid); if (error) toast('Modification refusée.', 'err'); softReload(); })],

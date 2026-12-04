@@ -207,6 +207,8 @@ function openModal({ title, body, foot = '', width = 460, onMount }) {
   const w = el(`<div class="modal-wrap"><div class="modal" style="--w:${width}px" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Fermer">${icon('x')}</button></div>
     <div class="modal-body">${body}</div>${foot ? `<div class="modal-foot">${foot}</div>` : ''}</div></div>`);
+  /* champs toujours vides à l'ouverture : pas de liste de suggestions d'anciennes saisies */
+  w.querySelectorAll('input:not([type=password]):not([type=file]):not([type=range]):not([autocomplete])').forEach((i) => { i.setAttribute('autocomplete', 'off'); i.setAttribute('spellcheck', 'false'); });
   const close = () => { w.classList.add('out'); document.removeEventListener('keydown', onKey); setTimeout(() => w.remove(), 200); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   w.addEventListener('mousedown', (e) => { if (e.target === w) close(); });
@@ -371,7 +373,7 @@ Object.assign(S.prefs, store.get('prefs', {}));
 /* applyPrefs() est appelé à la fin de fx.js, une fois les ambiances déclarées */
 
 const EMOJIS = '😀 😄 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😌 🤔 🤨 😐 😴 🥱 😮 😱 😭 😢 😤 😡 🤯 🥶 🥵 🤝 👍 👎 👏 🙌 🙏 💪 👀 🫡 🤞 ✌️ 🤙 👋 👆 👇 👈 👉 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ✨ ⭐ 💯 ✅ ❌ ⚡ 💡 🎉 🎁 🏆 🎮 🎧 🎵 🎬 📸 💻 📱 🌐 🚀 💰 📈 🍕 🍔 ☕ 🍺 🌙 ☀️ 🌈'.split(' ');
-const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️ ✅ 👆 👇 👈 👉'.split(' ');
+const CH_EMOJIS = '💬 📸 🎬 🌐 🎓 🧩 🎮 🎵 💡 📌 📚 💰 🔥 🚀 🛠️ 📝 🎧 🎙️ 🍿 ❤️ ✅ 👆 👇 👈 👉 ⭐'.split(' ');
 const ACCENTS = ['#7fd4ff', '#8fa7ff', '#c79bff', '#ff8fc7', '#ff8f8f', '#ffb86b', '#ffe07a', '#7ff0b8', '#6fe6e0', '#f4f2fa'];
 const photoUrl = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=max&q=${w > 600 ? 88 : 75}&w=${w}`;
 /* l'ambiance est un réglage personnel, enregistré sur l'appareil */

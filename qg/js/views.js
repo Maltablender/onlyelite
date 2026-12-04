@@ -1,5 +1,12 @@
 /* QG — navigation, colonnes, amis, réglages, serveurs */
 function setView(v) {
+  /* serveur protégé par un code : on le demande d'abord ; la base ne livre rien tant qu'il n'est pas saisi */
+  if (v.serverId && Lock.shut(v.serverId)) {
+    if (!S.view || !document.querySelector('#main > *') || S.view.serverId === v.serverId) setView({ type: 'home' });
+    Lock.ask(v.serverId).then(async (ok) => { if (!ok) return; try { await loadAll(); syncRooms(); } catch (_) { /* on entre quand même */ } renderDock(); setView(v); });
+    return;
+  }
+  if (S.view && S.view.serverId && S.view.serverId !== v.serverId) Lock.close(S.view.serverId);
   const prev = S.view, oldConv = convId();
   if (oldConv) { S.msgCache.delete(oldConv); S.msgCache.set(oldConv, { messages: S.messages.slice(-120), hasMore: S.hasMore || S.messages.length > 120 }); while (S.msgCache.size > 6) S.msgCache.delete(S.msgCache.keys().next().value); }   /* pour un retour instantané */
   S.view = v; S.replyTo = null; S.pending = [];
@@ -83,7 +90,7 @@ function renderDock() {
   const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
   const unreadOf = (s) => S.channels.some((c) => c.server_id === s.id && unreadOn(c.id));
   const inner = (s, live = true) => (s.icon_url && safeUrl(s.icon_url) ? `<span class="av-m">${mediaHTML(s.icon_url, live)}</span>` : esc(s.name.trim().slice(0, 2).toUpperCase()));
-  const tile = (s) => `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner(s)}${unreadOf(s) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}</button>`;
+  const tile = (s) => `<button class="dock-item ${v.serverId === s.id ? 'on' : ''}" data-server="${s.id}" title="${esc(s.name)}">${inner(s)}${unreadOf(s) ? '<i class="badge" style="min-width:12px;width:12px;height:12px;padding:0"></i>' : ''}${Lock.has(s.id) ? `<i class="lockb ${Lock.open(s.id) ? 'open' : ''}" title="Protégé par ton code">${icon('lock')}</i>` : ''}</button>`;
   const folders = Folders.list(), done = new Set(); let srv = '';
   S.servers.forEach((s) => {
     const f = folders.find((x) => x.servers.includes(s.id)); if (!f) { srv += tile(s); return; }
@@ -508,14 +515,21 @@ function channelModal(chan, kind = 'text') {
   const sid = S.view.serverId, editing = !!chan; kind = chan?.kind || kind; let emoji = chan?.emoji || (kind === 'voice' ? '🎧' : '💬');
   openModal({
     title: editing ? 'Modifier le salon' : kind === 'voice' ? 'Nouveau salon vocal' : 'Nouveau salon', width: 440,
-    body: `<div class="emoji-pick" id="chEmo">${CH_EMOJIS.map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}</div>
+    body: `<div class="emoji-pick" id="chEmo">${(CH_EMOJIS.includes(emoji) ? CH_EMOJIS : CH_EMOJIS.slice(0, -1).concat(emoji)).map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}<button class="more" data-more title="Tous les emojis" aria-label="Choisir parmi tous les emojis">${icon('plus')}</button></div>
       <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
       ${kind === 'text' ? `<label class="field"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}
       <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Salon privé</b><small>Toi seul peux le voir et y entrer. Personne d'autre, même avec le lien.</small></div><button class="switch ${chan?.private ? 'on' : ''}" id="chPrivate" aria-label="Salon privé"></button></div>
       ${kind === 'text' ? `<div class="set-row"><div class="grow"><b>Liens en navigation privée</b><small>${window.qgOpenPrivate ? 'Dans ce salon, les liens et les vidéos sur lesquels tu cliques s\'ouvrent dans une fenêtre privée. Réglage personnel : il ne change rien pour ton ami.' : 'Disponible uniquement dans l\'application QG sur Windows.'}</small></div><button class="switch ${chan && Priv.on(chan.id) ? 'on' : ''}" id="chPrivLinks" aria-label="Liens en navigation privée" ${window.qgOpenPrivate ? '' : 'disabled'}></button></div>` : ''}`,
     foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : 'Créer le salon'}</button>`,
     onMount(w, close) {
-      $('#chEmo', w).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
+      $('#chEmo', w).onclick = (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.more != null) return allEmojiPop(b, (x) => {
+          /* l'emoji choisi prend la dernière case de la grille et devient la sélection */
+          emoji = x; const tiles = $$('#chEmo button[data-e]', w); let t = tiles.find((n) => n.dataset.e === x); if (!t) { t = tiles[tiles.length - 1]; t.dataset.e = x; t.textContent = x; }
+          tiles.forEach((n) => n.classList.toggle('on', n === t)); Sound.play('pop');
+        });
+        emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
       let priv = !!chan?.private;
       $('#chPrivate', w).onclick = (e) => { priv = !priv; e.currentTarget.classList.toggle('on', priv); Sound.play(priv ? 'on' : 'off'); };
       let privLinks = !!(chan && Priv.on(chan.id)); const pl = $('#chPrivLinks', w); if (pl) pl.onclick = () => { if (!window.qgOpenPrivate) return; privLinks = !privLinks; pl.classList.toggle('on', privLinks); Sound.play(privLinks ? 'on' : 'off'); };

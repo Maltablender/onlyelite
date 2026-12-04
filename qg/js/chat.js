@@ -306,8 +306,16 @@ function startEdit(id) {
   ta.onblur = () => done(true);
 }
 function emojiPop(anchor, onPick) {
-  const p = openPop(anchor, `<div class="emo-grid">${EMOJIS.map((e) => `<button data-e="${e}">${e}</button>`).join('')}</div>`, { align: 'right' });
-  p.onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) { onPick(b.dataset.e); if (!e.shiftKey) closePops(); } };
+  const p = openPop(anchor, `<div class="emo-grid">${EMOJIS.map((e) => `<button data-e="${e}">${e}</button>`).join('')}</div><button class="mi emo-all" data-all>${icon('smile')}Tous les emojis</button>`, { align: 'right' });
+  p.onclick = (e) => { if (e.target.closest('[data-all]')) return allEmojiPop(anchor, onPick); const b = e.target.closest('[data-e]'); if (b) { onPick(b.dataset.e); if (!e.shiftKey) closePops(); } };
+}
+/* tous les emojis, par famille : une famille affichée à la fois pour rester instantané */
+function allEmojiPop(anchor, onPick) {
+  let cur = store.get('emoFam', 0); if (!EMOJI_ALL[cur]) cur = 0;
+  const p = openPop(anchor, `<div class="emo-tabs">${EMOJI_ALL.map((g, i) => `<button data-fam="${i}" title="${esc(g.name)}">${g.list[0]}</button>`).join('')}</div><div class="emo-fam"></div><div class="emo-grid all"></div>`, { align: 'right', cls: 'emo-full' });
+  const draw = () => { p.querySelector('.emo-fam').textContent = EMOJI_ALL[cur].name; p.querySelector('.emo-grid').innerHTML = EMOJI_ALL[cur].list.map((e) => `<button data-e="${e}">${e}</button>`).join(''); p.querySelector('.emo-grid').scrollTop = 0; p.querySelectorAll('[data-fam]').forEach((b) => b.classList.toggle('on', +b.dataset.fam === cur)); };
+  draw();
+  p.onclick = (e) => { const f = e.target.closest('[data-fam]'); if (f) { cur = +f.dataset.fam; store.set('emoFam', cur); Sound.play('tick'); return draw(); } const b = e.target.closest('[data-e]'); if (b) { onPick(b.dataset.e); if (!e.shiftKey) closePops(); } };
 }
 
 /* ---------- clics dans la zone principale ---------- */

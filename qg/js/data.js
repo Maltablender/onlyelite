@@ -74,6 +74,7 @@ async function loadAll() {
   S.profiles = new Map(q[0].data.map((p) => [p.id, p]));
   S.friendships = q[1].data; S.dms = q[2].data; S.servers = q[3].data; S.roles = q[4].data; S.members = q[5].data; S.channels = q[6].data;
   if (S.session) S.me = S.profiles.get(S.session.user.id) || null;
+  if (typeof Lock !== 'undefined') await Lock.load();
   /* copie locale : au prochain lancement, l'écran s'affiche tout de suite avec ces données, puis se rafraîchit */
   if (S.session && S.me) store.set('snap:' + S.session.user.id, { p: q[0].data, f: S.friendships, d: S.dms, s: S.servers, r: S.roles, m: S.members, c: S.channels });
 }

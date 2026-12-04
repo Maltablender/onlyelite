@@ -379,6 +379,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;b
 .chip{height:28px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--ink-3);transition:all .2s}
 .chip.on{color:var(--ink);background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .emoji-pick{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.emoji-pick .more{color:var(--accent);border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent)!important;background:color-mix(in srgb,var(--accent) 10%,transparent)!important} .emoji-pick .more svg.ic{width:18px;height:18px} .emoji-pick .more:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;transform:scale(1.08)}
 .emoji-pick button{width:36px;height:36px;border-radius:10px;font-size:19px} .emoji-pick button:hover{background:var(--glass-2)} .emoji-pick button.on{background:var(--glass-3);box-shadow:0 0 0 2px var(--accent)}
 
 /* Bulles flottantes */
@@ -606,6 +607,17 @@ html[data-idle] .wp-photo{will-change:auto}
 .dict-bar.live{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--ink)}
 .dict-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--danger);animation:dictPulse 1.5s ease-out infinite;box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 60%,transparent)}
 .dict-prog{position:absolute;left:0;bottom:0;height:2px;width:var(--p,0%);background:var(--accent);transition:width .3s}
+
+.emo-all{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;justify-content:center;color:var(--accent)}
+.pop.emo-full{width:336px;padding:8px}
+.emo-tabs{display:flex;gap:2px;padding-bottom:6px;border-bottom:1px solid var(--line)} .emo-tabs button{flex:1;height:32px;border-radius:9px;font-size:17px;transition:background .15s,transform .2s var(--spring);filter:grayscale(.5);opacity:.75} .emo-tabs button:hover{background:var(--glass-2);opacity:1;filter:none} .emo-tabs button.on{background:var(--glass-3);opacity:1;filter:none;transform:scale(1.08)}
+.emo-fam{padding:8px 4px 4px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.emo-grid.all{grid-template-columns:repeat(9,34px);max-height:272px}
+.dock-item .lockb{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:6px;display:grid;place-items:center;background:rgba(10,12,20,.82);color:var(--accent);box-shadow:0 0 0 1px var(--line)} .dock-item .lockb svg.ic{width:10px;height:10px} .dock-item .lockb.open{color:var(--ok)}
+.lock-art{width:64px;height:64px;margin:4px auto 14px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)} .lock-art svg.ic{width:28px;height:28px}
+.lock-err{min-height:18px;margin:8px 0 0;font-size:12.5px;color:var(--danger)}
+.modal.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 
 /* ---------- voyants et notifications ---------- */
 .row.unread::after{display:none}
