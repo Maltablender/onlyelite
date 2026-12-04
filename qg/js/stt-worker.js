@@ -1,17 +1,22 @@
 /* QG — dictée vocale : reconnaissance de la parole faite sur l'ordinateur lui-même (modèle Whisper).
    Rien n'est envoyé à un service en ligne : le modèle est téléchargé une fois, puis tout se passe ici, sur la carte graphique si possible. */
-/* bibliothèque officielle, version figée, chargée depuis son réseau de diffusion public */
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-
-env.allowLocalModels = false;
-env.backends.onnx.wasm.numThreads = 1;   /* pas de processus auxiliaires : inutiles ici, et impossibles à lancer sur ce type d'hébergement */
-env.backends.onnx.wasm.proxy = false;
+/* bibliothèque officielle, version figée, chargée à la demande depuis son réseau de diffusion public */
+const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+let pipeline = null;
+async function lib() {
+  if (pipeline) return; const m = await import(LIB);
+  m.env.allowLocalModels = false;
+  m.env.backends.onnx.wasm.numThreads = 1;   /* pas de processus auxiliaires : inutiles ici, et impossibles à lancer sur ce type d'hébergement */
+  m.env.backends.onnx.wasm.proxy = false;
+  pipeline = m.pipeline;
+}
 
 let asr = null, loading = null, busy = false, interim = null; const finals = [];
 
 async function load() {
   if (asr) return; if (loading) return loading;
   loading = (async () => {
+    await lib();
     let gpu = false; try { gpu = !!(self.navigator.gpu && await self.navigator.gpu.requestAdapter()); } catch (_) { gpu = false; }
     /* du plus précis au plus léger : on prend le premier qui démarre sur cette machine */
     const tries = gpu
