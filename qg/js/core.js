@@ -210,8 +210,28 @@ function drawLightbox(dir) {
   const nav = (d, on, label, path) => `<button class="lb-nav ${d < 0 ? 'prev' : 'next'}" data-lb="${d}" ${on ? '' : 'disabled'} aria-label="${label}"><svg viewBox="0 0 24 24" class="ic"><path d="${path}"/></svg></button>`;
   lb.innerHTML = `${n > 1 ? nav(-1, i > 0, 'Photo précédente', 'M15 5l-7 7 7 7') + nav(1, i < n - 1, 'Photo suivante', 'M9 5l7 7-7 7') : ''}
     <img class="${dir > 0 ? 'from-r' : dir < 0 ? 'from-l' : ''}" src="${src}" alt="">
-    <div class="lb-foot">${n > 1 ? `<span class="lb-count">${i + 1} / ${n}</span>` : ''}<a class="btn" href="${src}" target="_blank" rel="noopener" download>${icon('down')}Ouvrir l'original</a></div>`;
+    <div class="lb-foot">${n > 1 ? `<span class="lb-count">${i + 1} / ${n}</span>` : ''}<button class="btn" data-lbact="copy">${icon('copy')}Copier</button><button class="btn" data-lbact="save">${icon('down')}Enregistrer sous</button></div>`;
   lb.hidden = false; [i - 1, i + 1].forEach((j) => { if (LB.list[j]) new Image().src = LB.list[j]; });
+}
+/* ---------- copier une image, ou l'enregistrer où l'on veut ---------- */
+async function imageBlob(url) { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw new Error('image'); return r.blob(); }
+async function copyImage(url) {
+  try {
+    const src = await imageBlob(url), bmp = await createImageBitmap(src), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+    const png = await new Promise((r) => cv.toBlob(r, 'image/png'));   /* le presse-papiers de Windows attend du PNG */
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); Sound.play('pop'); toast('Image copiée');
+  } catch (_) { toast("Cette image ne peut pas être copiée. Essaie « Enregistrer sous ».", 'err'); }
+}
+async function saveImage(url, name) {
+  let blob; try { blob = await imageBlob(url); } catch (_) { return toast("Cette image ne peut pas être enregistrée d'ici.", 'err'); }
+  const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, ''), base = String(name || 'image').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'image', file = `${base}.${ext}`;
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: file, types: [{ description: 'Image', accept: { [blob.type || 'image/png']: ['.' + ext] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close(); Sound.play('success'); return toast('Image enregistrée');
+    } catch (err) { if (err && err.name === 'AbortError') return; /* sinon : téléchargement classique ci-dessous */ }
+  }
+  const u = URL.createObjectURL(blob), a = el(`<a href="${u}" download="${esc(file)}" hidden></a>`); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); toast('Image enregistrée dans tes téléchargements');
 }
 function stepLightbox(d) { const j = LB.i + d; if (j < 0 || j >= LB.list.length) return; LB.i = j; drawLightbox(d); Sound.play('tick'); }
 /* ---------- liens en navigation privée, salon par salon (réglage personnel, enregistré sur l'appareil) ---------- */

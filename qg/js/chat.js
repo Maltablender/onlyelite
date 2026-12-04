@@ -339,7 +339,7 @@ $('#main').addEventListener('click', async (e) => {
     onMessageChange({ eventType: 'DELETE', old: { id } }); Sound.play('off');
   }
 });
-$('#lightbox').addEventListener('click', (e) => { const n = e.target.closest('[data-lb]'); if (n) return stepLightbox(+n.dataset.lb); if (!e.target.closest('a')) $('#lightbox').hidden = true; });
+$('#lightbox').addEventListener('click', (e) => { const n = e.target.closest('[data-lb]'); if (n) return stepLightbox(+n.dataset.lb); const act = e.target.closest('[data-lbact]'); if (act) return act.dataset.lbact === 'copy' ? copyImage(LB.list[LB.i]) : saveImage(LB.list[LB.i], 'image'); if (!e.target.closest('a')) $('#lightbox').hidden = true; });
 
 /* glisser-déposer */
 let dragDepth = 0;

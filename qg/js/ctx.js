@@ -133,6 +133,8 @@ function ctxItems(t) {
       ['Réagir', 'smile', (pos) => { msg.classList.add('menu-open'); emojiPop(pos, (em) => toggleRx(m.id, em)); }],
       [m.pinned ? 'Retirer l\'épingle' : 'Épingler', 'pin', () => togglePin(m.id)],
       img && ['Ouvrir l\'image', 'screen', () => img.click()],
+      img && ['Copier l\'image', 'copy', () => copyImage(img.currentSrc || img.src)],
+      img && ['Enregistrer l\'image sous…', 'down', () => saveImage(img.currentSrc || img.src, img.alt || 'image')],
       m.content && ['Copier le texte', 'copy', () => copyText(m.content, 'Texte copié')],
       url && ['Copier le lien', 'copy', () => copyText(url, 'Lien copié')],
       mine && m.content && ['Modifier', 'edit', () => startEdit(m.id)],
