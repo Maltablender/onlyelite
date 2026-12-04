@@ -16,7 +16,6 @@
     eye.innerHTML = icon(show ? 'eyeOff' : 'eye'); eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
     Sound.play('tick'); p.focus();
   });
-  if (!window.QG_APP && /Windows/i.test(navigator.userAgent)) $('#authDl').hidden = false;
   $('#authTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode; Sound.play('tick'); paintAuth(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); Sound.unlock();

@@ -364,3 +364,23 @@ window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefa
   if (ev === 'loadedmetadata' && t.tagName === 'VIDEO' && t.videoWidth && t.videoHeight) t.style.aspectRatio = t.videoWidth + ' / ' + t.videoHeight;
   if (S.pinned && !f.classList.contains('gliding')) f.scrollTop = f.scrollHeight;
 }, true));
+
+/* Écrire sans cliquer : dès qu'on tape au clavier dans un salon ou une conversation, le texte va dans la zone d'écriture.
+   Entrée envoie aussi le message quand la zone n'a pas le curseur. Rien ne bouge si une fenêtre, un menu ou un autre champ est ouvert. */
+document.addEventListener('keydown', (e) => {
+  const ta = $('#composerInput'); if (!ta || ta.disabled || e.defaultPrevented || e.isComposing) return;
+  const a = document.activeElement;
+  if (a === ta) return;
+  if (a && a !== document.body && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (document.querySelector('.modal-wrap, .modal, #lightbox:not([hidden]), #popHost .pop:not(.hover-card)')) return;
+  if (typeof MuteKey !== 'undefined' && MuteKey.capturing) return;
+  const paste = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'v';
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+    if (a && a !== document.body && /^(BUTTON|A|SUMMARY)$/.test(a.tagName)) return;
+    if (ta.value.trim() || S.pending.length) { e.preventDefault(); sendMessage(); }
+    return;
+  }
+  if (!paste && (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1)) return;
+  if (e.key === ' ' && a && a !== document.body && /^(BUTTON|A|SUMMARY)$/.test(a.tagName)) return;
+  ta.focus({ preventScroll: true }); const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (_) { /* champ non sélectionnable */ }
+});
