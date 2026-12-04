@@ -173,6 +173,8 @@ const Sound = (() => {
 
 /* ---------- toasts, fenêtres, bulles ---------- */
 function toast(msg, kind = '') {
+  /* le même message n'est jamais empilé plusieurs fois */
+  if ([...$('#toasts').children].some((x) => !x.classList.contains('out') && x.textContent === String(msg))) return;
   const t = el(`<div class="toast ${kind}">${esc(msg)}</div>`); $('#toasts').append(t);
   if (kind === 'err') Sound.play('error');
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, kind === 'err' ? 4200 : 2600);
