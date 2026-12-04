@@ -292,6 +292,8 @@ audio.att-aud{width:min(360px,100%);height:40px;margin-top:2px}
 .friends h3{font-family:var(--display);font-size:28px;font-weight:650;letter-spacing:-.03em;margin-bottom:4px}
 .friends .lead{color:var(--ink-2);margin-bottom:20px}
 .add-friend{display:flex;gap:8px;max-width:520px;margin-bottom:26px}
+.add-friend input{flex:1;min-width:0} .add-friend .btn{flex:none;height:42px;padding:0 22px;font-size:13.5px;letter-spacing:.01em;white-space:nowrap;border-radius:13px}
+.btn{white-space:nowrap}
 .fr-list{display:grid;gap:8px;max-width:720px}
 .fr{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:var(--r-card);background:var(--glass-2);border:1px solid var(--line);transition:transform .25s var(--spring),background .2s;animation:rowIn .4s var(--spring) both}
 .fr:hover{background:var(--glass-3);transform:translateX(3px)}

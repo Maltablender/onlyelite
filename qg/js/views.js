@@ -288,7 +288,7 @@ function friendsView() {
   const others = [...S.profiles.values()].filter((p) => p.id !== uid() && !S.friendships.some((f) => [f.requester, f.addressee].includes(p.id)));
   return `<div class="view"><div class="friends">
     <h3>Amis</h3><p class="lead">Ajoute ton ami avec son pseudo, puis écrivez-vous ou appelez-vous.</p>
-    <form class="add-friend" id="addFriendForm"><input id="addFriendInput" placeholder="Son pseudo" autocapitalize="none" spellcheck="false" maxlength="20"><button class="btn primary">Envoyer la demande</button></form>
+    <form class="add-friend" id="addFriendForm"><input id="addFriendInput" placeholder="Son pseudo" autocapitalize="none" spellcheck="false" maxlength="20"><button class="btn primary" type="submit">Envoyer</button></form>
     ${others.length ? `<div class="sect">Déjà au QG</div><div class="fr-list">${others.map((p) => `<div class="fr">${avatar(p, 42, true)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>@${esc(p.username)}</span></div><button class="btn sm primary" data-add="${esc(p.username)}">Ajouter</button></div>`).join('')}</div>` : ''}
     ${inc.length ? `<div class="sect">Demandes reçues</div><div class="fr-list">${inc.map((f) => { const p = prof(f.requester); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>veut t'ajouter en ami</span></div><button class="btn sm primary" data-yes="${f.id}">Accepter</button><button class="btn sm" data-no="${f.id}">Refuser</button></div>`; }).join('')}</div>` : ''}
     ${out.length ? `<div class="sect">Demandes envoyées</div><div class="fr-list">${out.map((f) => { const p = prof(f.addressee); return `<div class="fr">${avatar(p, 42)}<div class="fr-id"><b>${esc(p.display_name)}</b><span>en attente de sa réponse</span></div><button class="btn sm" data-no="${f.id}">Annuler</button></div>`; }).join('')}</div>` : ''}
@@ -299,7 +299,9 @@ function friendsView() {
   </div></div>`;
 }
 function bindFriends(root) {
-  root.querySelector('#addFriendForm').onsubmit = (e) => { e.preventDefault(); const i = $('#addFriendInput'); addFriend(i.value); i.value = ''; };
+  const sendFriend = () => { const i = $('#addFriendInput'); if (!i.value.trim()) return i.focus(); addFriend(i.value); i.value = ''; };
+  root.querySelector('#addFriendForm').onsubmit = (e) => { e.preventDefault(); sendFriend(); };
+  root.querySelector('#addFriendInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendFriend(); } };
   root.onclick = async (e) => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
     if (d.add) addFriend(d.add); if (d.yes) answerFriend(d.yes, true); if (d.no) answerFriend(d.no, false);
