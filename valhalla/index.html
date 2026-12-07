@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1796637626";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1796651435";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -884,6 +884,14 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 .bud-m { grid-column: 1 / -1; grid-row: 2; font: 500 12.5px/1.45 var(--f-b); color: var(--ash); }
 .bud-s { display: flex; align-items: center; gap: 8px; }
 .bud-s b { min-width: 58px; text-align: center; font: 700 17px/1 var(--f-d, inherit); }
+.shotrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; width: 100%; margin-top: 10px; padding: 8px 12px 8px 8px; border-radius: 16px; background: linear-gradient(90deg, rgba(242,178,26,.14), rgba(242,178,26,.04)); border: 1px solid rgba(242,178,26,.25); text-align: left; }
+.shotrow svg:first-child { width: 44px; height: 44px; }
+.shotrow b { display: block; font: 700 14px/1.2 var(--f-b); color: #f6c84a; }
+.shotrow i { display: block; margin-top: 2px; font: 500 12.5px/1.3 var(--f-b); font-style: normal; color: var(--ash); }
+.shotrow > svg:last-child { width: 18px; height: 18px; opacity: .6; }
+.pot-all { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pot-c { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 12px; background: rgba(255,255,255,.035); text-align: left; font: 600 12.5px/1.25 var(--f-b); }
+.pot-c svg { width: 38px; height: 38px; flex: none; }
 
 </style>
 </head>
@@ -1490,6 +1498,17 @@ const RECIPES = {
       ['sert', 0, '2 cuillères dans un grand mug d’eau chaude (pas bouillante, autour de 60 °C). Le bocal se garde 2 semaines au frigo.']
     ]
   },
+  po3: {
+    n: 'Shots pomme, gingembre & citron', slot: 'pot', min: 15, v: 'verre', pl: ['verre:#c9d65a'], q: 'shot pomme gingembre citron maison',
+    ing: [['pomme', 450], ['gingembre', 80], ['citron', 120], ['curcuma', 1], ['poivre', 0]],
+    steps: [
+      ['coupe', 0, 'Lave {pomme} et coupe-les en quartiers avec la peau, sans le trognon. Lave {gingembre} de gingembre (pas besoin de l’éplucher) et coupe-le en fines rondelles. Presse {citron}.'],
+      ['mixe', 2, 'Blender : pommes, gingembre, jus de citron, {curcuma} de curcuma, une pincée de poivre et 150 ml d’eau froide. Mixe 1 à 2 minutes : plus de morceaux.'],
+      ['repos', 0, 'Filtre dans une passoire fine (ou un torchon propre) en pressant bien avec une cuillère. Garde le jus, jette la pulpe.'],
+      ['sert', 0, 'Dans une bouteille en verre bien propre, au frigo : 4 jours maximum. Un shot de 50 ml le matin à jeun. Secoue avant : le gingembre tombe au fond.']
+    ],
+    tip: 'La pomme adoucit le piquant du gingembre : c’est le plus facile à boire si les shots te brûlent la gorge.'
+  },
   po4: {
     n: 'Oignons confits', slot: 'pot', min: 50, v: 'bol', pl: ['oignon'], q: 'oignons confits maison',
     ing: [['oignon', 600], ['huileO', 30], ['miel', 30], ['vinaigre', 2], ['herbes', 1], ['sel', 0]],
@@ -1609,7 +1628,7 @@ const POOLS = {
   ete: ['e1', 'f1', 'e2', 'e5', 'e3', 'f2', 'e6', 'e4', 'd10', 'e7', 'd3', 'd5']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
-const POTS = { imm: ['po1', 'po2'], conf: ['po4', 'po5', 'po7'] };
+const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'] };
 
 /* ============================================================
    COMBINAISONS (bases de naturopathie) et CHARGE ACIDE.
@@ -3933,6 +3952,7 @@ const ART = (function () {
     betterave: () => pa('M12 6C17 6 19.600 9.600 19.600 13.400C19.600 17.600 16.200 20.400 12 20.400C7.800 20.400 4.400 17.600 4.400 13.400C4.400 9.600 7 6 12 6Z', '#7a1f3d') + el(9, 11, 2.200, 3, '#a8345a', -25, .7) + pa('M11 6.200Q9 2.600 7 2.800Q8.400 5 11 6.200ZM13 6.200Q15.400 2.400 17.600 3Q15.800 5.200 13 6.200Z', '#4f8f3f') + ln('M12 20.400l.4 2', '#5a1a2e', .9),
     dattes: () => many([[8.500, 12, -30], [15.500, 12.500, 25]], p => el(p[0], p[1], 3.600, 6.400, '#6b3a1e', p[2]) + el(p[0] - 1, p[1] - 2, 1, 2.600, '#9a5a2e', p[2], .8) + ln('M' + (p[0] - 1.600) + ' ' + (p[1] + 1) + 'q1.600 1 3.200 0', '#4a2410', .6, .8)),
     sarrasin: () => pa(MOUND, '#9a8a7a') + many([[8, 15], [11, 12], [14, 15], [16, 13], [12.500, 17]], p => pa('M' + p[0] + ' ' + (p[1] - 1) + 'l1 1.600h-2z', '#5a4a3a')),
+    gingembre: () => pa('M3 13.500C3 11 5 10 7 10.600C7.600 8 10 7 11.600 8.600C12.600 6 15.600 5.600 16.800 7.800C18.800 7 21 8.600 20.600 11C20.400 12.600 19 13.400 17.600 13.200C17.400 15.600 15.200 16.800 13.400 15.800C12.400 18 9.600 18.400 8.400 16.600C6.600 17.600 4.200 16.800 3.600 15C3.200 14.600 3 14 3 13.500Z', '#d9b56b') + ln('M6 13l2 .6M10.500 11.400l1.600.8M14.600 10.600l1.400 1M9.500 15l1.200-.4', '#a8823e', .8, .8) + el(9, 11.600, 2, 1, '#f0d494', -20, .7) + ci(19.200, 9.400, 1.100, '#c9a050'),
     fenouil: () => pa('M6 14C6 9 9 7.500 12 7.500C15 7.500 18 9 18 14C18 18.500 15.500 20.500 12 20.500C8.500 20.500 6 18.500 6 14Z', '#e6f0c8') + ln('M9.500 10L8 3M12 9V2.500M14.500 10L16 3', '#7fb069', 1.600) + many([[7, 3], [12, 2.500], [17, 3]], p => ci(p[0], p[1], 1.300, '#9cc46a')) + ln('M9 12q3 4 1 8M15 12q-3 4-1 8', '#c9dca0', .9, .8),
     asperge: () => many([[8, -10], [12, 0], [16, 10]], p => '<g transform="rotate(' + p[1] + ' 12 20)">' + rc(p[0] - 1.300, 5, 2.600, 16, 1.300, '#5c9e4a') + pa('M' + (p[0] - 1.600) + ' 6.500Q' + p[0] + ' 1.500 ' + (p[0] + 1.600) + ' 6.500Z', '#3f7d36') + ln('M' + (p[0] - 1) + ' 10l2 1M' + (p[0] - 1) + ' 14l2 1', '#3f7d36', .6) + '</g>')
   };
@@ -4852,11 +4872,16 @@ const ART = (function () {
     return '<div class="sec"><h2>Journée cuisine</h2><span>' + days.length + ' plat' + (days.length > 1 ? 's' : '') + ' d’avance</span></div><section class="card cook"><p class="small">Aujourd’hui, en plus du repas du soir, cuisine ces plats. Laisse-les refroidir 1 heure maximum, puis boîtes en verre fermées au frigo : 3 jours maximum. Au-delà, congèle.</p>' + items + '</section>';
   }
   function potsCard(d) {
-    const ids = E.potsOf(d), b = S.set.batch;
+    const ids = E.potsOf(d), b = S.set.batch, k = E.dkey(d);
     if (!ids.length) return '';
-    return '<div class="sec"><h2>Pots de la semaine</h2><span>' + (b ? 'à faire le ' + JOURS[b.d] : 'à faire le dimanche') + '</span></div><section class="card cook">' +
-      ids.map((id, i) => '<button class="ck-i" data-a="recipe" data-d="' + E.dkey(d) + '" data-s="pot' + (i + 1) + '">' + ART.dish(id) + '<span><b>' + esc(RECIPES[id].n) + '</b><i>' + (i ? 'à ajouter aux plats toute la semaine' : 'pour l’immunité, chaque matin') + '</i></span></button>').join('') + '</section>';
+    const all = POTS.imm.concat(POTS.conf).filter(id => ids.indexOf(id) < 0 && E.allowed(id));
+    return '<div class="sec" id="pots"><h2>Shots & pots</h2><span>' + (b ? 'à faire le ' + JOURS[b.d] : 'à faire le dimanche') + '</span></div><section class="card cook">' +
+      '<p class="small">Cette semaine. Touche un pot pour voir les ingrédients et toute la préparation.</p>' +
+      ids.map((id, i) => '<button class="ck-i" data-a="recipe" data-d="' + k + '" data-s="pot' + (i + 1) + '" data-r="' + id + '">' + ART.dish(id) + '<span><b>' + esc(RECIPES[id].n) + '</b><i>' + (i ? 'à ajouter aux plats toute la semaine' : id === 'po2' ? '2 cuillères dans de l’eau chaude' : '50 ml le matin, à jeun') + ' · ' + RECIPES[id].min + ' min</i></span></button>').join('') +
+      '<p class="ed-gt" style="margin-top:6px">Toutes les recettes</p><div class="pot-all">' +
+      all.map(id => '<button class="pot-c" data-a="recipe" data-d="' + k + '" data-s="pot1" data-r="' + id + '">' + ART.dish(id) + '<span>' + esc(RECIPES[id].n) + '</span></button>').join('') + '</div></section>';
   }
+
   function colorCard(d) {
     const have = dayColors(d), miss = Object.keys(COLORS).filter(c => have.indexOf(c) < 0);
     return '<section class="card ccard">' + colorDots(have, 1) + '<div><b>' + have.length + ' couleurs sur 5 aujourd’hui</b><span>' +
@@ -4951,6 +4976,7 @@ const ART = (function () {
       '<p class="small">' + cap(fmtLong(sel)) + '. Objectif du jour : ' + int(tg.kcal) + ' kcal et au moins ' + int(tg.p) + ' g de protéines.</p>' +
       colorCard(sel) +
       '<section class="meals" style="margin-top:14px">' + E.dayPlan(sel).map(s => mealRow(s, k)).join('') + '</section>' +
+      (function () { const sh = E.potsOf(sel)[0]; return sh ? '<button class="shotrow" data-a="recipe" data-d="' + k + '" data-s="pot1" data-r="' + sh + '">' + ART.dish(sh) + '<span><b>' + (sh === 'po2' ? 'Boisson du matin' : 'Shot du matin') + '</b><i>' + esc(RECIPES[sh].n) + (sh === 'po2' ? ' · 2 cuillères dans un mug d’eau chaude' : ' · 50 ml à jeun') + '</i></span>' + ICON.right + '</button>' : ''; })() +
       cookCard(sel) + potsCard(sel) +
       '<div class="sec"><h2>De saison</h2><span>' + ICON['s_' + sk] + se.n + '</span></div><p class="small" style="margin:-4px 0 12px">Du ' + se.dates.replace('→', 'au') + '. Les menus changent tout seuls à chaque saison.</p><div class="srow">' + se.prod.map(x => '<span class="sp-t"><i>' + (PROD_GL[x] ? ART.glyph(PROD_GL[x]) : '') + '</i>' + x + '</span>').join('') + '</div>' +
       '<div class="note">' + ICON.check + '<span>' + ((S.set.al || []).length || (S.set.ex || []).length ? '<b>Menus faits pour toi.</b> Sans ' + listFr((S.set.al || []).map(a => ALLERGIES[a].n.toLowerCase()).concat((S.set.ex || []).map(x => PRODUCTS[x].n.toLowerCase()))) + '. Ça se règle dans Suivi, Mon profil.' : '<b>Aucune allergie dans ton profil.</b> Tes menus mélangent viande, poisson et œufs. Une allergie ? Coche-la dans Suivi, Mon profil.') + '</span></div>';
@@ -5185,7 +5211,7 @@ const ART = (function () {
   const tempo = () => '<div class="tempo" aria-hidden="true" style="grid-template-columns:' + [RIG.UP, RIG.H1, RIG.DN, RIG.PERIOD - RIG.UP - RIG.H1 - RIG.DN].map(x => x + 'fr').join(' ') + '"><span>Effort ' + (RIG.UP / 1000).toLocaleString('fr-FR') + ' s</span><span></span><span>Retour ' + (RIG.DN / 1000).toLocaleString('fr-FR') + ' s</span><span></span><i style="animation-duration:' + RIG.PERIOD + 'ms;animation-delay:-' + Math.round(performance.now() % RIG.PERIOD) + 'ms"></i></div>';
 
   function shRecipe(p) {
-    const d = E.parseKey(p.d), info = E.slotInfo(d, p.s), r = RECIPES[info.id], sl = SLOTS.concat([['pot1', 'Pot de la semaine'], ['pot2', 'Pot de la semaine']]).find(x => x[0] === p.s);
+    const d = E.parseKey(p.d), info = p.r && RECIPES[p.r] ? { slot: p.s, id: p.r, por: 1, d: d, pot: 1 } : E.slotInfo(d, p.s), r = RECIPES[info.id], sl = SLOTS.concat([['pot1', 'Pot de la semaine'], ['pot2', 'Pot de la semaine']]).find(x => x[0] === p.s);
     const left = info.left && !p.full, por = info.left ? (p.full ? 1 : 2) : info.por, bd = info.left && !p.full ? info.d : d;
     const m = E.macros(info.id, por, bd), on = (day(p.d).m || {})[p.s], b = E.batch(info.id, por, bd);
     let h = bar0(sl[1] + ', ' + fmtLong(d)) + '<div class="sheet-scroll"><div class="sh-hero sc' + (left || COLD[info.id] ? '">' : ' hot">' + STEAM) + ART.scene(info.id) + '</div><h1 class="sh-title">' + esc(r.n) + '</h1>' +
@@ -5196,7 +5222,7 @@ const ART = (function () {
       (function () { const cs = colorsOf(b.map(it => it.pid)); return cs.length ? '<div class="chips" style="margin-top:10px">' + cs.map(c => '<span class="chip cchip" style="--c:' + COLORS[c].c + '"><i></i>' + COLORS[c].n + ' : ' + COLORS[c].w + '</span>').join('') + '</div>' : ''; })();
     if (left) h += '<div class="banner" style="margin-top:14px"><span><b>Déjà cuisiné hier soir.</b> Sors ta boîte du frigo : 3 minutes au micro-ondes, ou 5 minutes à la poêle avec un fond d’eau.</span><button class="btn btn-ghost btn-s" data-a="full">Pas de restes ? Recette pour 1 portion</button></div>';
     h += '<div class="row" style="margin-top:14px"><a class="btn btn-ghost btn-s" href="' + yt('recette ' + r.q) + '" target="_blank" rel="noopener">' + ICON.play + 'Vidéo de la recette</a><a class="btn btn-ghost btn-s" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.q) + '" target="_blank" rel="noopener">' + ICON.out + 'Marmiton</a></div>';
-    h += '<h2 class="h3">Ingrédients<span>' + (left ? 'ce que tu as cuisiné hier' : por === 2 ? 'pour 2 portions : ce soir et demain midi' : 'pour 1 portion') + '</span></h2><section class="card" style="padding:4px 14px">' +
+    h += '<h2 class="h3">Ingrédients<span>' + (left ? 'ce que tu as cuisiné hier' : por === 2 ? 'pour 2 portions : ce soir et demain midi' : info.pot ? 'pour le pot de la semaine' : 'pour 1 portion') + '</span></h2><section class="card" style="padding:4px 14px">' +
       b.map(function (it) {
         const pr = PRODUCTS[it.pid], q = E.qty(it.pid, it.g);
         return '<button class="ing" data-a="product" data-id="' + it.pid + '">' + ART.pack(it.pid) + '<span class="ing-n">' + esc(pr.n) + '</span><span class="ing-q">' + q.main + (q.hint ? '<small>' + q.hint + '</small>' : '') + '</span></button>';
@@ -5210,6 +5236,7 @@ const ART = (function () {
       }).join('') + '</ol>';
       if (r.tip) h += '<div class="note">' + ICON.check + '<span><b>Astuce.</b> ' + r.tip + '</span></div>';
     }
+    if (info.pot) return h + '</div>';
     return h + '</div><div class="sheet-cta"><button class="btn ' + (on ? 'btn-gold' : 'btn-ember') + ' btn-wide" data-a="eat" data-d="' + p.d + '" data-s="' + p.s + '">' + (on ? ICON.check + 'Repas validé' : 'J’ai mangé ce repas') + '</button></div>';
   }
 
@@ -5805,7 +5832,7 @@ const ART = (function () {
     edreset: function () { edSnap(); delete S.g.d[edTop().p.w]; edCommit('Séance d’origine remise.'); },
     edresetall: function () { edKeep(); const p = edTop().p; if (!p.cf) { p.cf = 1; renderTop(); return; } edSnap(); p.cf = 0; S.g.d = {}; edCommit('Semaine d’origine remise.'); },
     exo: el => openSheet('exo', { id: el.dataset.id, d: el.dataset.d }),
-    recipe: el => openSheet('recipe', { d: el.dataset.d, s: el.dataset.s }),
+    recipe: el => openSheet('recipe', { d: el.dataset.d, s: el.dataset.s, r: el.dataset.r }),
     product: el => openSheet('product', { id: el.dataset.id, fromList: tab === 'courses' && !sheets.length }),
     full: () => { sheets[sheets.length - 1].p.full = 1; renderTop(); },
     step: (el, e) => { if (!e.target.closest('.tchip')) el.classList.toggle('done'); },
