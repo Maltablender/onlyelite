@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1796515686";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1796637626";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -879,6 +879,11 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 .ck-i svg { width: 56px; height: 56px; }
 .ck-i b { display: block; font: 700 14.5px/1.25 var(--f-b); }
 .ck-i i { display: block; margin-top: 3px; font: 500 12.5px/1.3 var(--f-b); font-style: normal; color: var(--ash); }
+.bud { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
+.bud-t { font: 700 15px/1.3 var(--f-b); }
+.bud-m { grid-column: 1 / -1; grid-row: 2; font: 500 12.5px/1.45 var(--f-b); color: var(--ash); }
+.bud-s { display: flex; align-items: center; gap: 8px; }
+.bud-s b { min-width: 58px; text-align: center; font: 700 17px/1 var(--f-d, inherit); }
 
 </style>
 </head>
@@ -1012,6 +1017,7 @@ const PRODUCTS = {
   betterave: { n: 'Betteraves cuites', f: 'Rayon légumes frais, sous vide, 500 g (4 betteraves)', nc: 'Pas celles au vinaigre en bocal.', ray: 'fl', m: 'pack', sz: 500, px: 1.29, lb: ['paquet de 500 g', 'paquets de 500 g'], nut: [43, 1.6, 8, .1], vis: ['sachet', '#7a1f3d', '🟣'], cons: 'Frigo. Ouvertes : 3 jours.' },
   dattes: { n: 'Dattes Deglet Nour', f: 'Barquette ou sachet de 500 g, avec noyaux', ray: 'pd', m: 'pack', sz: 500, px: 3.29, lb: ['paquet de 500 g', 'paquets de 500 g'], nut: [282, 2.5, 64, .4], vis: ['barquette', '#8a5530', '🌴'], cons: 'Placard, 2 mois.' },
   sarrasin: { n: 'Farine de sarrasin', f: 'Paquet de 500 g (aussi appelée blé noir, sans gluten)', ray: 'pd', m: 'pack', sz: 500, px: 1.99, lb: ['paquet de 500 g', 'paquets de 500 g'], nut: [335, 12, 66, 2.5], vis: ['paquet', '#7a6a5a', '🌾'], cons: 'Placard, des mois.' },
+  hautcuisse: { n: 'Hauts de cuisse de poulet', w: 'hauts de cuisse de poulet', f: 'Sans peau ni os, barquette familiale au rayon volaille', nc: 'Pas les cuisses entières avec l’os.', ray: 'bv', m: 'kg', px: 7.9, nut: [150, 19, 0, 8], vis: ['barquette', '#e8a490', '🍗'], cons: 'Frigo 2 jours. Congèle le reste en portions.' },
   dinde: { n: 'Escalopes de dinde', f: 'Escalopes fines, nature, barquette familiale au rayon volaille', nc: 'Pas panées, pas marinées.', ray: 'bv', m: 'kg', px: 11.9, nut: [107, 24, 0, 1.2], vis: ['barquette', '#f3c1b0', '🍗'], cons: 'Frigo 2 jours. Congèle le reste en portions.' },
   jambon: { n: 'Jambon blanc', f: 'Jambon cuit supérieur, découenné, paquet de 4 tranches (160 g)', nc: 'Pas le jambon de volaille reconstitué.', ray: 'cr', m: 'pack', sz: 160, px: 2.39, lb: ['paquet de 4 tranches', 'paquets de 4 tranches'], pc: [40, 'tranche', 'tranches'], cnt: 1, nut: [115, 21, 1, 3], vis: ['sachet', '#f2a7a0', '🥓'], cons: 'Frigo. Ouvert : 2 jours.' },
   pdouce: { n: 'Patates douces', f: 'Au poids, chair orange, moyennes', ray: 'fl', m: 'kg', px: 2.99, pc: [300, 'patate douce', 'patates douces'], cnt: .5, nut: [86, 1.6, 20, .1], vis: ['vrac', '#d9773a', '🍠'], cons: 'Au sec, hors du frigo, 2 semaines.' },
@@ -1668,17 +1674,22 @@ const ENG = (function () {
   let BAN = {}, DIET = '';
   const banned = pid => !!BAN[pid];
   /* Le produit à acheter à la place de pid (lui-même s'il convient), ou null s'il n'y en a aucun */
+  /* Petit budget : le filet de poulet devient du haut de cuisse, bien moins cher */
+  const BSWAP = { poulet: ['hautcuisse', ['poulet']] };
+  let BUDSW = {};
   function resolve(pid) {
+    if (BUDSW[pid] && !banned(pid) && !banned(BSWAP[pid][0])) return BSWAP[pid][0];
     if (!banned(pid)) return pid;
     const s = SUBS[pid];
     if (s) for (let i = 0; i < s.to.length; i++) if (!banned(s.to[i])) return s.to[i];
     return null;
   }
   const okMemo = {};
+  let CUT = {}, BUD = null;          // recettes écartées pour tenir le budget courses
   function allowed(rid) {
     if (rid in okMemo) return okMemo[rid];
     const r = RECIPES[rid];
-    return (okMemo[rid] = !!r && r.ing.every(it => it[0] === 'FRUIT' || resolve(it[0]) !== null));
+    return (okMemo[rid] = !!r && !CUT[rid] && r.ing.every(it => it[0] === 'FRUIT' || resolve(it[0]) !== null));
   }
   function setDiet(al, ex) {
     const b = {};
@@ -1688,6 +1699,41 @@ const ENG = (function () {
     if (sig === DIET) return;
     DIET = sig; BAN = b; memo.clear(); Object.keys(okMemo).forEach(k => delete okMemo[k]);
   }
+
+  /* ---------- budget courses : on écarte les recettes les plus chères pour l'énergie qu'elles apportent ---------- */
+  const unitCost = (pid, g) => { const P = PRODUCTS[pid]; if (!P || !P.px || !g) return 0; return P.m === 'kg' ? g / 1000 * P.px : P.sz ? g / P.sz * P.px : 0; };
+  function recipeKcal(rid) { return RECIPES[rid].ing.reduce((t, it) => { const P = PRODUCTS[resolve(it[0]) || it[0]]; return t + (it[0] === 'FRUIT' ? 60 : P && P.nut && !P.u ? P.nut[0] * it[1] / 100 : 0); }, 0); }
+  function recipeCost(rid) { return RECIPES[rid].ing.reduce((t, it) => t + (it[0] === 'FRUIT' ? .35 : unitCost(resolve(it[0]) || it[0], it[1])), 0); }
+  function weekConso(start) {
+    // ce que tu paies en caisse cette semaine (paquets entiers), sans les fonds de placard (huile, épices, miel…)
+    return buildList(start, addDays(start, 6)).reduce((t, it) => t + (it.ray === 'pl' ? 0 : it.cost), 0);
+  }
+  function clearOk() { memo.clear(); Object.keys(okMemo).forEach(k => delete okMemo[k]); }
+  function setBudget(B, ref) {
+    CUT = {}; BUDSW = {}; clearOk();
+    const start = monday(ref || today()), base = weekConso(start);
+    BUD = { b: +B || 0, base: base, cost: base, cut: [], sw: [] };
+    if (!(B > 0) || base <= B) return BUD;
+    Object.keys(BSWAP).forEach(k => { BUDSW[k] = 1; }); clearOk();
+    BUD.sw = Object.keys(BSWAP);
+    const MIN = { plat: 6, matin: 3, collation: 3 }, season = weekSeason(start);
+    const score = r => recipeCost(r) / Math.max(150, recipeKcal(r));         // € pour 1 000 kcal, en gros
+    let cost = weekConso(start);
+    for (let guard = 0; cost > B && guard < 40; guard++) {
+      const cand = Object.keys(RECIPES).filter(r => {
+        const sl = RECIPES[r].slot;
+        if (!MIN[sl] || !allowed(r)) return false;
+        if (sl === 'plat') return POOLS[season].indexOf(r) >= 0 && POOLS[season].filter(allowed).length > MIN.plat;
+        return ofSlot(sl).length > MIN[sl];
+      }).sort((a, b) => score(b) - score(a));
+      if (!cand.length) break;
+      CUT[cand[0]] = 1; clearOk();
+      cost = weekConso(start);
+    }
+    BUD.cost = cost; BUD.cut = Object.keys(CUT);
+    return BUD;
+  }
+  const budgetInfo = () => BUD;
   /* Les recettes d'un moment de la journée que la personne peut manger */
   const ofSlot = sl => Object.keys(RECIPES).filter(r => RECIPES[r].slot === sl && allowed(r));
   /* Prend la recette prévue ; si elle ne convient pas, la suivante qui convient dans la même liste */
@@ -1813,7 +1859,7 @@ const ENG = (function () {
     const fr = fruitFor(d)[0];
     /* « {lait} de lait » devient « 200 ml de boisson au soja » quand le lait est remplacé */
     RECIPES[rid].ing.forEach(function (it) {
-      const s = SUBS[it[0]], r = s && resolve(it[0]);
+      const s = BUDSW[it[0]] ? { w: BSWAP[it[0]][1] } : SUBS[it[0]], r = s && resolve(it[0]);
       if (!r || r === it[0]) return;
       const w = PRODUCTS[r].w || PRODUCTS[r].n.toLowerCase();
       txt = txt.replace(new RegExp('\\{' + it[0] + '\\}( d(?:e |’))(' + s.w.join('|') + ')', 'g'), function (_, de) { return '{' + it[0] + '}' + (/^[aeiouyéèêàâîôûœh]/i.test(w) ? ' d’' : ' de ') + w; });
@@ -1874,7 +1920,7 @@ const ENG = (function () {
   return {
     DAY, NB, dkey, parseKey, addDays, strip, dow, monday, weekIdx, now, today, season, weekSeason,
     setNow: f => { nowFn = f; }, setK, getK: () => K, setDiet, allowed, resolve, banned, ofSlot,
-    fruitFor, dinnerId, slotInfo, setBatch, prepDay, prepFor, potsOf, dayPlan, batch, macros, slotMacros, dayTotals,
+    fruitFor, dinnerId, slotInfo, setBudget, budgetInfo, recipeCost, setBatch, prepDay, prepFor, potsOf, dayPlan, batch, macros, slotMacros, dayTotals,
     frac, num, gLabel, mlLabel, qty, stepText, buildList, listSpec, defaultListMode
   };
 })();
@@ -3891,7 +3937,7 @@ const ART = (function () {
     asperge: () => many([[8, -10], [12, 0], [16, 10]], p => '<g transform="rotate(' + p[1] + ' 12 20)">' + rc(p[0] - 1.300, 5, 2.600, 16, 1.300, '#5c9e4a') + pa('M' + (p[0] - 1.600) + ' 6.500Q' + p[0] + ' 1.500 ' + (p[0] + 1.600) + ' 6.500Z', '#3f7d36') + ln('M' + (p[0] - 1) + ' 10l2 1M' + (p[0] - 1) + ' 14l2 1', '#3f7d36', .6) + '</g>')
   };
   const G = (name, x, y, s, rot) => '<g transform="translate(' + f(x) + ' ' + f(y) + ')' + (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + s + ') translate(-12 -12)">' + (GL[name] || GL.pomme)() + '</g>';
-  const GLYPH_OF = { emmental: 'rape', bAvoine: 'avoine', bSoja: 'lait', ySoja: 'fb', cSoja: 'creme', bRiz: 'lait', laitSL: 'lait', fbSL: 'fb', cremeSL: 'creme' };                     // l'emmental se vend râpé
+  const GLYPH_OF = { emmental: 'rape', hautcuisse: 'poulet', bAvoine: 'avoine', bSoja: 'lait', ySoja: 'fb', cSoja: 'creme', bRiz: 'lait', laitSL: 'lait', fbSL: 'fb', cremeSL: 'creme' };                     // l'emmental se vend râpé
   const gname = pid => GLYPH_OF[pid] || (GL[pid] ? pid : 'pomme');
 
   /* ================= EMBALLAGES (case 64 × 64) ================= */
@@ -4651,7 +4697,7 @@ const ART = (function () {
   /* Portions : 3 500 kcal par jour pour tout le monde, plus ou moins le réglage du Suivi */
   const kNow = () => clamp(1 + (S.set.kadj || 0) / 3500, .6, 1.4);
   /* Ce que mange cette personne : ses allergies, ses aliments à éviter, ses portions */
-  function applyProfile() { E.setDiet(S.set.al || [], S.set.ex || []); E.setBatch(S.set.batch); E.setK(kNow()); }
+  function applyProfile() { E.setDiet(S.set.al || [], S.set.ex || []); E.setBatch(S.set.batch); E.setK(kNow()); E.setBudget(S.set.budget || 70); }
   const r5 = (n, s) => Math.round(n / s) * s;
   const targets = () => { const k = E.getK(); return { kcal: r5(3500 * k, 50), p: r5(170 * k, 5), g: r5(390 * k, 5), l: r5(130 * k, 5) }; };
   const day = (k, mk) => { let o = S.j[k]; if (!o && mk) o = S.j[k] = {}; return o || {}; };
@@ -4919,11 +4965,14 @@ const ART = (function () {
       '<button class="chk' + (it.st === 2 ? ' is-home' : '') + '" data-a="check" data-id="' + it.pid + '" aria-pressed="' + (it.st ? 'true' : 'false') + '" aria-label="' + (pl ? 'Je l’ai dans le placard : ' : 'Dans le panier : ') + esc(p.n) + '">' + (it.st === 2 ? ICON.home : ICON.check) + '</button></article>';
   }
   function ticketHTML(L) {
-    const bud = S.set.budget || 70, over = L.conso > bud;
+    const bud = S.set.budget || 70, over = L.ticket > bud + .5;
     return '<section class="card ticket"><div class="ticket-top"><div><p class="eyebrow">Reste à payer</p><p class="big"><span data-ak="pay" data-count data-av="' + Math.round(Math.max(0, L.ticket - L.paid)) + '">' + int(Math.max(0, L.ticket - L.paid)) + '</span><small>€</small></p></div>' +
       '<div class="ticket-r"><b>' + L.got + ' / ' + L.n + '</b>dans le panier</div></div>' +
-      '<div><div class="bar-h">Ce que tu manges vraiment cette semaine<span><b>' + int(L.conso) + '</b> / ' + int(bud) + NB + '€</span></div><div class="bar"><i class="' + (over ? 'b-over' : 'b-g') + '"' + grow('bud', clamp(L.conso / bud * 100, 0, 100).toFixed(1)) + '></i></div></div>' +
-      '<p class="small">Le ticket de caisse dépasse ce montant quand tu ouvres des paquets neufs : riz, flocons ou surgelés durent plusieurs semaines. Touche un produit pour voir exactement lequel prendre, ou dire que tu l’as déjà.</p></section>';
+      '<div><div class="bar-h">Le ticket de la semaine face à ton budget<span><b>' + int(L.ticket) + '</b> / ' + int(bud) + NB + '€</span></div><div class="bar"><i class="' + (over ? 'b-over' : 'b-g') + '"' + grow('bud', clamp(L.ticket / bud * 100, 0, 100).toFixed(1)) + '></i></div></div>' +
+      (function () { const B = E.budgetInfo();
+        return '<div class="bud"><b class="bud-t">Ton budget</b><span class="bud-m">' + (!B || !B.sw.length ? 'Tes repas tiennent dans ce prix.' : (B.cost > bud + .5 ? 'Au plus bas, tes repas coûtent environ ' + int(B.cost) + NB + '€ cette semaine sans perdre de calories ni de protéines. Déjà appliqué : ' : 'Repas ajustés pour tenir ce prix : ') + 'hauts de cuisse au lieu des filets de poulet' + (B.cut.length ? ', et ' + B.cut.length + ' recette' + (B.cut.length > 1 ? 's' : '') + ' trop chère' + (B.cut.length > 1 ? 's' : '') + ' retirée' + (B.cut.length > 1 ? 's' : '') : '') + '.') + '</span>' +
+          '<div class="bud-s"><button class="iconbtn" data-a="bud" data-v="-5" aria-label="Baisser le budget de 5 €">' + ICON.minus + '</button><b>' + int(bud) + NB + '€</b><button class="iconbtn" data-a="bud" data-v="5" aria-label="Monter le budget de 5 €">' + ICON.plus + '</button></div></div>'; })() +
+      '<p class="small">Change ton budget avec − et + : tes repas, tes portions et ta liste se recalculent tout seuls. Les fonds de placard (huile, épices…) ne comptent pas, et les gros paquets (riz, flocons, surgelés) font plusieurs semaines. Coche « je l’ai déjà » sur un produit pour le retirer du ticket.</p></section>';
   }
   const plCount = L => L.plgot + ' / ' + L.pln + (L.plc ? ' · ' + eur0(L.plc) : '');
   /* Cocher un produit en magasin doit répondre tout de suite : on ne redessine que la ligne, le ticket et les compteurs */
@@ -5650,6 +5699,7 @@ const ART = (function () {
       touch('reglages'); closeSheet(); render(true); toast('Profil enregistré. Tes repas sont faits pour toi.');
     },
     pfal: function (el) { pfName(); const v = el.dataset.v, l = (S.set.al || []).slice(), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else if (ALLERGIES[v]) l.push(v); S.set.al = l; touch('reglages'); applyProfile(); rerender(); tap(); },
+    bud: function (el) { S.set.budget = clamp((S.set.budget || 70) + +el.dataset.v, 20, 400); touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbd: function (el) { pfName(); const v = +el.dataset.v; S.set.batch = v < 0 ? null : { d: v, n: (S.set.batch && S.set.batch.n) || 2 }; touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbn: function (el) { pfName(); if (S.set.batch) S.set.batch.n = clamp(+el.dataset.v, 1, 3); touch('reglages'); applyProfile(); rerender(); tap(); },
     pfex: function (el) { pfName(); const v = el.dataset.v, l = (S.set.ex || []).slice(), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else if (PRODUCTS[v]) l.push(v); S.set.ex = l.slice(0, 40); touch('reglages'); applyProfile(); rerender(); tap(); },
