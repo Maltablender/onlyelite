@@ -697,3 +697,22 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
 @media (max-width:860px){.feed{overflow-x:hidden}}
 
 @media (pointer:coarse){#side [data-chan],#dock [data-server]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+
+/* ---------- sous-catégories de salon ---------- */
+.side-list .subs{display:flex;flex-direction:column;gap:1px;margin:1px 0 4px}
+.side-list .row.sub{min-height:30px;padding:3px 10px 3px 30px;font-size:13px;gap:7px;color:var(--ink-3)}
+.side-list .row.sub .emo{font-size:13px;width:16px;opacity:.85}
+.side-list .row.sub:hover,.side-list .row.sub.on,.side-list .row.sub.unread{color:var(--ink)}
+.side-list .row.sub .branch{position:absolute;left:19px;top:-3px;width:8px;height:calc(50% + 3px);border-left:1.5px solid var(--line-2,rgba(255,255,255,.16));border-bottom:1.5px solid var(--line-2,rgba(255,255,255,.16));border-bottom-left-radius:7px;pointer-events:none}
+.side-list .subs .row.sub:not(:last-child) .branch::after{content:"";position:absolute;left:-1.5px;top:100%;height:calc(100% + 8px);border-left:1.5px solid var(--line-2,rgba(255,255,255,.16))}
+.side-list .subs .row.sub:not(:last-child) .branch{overflow:visible}
+.side-list .subs .row.sub{animation:subIn .32s var(--spring) both}
+.side-list .subs .row.sub:nth-child(2){animation-delay:30ms}.side-list .subs .row.sub:nth-child(3){animation-delay:60ms}.side-list .subs .row.sub:nth-child(n+4){animation-delay:90ms}
+@keyframes subIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.side-list .row .subs-n{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:650;color:var(--ink-3);background:rgba(255,255,255,.06);transition:opacity .2s}
+.side-list .row.has-subs.open .subs-n{opacity:0}
+.side-list .row .subs-n+.pip{margin-left:6px}
+#side.hide-subs .subs{display:none}
+.main-head .crumb{font-weight:600;color:var(--ink-3);cursor:pointer;white-space:nowrap;transition:color .15s}
+.main-head .crumb:hover{color:var(--ink)} .main-head .crumb-sep{color:var(--ink-3);opacity:.6;margin:0 -2px}
+@media (prefers-reduced-motion:reduce){.side-list .subs .row.sub{animation:none}}

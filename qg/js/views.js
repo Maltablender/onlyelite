@@ -16,8 +16,10 @@ function setView(v) {
   const sameCtx = (prev.serverId || null) === (v.serverId || null) && !!$('#side .side-list');
   if ($('#dock .dock-item')) markDock(); else renderDock();
   const rowThere = v.type === 'home' || !v.id || !!$(`#side [data-chan="${v.id}"],#side [data-dm="${v.id}"]`) || (v.type === 'dm' && isNotes(v.id));
-  if (sameCtx && rowThere) markSide();          /* même serveur : rien n'est redessiné, la sélection glisse simplement */
-  else if (sameCtx) renderSide();               /* le salon vient d'être créé : il n'est pas encore dans la liste */
+  /* un salon et ses sous-catégories forment une famille : en changer redessine la liste pour déplier les bonnes sous-catégories */
+  const fam = (x) => { const c = x && x.id && channelOf(x.id); return c ? (c.parent_id && channelOf(c.parent_id) ? c.parent_id : c.id) : null; };
+  if (sameCtx && rowThere && fam(prev) === fam(v)) markSide();          /* même serveur : rien n'est redessiné, la sélection glisse simplement */
+  else if (sameCtx) renderSide();               /* salon tout juste créé, ou autre famille de salons à déplier */
   else {
     renderSide(); renderMembers();
     const sd = $('#side'); sd.classList.remove('enter'); void sd.offsetWidth; sd.classList.add('enter'); clearTimeout(setView.t); setView.t = setTimeout(() => sd.classList.remove('enter'), 700);
@@ -152,14 +154,22 @@ function renderSide() {
   if (v.serverId) {
     const s = serverOf(v.serverId); if (!s) return;
     const chans = S.channels.filter((c) => c.server_id === s.id), manage = canManageChannels(s.id);
-    const row = (c) => {
-      const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [];
-      return `<button class="row ${on ? 'on' : ''} ${unreadOn(c.id) ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}"><span class="emo">${emo(c.emoji)}</span><span class="name">${esc(c.name)}</span>${pipHTML(c.id)}${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
+    /* sous-catégories : rangées sous leur salon, affichées quand ce salon (ou l'une d'elles) est ouvert */
+    const kids = (c) => chans.filter((k) => k.parent_id === c.id), top = (c) => !c.parent_id || !chans.some((p) => p.id === c.parent_id);
+    const cur = channelOf(v.id), openFam = cur ? (cur.parent_id && chans.some((p) => p.id === cur.parent_id) ? cur.parent_id : cur.id) : null;
+    const family = (c) => { const ks = kids(c); if (!ks.length) return row(c); const open = openFam === c.id;
+      return row(c, ks, open) + (open ? `<div class="subs">${ks.map((k) => row(k)).join('')}</div>` : ''); };
+    const row = (c, ks = null, open = false) => {
+      const on = v.id === c.id, peers = c.kind === 'voice' ? roomPeers(c.id) : [], sub = !top(c);
+      const kidUnread = ks && !open && ks.some((k) => unreadOn(k.id));
+      if (sub) return `<button class="row sub ${on ? 'on' : ''} ${unreadOn(c.id) ? 'unread' : ''}" data-chan="${c.id}" data-kind="${c.kind}" data-parent="${c.parent_id}"><span class="branch"></span><span class="emo">${emo(c.emoji)}</span><span class="name">${esc(c.name)}</span>${pipHTML(c.id)}${c.private ? `<span class="lock" title="Privé">${icon('lock')}</span>` : ''}</button>` +
+        (peers.length ? `<div class="voice-peers sub">${peers.map((p) => `<div class="voice-peer person" data-vp="${p.uid}" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
+      return `<button class="row ${on ? 'on' : ''} ${unreadOn(c.id) || kidUnread ? 'unread' : ''} ${ks ? 'has-subs' : ''} ${open ? 'open' : ''}" data-chan="${c.id}" data-kind="${c.kind}" data-parent=""><span class="emo">${emo(c.emoji)}</span><span class="name">${esc(c.name)}</span>${ks ? `<span class="subs-n" title="${ks.length} sous-catégorie${ks.length > 1 ? 's' : ''}">${ks.length}</span>` : ''}${pipHTML(c.id)}${c.private ? `<span class="lock" title="Salon privé">${icon('lock')}</span>` : ''}${manage ? `<span class="gear" data-edit-chan="${c.id}" title="Modifier">${icon('gear')}</span>` : ''}</button>` +
         (peers.length ? `<div class="voice-peers">${peers.map((p) => `<div class="voice-peer person" data-vp="${p.uid}" style="--c:${safeColor(prof(p.uid).accent)}">${avatar(prof(p.uid), 22)}<span>${esc(prof(p.uid).display_name)}</span>${p.muted ? icon('micOff') : ''}</div>`).join('')}</div>` : '');
     };
     head = `<h2>${esc(s.name)}</h2><button class="icon-btn" data-server-settings title="Réglages du serveur">${icon('more')}</button>`;
-    list = `<div class="side-label"><span>Salons</span>${manage ? `<button data-add-chan="text" title="Nouveau salon">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'text').map(row).join('')}
-      <div class="side-label"><span>Vocal</span>${manage ? `<button data-add-chan="voice" title="Nouveau salon vocal">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'voice').map(row).join('')}`;
+    list = `<div class="side-label"><span>Salons</span>${manage ? `<button data-add-chan="text" title="Nouveau salon">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'text' && top(c)).map(family).join('')}
+      <div class="side-label"><span>Vocal</span>${manage ? `<button data-add-chan="voice" title="Nouveau salon vocal">${icon('plus')}</button>` : ''}</div>${chans.filter((c) => c.kind === 'voice' && top(c)).map(family).join('')}`;
   } else {
     const pend = S.friendships.filter((f) => f.status === 'pending' && f.addressee === uid()).length;
     const dms = S.dms.filter((d) => d.user_a !== d.user_b).map((d) => ({ d, o: dmOther(d) })).sort((a, b) => (unreadOn(b.d.id) ? 1 : 0) - (unreadOn(a.d.id) ? 1 : 0));
@@ -219,7 +229,7 @@ $('#side').addEventListener('pointerdown', (e) => {
   const begin = (y) => {
     if (active) return; clearTimeout(timer);
     row = $(`#side [data-chan="${id}"]`); if (!row) return;            /* la liste a pu être redessinée entre-temps */
-    active = true; S.dragging = true; startY = y; rows = $$(`#side [data-chan][data-kind="${kind}"]`); from = to = rows.indexOf(row); h = row.offsetHeight + 2;
+    active = true; S.dragging = true; startY = y; rows = $$(`#side [data-chan][data-kind="${kind}"]`).filter((r) => (r.dataset.parent || '') === (row.dataset.parent || '')); if (!row.dataset.parent) $('#side').classList.add('hide-subs'); from = to = rows.indexOf(row); h = row.offsetHeight + 2;
     row.classList.add('dragging'); $('#side').classList.add('sorting'); const pill = $('.side-pill'); if (pill) pill.style.opacity = 0; Sound.play('pop');
     window.getSelection()?.removeAllRanges();
   };
@@ -237,7 +247,7 @@ $('#side').addEventListener('pointerdown', (e) => {
   const end = async (ev) => {
     end.y = ev && ev.clientY; clearTimeout(timer); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
     if (!active) return; chanDrag.justDropped = true; setTimeout(() => { chanDrag.justDropped = false; }, 400);
-    S.dragging = false; $('#side').classList.remove('sorting');
+    S.dragging = false; $('#side').classList.remove('sorting', 'hide-subs');
     if (to === from) { rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('dragging'); placePill(false); if (Math.abs(startY - (end.y ?? startY)) < 4) chanDrag.justDropped = false; return; }
     const ids = rows.map((r) => r.dataset.chan); ids.splice(to, 0, ids.splice(from, 1)[0]);
     const base = kind === 'voice' ? 1000 : 0; ids.forEach((cid, i) => { const c = channelOf(cid); if (c) c.position = base + i; });
@@ -517,16 +527,21 @@ function serverModal() {
     },
   });
 }
-function channelModal(chan, kind = 'text') {
-  const sid = S.view.serverId, editing = !!chan; kind = chan?.kind || kind; let emoji = chan?.emoji || (kind === 'voice' ? '🎧' : '💬');
+function delText(c) {
+  const n = S.channels.filter((k) => k.parent_id === c.id).length;
+  return `« ${c.name} » et tous ses messages seront effacés définitivement.` + (n ? ` Ses ${n > 1 ? n + ' sous-catégories' : 'sous-catégorie'} et leurs messages aussi.` : '');
+}
+function channelModal(chan, kind = 'text', parent = null) {
+  const sid = S.view.serverId, editing = !!chan; kind = parent?.kind || chan?.kind || kind; let emoji = chan?.emoji || parent?.emoji || (kind === 'voice' ? '🎧' : '💬');
+  const isSub = !!(parent || chan?.parent_id), par = parent || (chan?.parent_id && channelOf(chan.parent_id));
   openModal({
-    title: editing ? 'Modifier le salon' : kind === 'voice' ? 'Nouveau salon vocal' : 'Nouveau salon', width: 440,
+    title: editing ? (isSub ? 'Modifier la sous-catégorie' : 'Modifier le salon') : parent ? `Nouvelle sous-catégorie dans ${emo(parent.emoji)} ${esc(parent.name)}` : kind === 'voice' ? 'Nouveau salon vocal' : 'Nouveau salon', width: 440,
     body: `<div class="emoji-pick" id="chEmo">${(CH_EMOJIS.includes(emoji) ? CH_EMOJIS : CH_EMOJIS.slice(0, -1).concat(emoji)).map((x) => `<button class="${x === emoji ? 'on' : ''}" data-e="${x}">${x}</button>`).join('')}<button class="more" data-more title="Tous les emojis" aria-label="Choisir parmi tous les emojis">${icon('plus')}</button></div>
-      <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
+      <label class="field"><span>Nom</span><input id="chName" maxlength="32" value="${esc(chan?.name || '')}" placeholder="${isSub ? 'compétitif, solo…' : kind === 'voice' ? 'Salon vocal' : 'photos, sites, formations…'}" autofocus></label>
       ${kind === 'text' ? `<label class="field"><span>Description</span><input id="chTopic" maxlength="120" value="${esc(chan?.topic || '')}" placeholder="À quoi sert ce salon"></label>` : ''}
       <div class="set-row" style="border-top:1px solid var(--line)"><div class="grow"><b>Salon privé</b><small>Toi seul peux le voir et y entrer. Personne d'autre, même avec le lien.</small></div><button class="switch ${chan?.private ? 'on' : ''}" id="chPrivate" aria-label="Salon privé"></button></div>
       ${kind === 'text' ? `<div class="set-row"><div class="grow"><b>Liens en navigation privée</b><small>${window.qgOpenPrivate ? 'Dans ce salon, les liens et les vidéos sur lesquels tu cliques s\'ouvrent dans une fenêtre privée. Réglage personnel : il ne change rien pour ton ami.' : 'Disponible uniquement dans l\'application QG sur Windows.'}</small></div><button class="switch ${chan && Priv.on(chan.id) ? 'on' : ''}" id="chPrivLinks" aria-label="Liens en navigation privée" ${window.qgOpenPrivate ? '' : 'disabled'}></button></div>` : ''}`,
-    foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : 'Créer le salon'}</button>`,
+    foot: `${editing ? '<button class="btn danger" id="chDel" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn primary" id="chSave">${editing ? 'Enregistrer' : parent ? 'Créer la sous-catégorie' : 'Créer le salon'}</button>`,
     onMount(w, close) {
       $('#chEmo', w).onclick = (e) => {
         const b = e.target.closest('button'); if (!b) return;
@@ -536,24 +551,26 @@ function channelModal(chan, kind = 'text') {
           tiles.forEach((n) => n.classList.toggle('on', n === t)); Sound.play('pop');
         });
         emoji = b.dataset.e; $$('#chEmo button', w).forEach((x) => x.classList.toggle('on', x === b)); Sound.play('pop'); };
-      let priv = !!chan?.private;
+      let priv = editing ? !!chan.private : !!par?.private;   /* une sous-catégorie d'un salon privé est privée elle aussi */
       $('#chPrivate', w).onclick = (e) => { priv = !priv; e.currentTarget.classList.toggle('on', priv); Sound.play(priv ? 'on' : 'off'); };
       let privLinks = !!(chan && Priv.on(chan.id)); const pl = $('#chPrivLinks', w); if (pl) pl.onclick = () => { if (!window.qgOpenPrivate) return; privLinks = !privLinks; pl.classList.toggle('on', privLinks); Sound.play(privLinks ? 'on' : 'off'); };
+      let saving = false;
       const save = async () => {
-        const name = $('#chName', w).value.trim(); if (!name) return $('#chName', w).focus();
+        if (saving) return;
+        const name = $('#chName', w).value.trim(); if (!name) return $('#chName', w).focus(); saving = true;
         const row = { name, emoji, topic: $('#chTopic', w)?.value.trim() || '', private: priv, ...(priv ? { created_by: uid() } : {}) };
         const { data, error } = editing ? await sb.from('alc_channels').update(row).eq('id', chan.id).select().single()
-          : await sb.from('alc_channels').insert({ ...row, kind, server_id: sid, position: S.channels.filter((c) => c.server_id === sid).length }).select().single();
-        if (error) return toast("Tu n'as pas le droit de gérer les salons.", 'err');
+          : await sb.from('alc_channels').insert({ ...row, kind, server_id: sid, ...(parent ? { parent_id: parent.id } : {}), position: S.channels.filter((c) => c.server_id === sid && (c.parent_id || null) === (parent?.id || null)).length }).select().single();
+        if (error) { saving = false; return toast("Tu n'as pas le droit de gérer les salons.", 'err'); }
         if (data && data.kind === 'text' && window.qgOpenPrivate) Priv.set(data.id, privLinks);
         close(); Sound.play('success'); await loadAll(); syncRooms();
         if (!editing && data.kind === 'text') setView({ type: 'channel', id: data.id, serverId: sid }); else { renderSide(); refreshHead(); }
       };
       $('#chSave', w).onclick = save; $('#chName', w).onkeydown = (e) => { if (e.key === 'Enter') save(); };
       if (editing) $('#chDel', w).onclick = async () => {
-        if (!await confirmBox('Supprimer ce salon ?', `« ${chan.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;
+        if (!await confirmBox(isSub ? 'Supprimer cette sous-catégorie ?' : 'Supprimer ce salon ?', delText(chan), 'Supprimer')) return;
         const { error } = await sb.from('alc_channels').delete().eq('id', chan.id); if (error) return toast('Suppression impossible.', 'err');
-        close(); await loadAll(); if (S.view.id === chan.id) openServer(sid); else renderSide();
+        close(); await loadAll(); if (!channelOf(S.view.id)) openServer(sid); else renderSide();
       };
     },
   });

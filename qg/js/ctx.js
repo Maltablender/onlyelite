@@ -67,9 +67,9 @@ function glideTo(n, done) {
   glideTo.raf = requestAnimationFrame(step);
 }
 async function deleteChannel(c) {
-  if (!c || !await confirmBox('Supprimer ce salon ?', `« ${c.name} » et tous ses messages seront effacés définitivement.`, 'Supprimer')) return;
+  if (!c || !await confirmBox(c.parent_id ? 'Supprimer cette sous-catégorie ?' : 'Supprimer ce salon ?', delText(c), 'Supprimer')) return;
   const { error } = await sb.from('alc_channels').delete().eq('id', c.id); if (error) return toast('Suppression impossible.', 'err');
-  await loadAll(); if (S.view.id === c.id) openServer(c.server_id); else renderSide();
+  await loadAll(); if (!channelOf(S.view.id)) openServer(c.server_id); else renderSide();
 }
 async function setChannelPrivate(c, on) {
   const { error } = await sb.from('alc_channels').update({ private: on, created_by: uid() }).eq('id', c.id); if (error) return toast('Modification refusée.', 'err');
@@ -153,11 +153,13 @@ function ctxItems(t) {
       c.kind === 'text' && ['Marquer comme lu', 'check', () => markManyRead([c.id])],
       c.kind === 'text' && (Mute.get().ch[c.id] ? ['Réactiver les notifications du salon', 'bell', () => Mute.toggle('ch', c.id, c.name)] : ['Couper les notifications du salon', 'belloff', () => Mute.toggle('ch', c.id, c.name)]),
       c.kind === 'text' && window.qgOpenPrivate && [Priv.on(c.id) ? 'Liens en navigation normale' : 'Liens toujours en navigation privée', 'lock', () => { const v = !Priv.on(c.id); Priv.set(c.id, v); Sound.play(v ? 'on' : 'off'); toast(v ? `Dans ${c.name}, tes liens s'ouvrent en navigation privée` : `Dans ${c.name}, tes liens s'ouvrent normalement`); }],
-      manage && ['Modifier le salon', 'edit', () => channelModal(c)],
+      manage && !c.parent_id && ['Créer une sous-catégorie', 'plus', () => channelModal(null, c.kind, c)],
+      manage && c.parent_id && channelOf(c.parent_id) && ['Nouvelle sous-catégorie ici', 'plus', () => channelModal(null, c.kind, channelOf(c.parent_id))],
+      manage && [c.parent_id ? 'Modifier la sous-catégorie' : 'Modifier le salon', 'edit', () => channelModal(c)],
       manage && ['Renommer', 'edit', () => quickRename('Renommer le salon', c.name, 32, async (v) => { const { error } = await sb.from('alc_channels').update({ name: v }).eq('id', c.id); if (error) toast('Modification refusée.', 'err'); softReload(); })],
       manage && [c.private ? 'Rendre visible aux membres' : 'Rendre privé (toi seul)', 'lock', () => setChannelPrivate(c, !c.private)],
       manage && ['Nouveau salon', 'plus', () => channelModal(null, c.kind)],
-      manage && ['Supprimer le salon', 'trash', () => deleteChannel(c), true],
+      manage && [c.parent_id ? 'Supprimer la sous-catégorie' : 'Supprimer le salon', 'trash', () => deleteChannel(c), true],
     ];
   }
   const fd = t.closest('#dock [data-folder]');

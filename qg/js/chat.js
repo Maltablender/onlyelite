@@ -14,7 +14,8 @@ function headHTML() {
   }
   const c = channelOf(v.id);
   if (!c) return `<div class="main-head">${menu}<span class="title">${esc(serverOf(v.serverId)?.name || '')}</span><span class="grow"></span></div>`;
-  return `<div class="main-head">${menu}<span style="font-size:20px">${emo(c.emoji)}</span><span class="title">${esc(c.name)}</span>${c.private ? `<span class="lock-tag" title="Salon privé : toi seul le vois">${icon('lock')}Privé</span>` : ''}${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
+  const par = c.parent_id && channelOf(c.parent_id);
+  return `<div class="main-head">${menu}<span style="font-size:20px">${emo(c.emoji)}</span>${par ? `<span class="crumb" data-chan-go="${par.id}">${esc(par.name)}</span><span class="crumb-sep">›</span>` : ''}<span class="title">${esc(c.name)}</span>${c.private ? `<span class="lock-tag" title="Salon privé : toi seul le vois">${icon('lock')}Privé</span>` : ''}${c.topic ? `<span class="topic">${esc(c.topic)}</span>` : '<span class="grow"></span>'}
     ${apps}${c.kind === 'text' ? pins : ''}<button class="icon-btn ${store.get('showMembers', true) ? 'on' : ''}" data-toggle-members title="Membres">${icon('users')}</button></div>`;
 }
 function refreshHead() { const h = $('#main .main-head'); if (h) h.outerHTML = headHTML(); }
@@ -419,7 +420,10 @@ document.addEventListener('beforeinput', (e) => {
 /* Dans une fenêtre (nouveau salon, code d'accès, mot de passe…), Entrée dans un champ valide comme le bouton principal. */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
-  const t = e.target; if (!t || t.tagName !== 'INPUT' || /^(checkbox|radio|file|range|button|submit)$/.test(t.type)) return;
+  const t = e.target; if (!t || t.tagName !== 'INPUT' || t.onkeydown || /^(checkbox|radio|file|range|button|submit)$/.test(t.type)) return;   /* champ qui gère déjà Entrée : pas de double validation */
   const b = t.closest('.modal')?.querySelector('.modal-foot .btn.primary:not([disabled])'); if (!b) return;
   e.preventDefault(); b.click();
 });
+
+/* fil d'Ariane du salon parent dans l'en-tête d'une sous-catégorie */
+document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-chan-go]'); if (!g) return; const c = channelOf(g.dataset.chanGo); if (c) { Sound.play('tick'); setView({ type: c.kind === 'voice' ? 'voice' : 'channel', id: c.id, serverId: c.server_id }); } });
