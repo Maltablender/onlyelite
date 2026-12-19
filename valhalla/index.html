@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1796651435";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1797646764";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -1476,6 +1476,674 @@ const RECIPES = {
       ['sert', 0, 'Laisse 10 minutes au frais si tu peux : c’est meilleur.']
     ]
   },
+  /* ==================================================================
+     NOUVEAUX MATINS (décembre 2026) : de la variété, les pancakes restent souvent au menu
+     ================================================================== */
+  mb01: {
+    n: 'Pain perdu à la banane & fromage blanc', slot: 'matin', min: 12, pl: ['pancakes', 'banane', 'raisin'], q: 'pain perdu facile poêle',
+    ing: [['pain', 144], ['oeuf', 110], ['lait', 135], ['beurre', 10], ['banane', 120], ['fb', 135], ['miel', 10]],
+    steps: [
+      ['melange', 0, 'Dans une assiette creuse, bats {oeuf} avec {lait} de lait.'],
+      ['poele', 6, 'Poêle à feu moyen, {beurre} de beurre. Trempe {pain} de pain 5 secondes de chaque côté, puis fais dorer 2 à 3 minutes par face : doré, pas brûlé.'],
+      ['sert', 0, '{banane} en rondelles par-dessus, {miel} de miel, {fb} de fromage blanc à côté.']
+    ]
+  },
+  mb02: {
+    n: 'Crêpes protéinées au skyr & fruits rouges', slot: 'matin', min: 20, pl: ['galette', 'frouges'], q: 'pâte à crêpes rapide',
+    ing: [['farine', 90], ['oeuf', 110], ['lait', 270], ['beurre', 10], ['skyr', 155], ['frouges', 100], ['miel', 10]],
+    steps: [
+      ['melange', 0, 'Saladier : {farine} de farine, {oeuf}, une pincée de sel. Verse {lait} de lait petit à petit en fouettant, sans grumeaux. Ajoute {beurre} de beurre fondu.'],
+      ['poele', 12, 'Poêle bien chaude, frottée d’un papier huilé. Une petite louche, fais tourner la poêle. 1 minute, retourne, 30 secondes.'],
+      ['sert', 0, 'Garnis de {skyr} de skyr, {frouges} de fruits rouges décongelés et {miel} de miel. Roule.']
+    ],
+    tip: 'Fais la pâte la veille : le matin, il ne reste que la cuisson.'
+  },
+  mb03: {
+    n: 'Bol de riz au lait, banane & cannelle', slot: 'matin', min: 30, v: 'bol', pl: ['riz', 'banane', 'raisin'], q: 'riz au lait facile',
+    ing: [['riz', 90], ['lait', 500], ['banane', 120], ['raisin', 30], ['miel', 10]],
+    steps: [
+      ['mijote', 28, 'La veille : {riz} de riz rincé et {lait} de lait dans une casserole. Frémissement, puis feu très doux 25 à 28 minutes, couvercle entrouvert, en remuant toutes les 5 minutes.'],
+      ['repos', 0, 'Ajoute {raisin} de raisins secs et {miel} de miel. Frigo pour la nuit.'],
+      ['sert', 0, 'Le matin, {banane} en rondelles par-dessus. Froid ou tiède.']
+    ]
+  },
+  mb04: {
+    n: 'Omelette jambon-fromage & pommes de terre sautées', slot: 'matin', min: 20, pl: ['omelette', 'pdt', 'tomate'], q: 'omelette jambon fromage',
+    ing: [['oeuf', 165], ['jambon', 80], ['emmental', 30], ['pdt', 300], ['huileO', 12], ['tomate', 100], ['sel', 0]],
+    steps: [
+      ['casserole', 8, 'Cubes de 1,5 cm dans {pdt} de pommes de terre lavées. Eau froide salée, 7 minutes après ébullition. Égoutte.'],
+      ['poele', 6, 'Poêle à feu moyen, la moitié de l’huile ({huileO} au total) : les cubes 5 à 6 minutes, dorés. Réserve.'],
+      ['poele', 4, 'Bats {oeuf}, reste d’huile, feu moyen-doux. Verse, ajoute {jambon} de jambon en lanières et {emmental} d’emmental. 3 minutes, couvercle, plie.'],
+      ['sert', 0, 'Omelette, pommes de terre, {tomate} en quartiers.']
+    ]
+  },
+  mb05: {
+    n: 'Bowl skyr, granola maison & kiwi', slot: 'matin', min: 15, v: 'bol', pl: ['avoine', 'FRUIT', 'raisin'], q: 'granola maison poêle',
+    ing: [['skyr', 270], ['avoine', 95], ['miel', 15], ['huileC', 10], ['raisin', 30], ['kiwi', 150]],
+    steps: [
+      ['poele', 5, 'Poêle à feu moyen : {avoine} de flocons, {huileC} d’huile et {miel} de miel. 4 à 5 minutes en remuant : les flocons dorent et deviennent croustillants. Laisse refroidir 2 minutes.'],
+      ['coupe', 0, 'Épluche {kiwi} et coupe-les en rondelles.'],
+      ['sert', 0, 'Bol : {skyr} de skyr, granola encore tiède, kiwis et {raisin} de raisins secs.']
+    ],
+    tip: 'Fais 4 portions de granola d’un coup : il se garde une semaine dans un bocal.'
+  },
+  mb06: {
+    n: 'Tartines œufs brouillés & tomates', slot: 'matin', min: 10, pl: ['oeuf', 'tomate', 'salade'], q: 'oeufs brouillés crémeux',
+    ing: [['pain', 108], ['oeuf', 165], ['beurre', 10], ['tomate', 120], ['lait', 250], ['FRUIT', 1]],
+    steps: [
+      ['grille', 3, 'Fais griller {pain} de pain.'],
+      ['poele', 3, 'Bats {oeuf}. Poêle à feu doux, {beurre} de beurre : verse et remue sans arrêt 2 à 3 minutes. Retire quand c’est encore crémeux.'],
+      ['sert', 0, 'Œufs sur les tartines, {tomate} en tranches, un grand verre de lait ({lait}) et le fruit.']
+    ]
+  },
+  mb07: {
+    n: 'Porridge pomme-cannelle & fromage blanc', slot: 'matin', min: 12, v: 'bol', pl: ['avoine', 'FRUIT', 'raisin'], q: 'porridge pomme cannelle',
+    ing: [['avoine', 100], ['lait', 350], ['pomme', 160], ['fb', 150], ['raisin', 25], ['miel', 10]],
+    steps: [
+      ['coupe', 0, 'Lave {pomme} et coupe-la en petits dés avec la peau.'],
+      ['casserole', 6, 'Casserole : {avoine} de flocons, {lait} de lait et la pomme. Feu moyen en remuant, puis feu doux dès les premières bulles, 4 minutes.'],
+      ['sert', 0, 'Dans un bol, {fb} de fromage blanc, {raisin} de raisins secs et {miel} de miel par-dessus.']
+    ]
+  },
+  mb08: {
+    n: 'Galettes de sarrasin œuf-fromage', slot: 'matin', min: 20, pl: ['galette', 'oeuf', 'salade'], q: 'galette complète sarrasin oeuf',
+    ing: [['sarrasin', 85], ['oeuf', 165], ['emmental', 35], ['beurre', 10], ['lait', 170], ['FRUIT', 5]],
+    steps: [
+      ['melange', 0, 'Saladier : {sarrasin} de farine de sarrasin, une pincée de sel, {eau|sarrasin|1.6} d’eau en fouettant. Pâte fluide.'],
+      ['poele', 12, 'Poêle bien chaude, un peu de beurre ({beurre} au total). Une louche de pâte, 2 minutes. Casse un œuf au centre, emmental ({emmental} au total) autour, couvercle 2 minutes. Replie les bords.'],
+      ['sert', 0, 'Avec {lait} de lait et le fruit.']
+    ]
+  },
+  mb09: {
+    n: 'Bol fromage blanc, fruits rouges & flocons grillés', slot: 'matin', min: 8, v: 'bol', pl: ['fb_bol', 'frouges', 'avoine'], q: 'bol fromage blanc fruits rouges',
+    ing: [['fb', 350], ['frouges', 120], ['avoine', 95], ['miel', 15], ['banane', 120]],
+    steps: [
+      ['poele', 4, 'Poêle sèche à feu moyen : {avoine} de flocons 3 à 4 minutes en remuant, ils sentent la noisette.'],
+      ['sert', 0, 'Bol : {fb} de fromage blanc, {frouges} de fruits rouges décongelés, flocons, {banane} en rondelles, {miel} de miel.']
+    ]
+  },
+  mb10: {
+    n: 'Wrap du matin œufs, fromage & tomate', slot: 'matin', min: 10, pl: ['wrap', 'tomate'], q: 'wrap oeuf brouillé',
+    ing: [['tortilla', 80], ['oeuf', 165], ['emmental', 30], ['tomate', 100], ['beurre', 5], ['lait', 250]],
+    steps: [
+      ['poele', 3, 'Poêle à feu doux, {beurre} de beurre : brouille {oeuf} 2 minutes.'],
+      ['coupe', 0, '{tomate} en petits dés.'],
+      ['sert', 0, 'Sur {tortilla} : œufs, tomate, {emmental} d’emmental. Roule serré. Avec {lait} de lait.']
+    ]
+  },
+  mb11: {
+    n: 'Semoule au lait, compote & raisins', slot: 'matin', min: 10, v: 'bol', pl: ['semoule', 'raisin'], q: 'semoule au lait rapide',
+    ing: [['semoule', 90], ['lait', 450], ['compote', 100], ['raisin', 30], ['fb', 100]],
+    steps: [
+      ['casserole', 3, 'Chauffe {lait} de lait. Au premier frémissement, arrête-toi.'],
+      ['casserole', 4, 'Verse {semoule} de semoule en pluie en fouettant, feu doux 3 à 4 minutes.'],
+      ['sert', 0, 'Bol : semoule, {compote} de compote, {raisin} de raisins secs, {fb} de fromage blanc.']
+    ]
+  },
+  mb12: {
+    n: 'Bananes poêlées, skyr & flocons', slot: 'matin', min: 10, pl: ['banane', 'fb_bol', 'avoine'], q: 'banane poêlée',
+    ing: [['banane', 300], ['beurre', 10], ['miel', 10], ['skyr', 240], ['avoine', 85]],
+    steps: [
+      ['coupe', 0, 'Coupe {banane} en deux dans la longueur.'],
+      ['poele', 4, 'Poêle à feu moyen, {beurre} de beurre : bananes côté coupé, 2 minutes par face. Ajoute {miel} de miel 30 secondes, ça caramélise.'],
+      ['sert', 0, 'Bananes chaudes sur {skyr} de skyr, {avoine} de flocons par-dessus.']
+    ]
+  },
+  mb13: {
+    n: 'Croque du matin & verre de lait', slot: 'matin', min: 10, pl: ['croque', 'FRUIT'], q: 'croque monsieur poêle',
+    ing: [['pain', 144], ['jambon', 80], ['emmental', 35], ['beurre', 10], ['lait', 275], ['FRUIT', 5]],
+    steps: [
+      ['coupe', 0, 'Beurre {pain} de pain à l’extérieur ({beurre} au total). Garnis de {jambon} de jambon et {emmental} d’emmental.'],
+      ['poele', 6, 'Poêle à feu moyen, couvercle : 3 minutes par face, le fromage file.'],
+      ['sert', 0, 'Avec {lait} de lait et le fruit.']
+    ]
+  },
+  mb14: {
+    n: 'Gaufres d’avoine au skyr', slot: 'matin', min: 20, pl: ['pancakes', 'frouges', 'fb_bol'], q: 'gaufres flocons avoine poêle',
+    ing: [['avoine', 90], ['oeuf', 110], ['lait', 150], ['banane', 120], ['skyr', 170], ['frouges', 80], ['huileC', 6]],
+    steps: [
+      ['mixe', 1, 'Blender : {avoine} de flocons, {oeuf}, {lait} de lait, {banane}. 40 secondes.'],
+      ['poele', 10, 'Gaufrier huilé ({huileC}) 4 minutes par gaufre. Sans gaufrier : à la poêle comme des pancakes épais, 3 minutes par face à feu moyen-doux.'],
+      ['sert', 0, '{skyr} de skyr et {frouges} de fruits rouges par-dessus.']
+    ]
+  },
+  mb15: {
+    n: 'Patate douce rôtie, œufs au plat & épinards', slot: 'matin', min: 25, four: 1, pl: ['pdouce', 'oeuf', 'epinard'], q: 'patate douce rôtie oeufs',
+    ing: [['pdouce', 325], ['oeuf', 165], ['epinard', 100], ['huileO', 15], ['lait', 220], ['sel', 0]],
+    steps: [
+      ['four', 22, 'Four à 200 °C. {pdouce} en cubes de 2 cm, la moitié de l’huile ({huileO} au total), sel. 20 à 22 minutes en retournant à mi-cuisson.'],
+      ['poele', 4, 'Poêle à feu moyen, le reste d’huile : casse {oeuf}, couvercle, 3 à 4 minutes : blanc pris, jaune coulant.'],
+      ['casserole', 2, '{epinard} d’épinards, 3 cuillères d’eau, couvercle, 2 minutes.'],
+      ['sert', 0, 'Le tout dans l’assiette, un verre de lait ({lait}).']
+    ]
+  },
+  mb16: {
+    n: 'Muffins aux œufs & légumes (prépa du dimanche)', slot: 'matin', min: 30, four: 1, pl: ['oeuf', 'poivron', 'epinard'], q: 'muffins aux oeufs légumes',
+    ing: [['oeuf', 220], ['poivron', 80], ['epinard', 80], ['emmental', 30], ['pain', 72], ['lait', 250], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Four à 180 °C. {poivron} en petits dés, épinards ({epinard}) décongelés et pressés.'],
+      ['melange', 0, 'Bats {oeuf} avec sel, légumes et {emmental} d’emmental. Remplis un moule à muffins huilé aux deux tiers.'],
+      ['four', 20, '18 à 20 minutes : ils gonflent et dorent.'],
+      ['sert', 0, 'Avec {pain} de pain grillé et un verre de lait ({lait}). Ils se gardent 4 jours au frigo.']
+    ]
+  },
+
+  /* ==================================================================
+     NOUVELLES COLLATIONS (16 h 30, ou avant la séance)
+     ================================================================== */
+  cs01: {
+    n: 'Shake chocolat-banane maison', slot: 'collation', min: 3, v: 'verre', pl: ['verre:#8a5a3a'], q: 'smoothie banane cacao',
+    ing: [['lait', 355], ['banane', 120], ['avoine', 55], ['fb', 135], ['miel', 10]],
+    steps: [
+      ['mixe', 1, 'Blender : {avoine} de flocons avec la moitié de {lait} de lait, 30 secondes.'],
+      ['mixe', 1, 'Ajoute {banane}, {fb} de fromage blanc, {miel} de miel, une cuillère de cacao non sucré si tu en as, et le reste du lait. 40 secondes.'],
+      ['sert', 0, 'À boire bien frais, 1 heure avant la séance.']
+    ]
+  },
+  cs02: {
+    n: 'Shake fruits rouges & skyr', slot: 'collation', min: 3, v: 'verre', pl: ['verre:#b5708e'], q: 'smoothie fruits rouges skyr',
+    ing: [['lait', 320], ['frouges', 120], ['skyr', 155], ['avoine', 55], ['banane', 120]],
+    steps: [
+      ['mixe', 1, 'Blender : {avoine} de flocons et {lait} de lait, 30 secondes.'],
+      ['mixe', 1, '{frouges} de fruits rouges, {banane}, {skyr} de skyr. 40 secondes.'],
+      ['sert', 0, '1 heure avant la séance.']
+    ]
+  },
+  cs03: {
+    n: 'Œufs durs, banane & dattes', slot: 'collation', min: 12, pl: ['oeuf', 'banane', 'dattes'], q: 'oeufs durs cuisson',
+    ing: [['oeuf', 220], ['banane', 180], ['dattes', 75]],
+    steps: [
+      ['casserole', 10, 'Eau bouillante, {oeuf} déposés à la cuillère : exactement 10 minutes.'],
+      ['repos', 2, 'Eau froide 2 minutes, écale.'],
+      ['sert', 0, 'Avec {banane} et {dattes} de dattes. Cuis-en 6 d’un coup : 4 jours au frigo avec la coquille.']
+    ]
+  },
+  cs04: {
+    n: 'Sandwich poulet-crudités', slot: 'collation', min: 10, pl: ['croque', 'salade', 'tomate'], q: 'sandwich poulet crudités',
+    ing: [['pain', 162], ['poulet', 140], ['salade', 20], ['tomate', 80], ['fb', 55], ['moutarde', 1], ['huileO', 5]],
+    steps: [
+      ['poele', 8, 'Poêle à feu moyen, {huileO} d’huile : {poulet} de poulet coupé en deux dans l’épaisseur, 4 minutes par face. Laisse tiédir, tranche.'],
+      ['melange', 0, 'Sauce : {fb} de fromage blanc et {moutarde} de moutarde.'],
+      ['sert', 0, 'Sur {pain} de pain : sauce, {salade} de salade, {tomate} en tranches, poulet.']
+    ]
+  },
+  cs05: {
+    n: 'Fromage blanc, compote & flocons', slot: 'collation', min: 2, v: 'bol', pl: ['fb_bol', 'avoine'], q: 'fromage blanc compote',
+    ing: [['fb', 365], ['compote', 150], ['avoine', 75], ['miel', 10]],
+    steps: [
+      ['sert', 0, 'Bol : {fb} de fromage blanc, {compote} de compote, {avoine} de flocons, {miel} de miel.']
+    ]
+  },
+  cs06: {
+    n: 'Wraps jambon-fromage', slot: 'collation', min: 4, pl: ['wrap', 'salade'], q: 'wrap jambon fromage',
+    ing: [['tortilla', 120], ['jambon', 120], ['emmental', 35], ['salade', 20], ['fb', 35], ['FRUIT', 5]],
+    steps: [
+      ['coupe', 0, 'Étale {fb} de fromage blanc sur {tortilla}.'],
+      ['sert', 0, 'Ajoute {jambon} de jambon, {emmental} d’emmental, {salade} de salade. Roule serré, coupe en deux. Le fruit à côté.']
+    ]
+  },
+  cs07: {
+    n: 'Riz au lait & fruits rouges', slot: 'collation', min: 30, v: 'bol', pl: ['riz', 'frouges'], q: 'riz au lait',
+    ing: [['riz', 80], ['lait', 450], ['frouges', 100], ['miel', 10]],
+    steps: [
+      ['mijote', 28, '{riz} de riz et {lait} de lait, frémissement puis feu très doux 25 à 28 minutes, en remuant souvent.'],
+      ['sert', 0, 'Tiède ou froid, {frouges} de fruits rouges et {miel} de miel par-dessus. Se garde 3 jours au frigo.']
+    ]
+  },
+  cs08: {
+    n: 'Tartines skyr, banane & miel', slot: 'collation', min: 4, pl: ['croque', 'banane'], q: 'tartine banane miel',
+    ing: [['pain', 108], ['skyr', 150], ['banane', 120], ['miel', 10], ['lait', 200]],
+    steps: [
+      ['grille', 3, 'Fais griller {pain} de pain.'],
+      ['sert', 0, 'Tartine {skyr} de skyr, {banane} en rondelles, {miel} de miel. Un verre de lait ({lait}).']
+    ]
+  },
+  cs09: {
+    n: 'Pancakes express du goûter', slot: 'collation', min: 12, pl: ['pancakes', 'banane'], q: 'pancakes banane deux ingrédients',
+    ing: [['banane', 120], ['oeuf', 110], ['avoine', 40], ['lait', 250], ['huileC', 4]],
+    steps: [
+      ['melange', 0, 'Écrase {banane}, ajoute {oeuf} et {avoine} de flocons.'],
+      ['poele', 6, 'Poêle à feu moyen-doux huilée ({huileC}) : petits pancakes, 2 minutes par face.'],
+      ['sert', 0, 'Avec {lait} de lait.']
+    ]
+  },
+  cs10: {
+    n: 'Smoothie mangue-banane façon lassi', slot: 'collation', min: 3, v: 'verre', pl: ['verre:#f2b23a'], q: 'lassi banane',
+    ing: [['fb', 200], ['lait', 250], ['banane', 120], ['abricot', 135], ['miel', 10], ['avoine', 40]],
+    steps: [
+      ['mixe', 1, 'Blender : {avoine} de flocons, {lait} de lait, 30 secondes. Ajoute {fb} de fromage blanc, {banane}, {abricot} dénoyautés (ou une mangue, ou des abricots en conserve égouttés), {miel} de miel. 40 secondes.'],
+      ['sert', 0, 'Bien frais.']
+    ]
+  },
+
+  /* ==================================================================
+     NOUVEAUX PLATS — midi et soir (2 portions : ce soir et demain midi)
+     ================================================================== */
+  pl01: {
+    n: 'Poulet teriyaki maison, riz & brocoli', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'poulet', 'brocoli'], q: 'poulet teriyaki maison',
+    ing: [['poulet', 200], ['riz', 150], ['brocoli', 150], ['soja', 1.5], ['miel', 10], ['huileC', 10], ['ail', 5]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz} de riz, {eau|riz|1.5} d’eau salée, couvercle, feu doux 12 minutes.'],
+      ['vapeur', 5, '{brocoli} en fleurettes, 5 minutes à la vapeur (ou 4 dans l’eau bouillante) : vert vif, encore ferme.'],
+      ['poele', 6, 'Poêle à feu moyen-vif, {huileC} d’huile : {poulet} de poulet en morceaux, 5 minutes.'],
+      ['poele', 2, '{ail} écrasé, {soja} de sauce soja, {miel} de miel, 2 cuillères d’eau : 1 à 2 minutes, ça devient brillant.'],
+      ['sert', 0, 'Riz, poulet laqué, brocoli.']
+    ]
+  },
+  pl02: {
+    n: 'Lasagnes bolognaise express', slot: 'plat', min: 50, four: 1, s: ['automne', 'hiver'], pl: ['pates', 'boulettes', 'tomate'], q: 'lasagnes bolognaise facile',
+    ing: [['pates', 90], ['boeuf', 110], ['tomC', 250], ['oignon', 50], ['carotte', 80], ['lait', 110], ['farine', 10], ['beurre', 10], ['emmental', 30], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Émince {oignon}, râpe {carotte}.'],
+      ['mijote', 15, 'Sauteuse à feu moyen : oignon et carotte 4 minutes, {boeuf} émietté 4 minutes, {tomC} de tomates concassées et {herbes} d’herbes. Feu doux 10 minutes.'],
+      ['casserole', 5, 'Béchamel : {beurre} de beurre fondu, {farine} de farine, 1 minute, puis {lait} de lait froid en fouettant jusqu’à épaississement. Sel.'],
+      ['four', 30, 'Four à 190 °C. Dans un plat : sauce, feuilles de lasagne ({pates}, crues), sauce, béchamel… trois couches. {emmental} d’emmental dessus. 30 minutes.']
+    ],
+    tip: 'Pas de feuilles de lasagne ? Fais-le avec des penne, c’est un gratin tout aussi bon.'
+  },
+  pl03: {
+    n: 'Gnocchis poêlés, poulet & sauce tomate-mozza', slot: 'plat', min: 20, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['gnocchi', 'poulet', 'tomate'], q: 'gnocchis poêlés sauce tomate',
+    ing: [['gnocchi', 280], ['poulet', 170], ['tomC', 200], ['mozza', 60], ['huileO', 15], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Grande poêle à feu moyen, la moitié de l’huile ({huileO} au total) : {gnocchi} de gnocchis crus, 6 minutes, dorés. Réserve.'],
+      ['poele', 5, 'Reste d’huile : {poulet} de poulet en dés, 5 minutes.'],
+      ['mijote', 5, '{tomC} de tomates concassées, {herbes} d’herbes, sel, 5 minutes. Remets les gnocchis, {mozza} de mozzarella en morceaux, couvercle 2 minutes : elle fond.']
+    ]
+  },
+  pl04: {
+    n: 'Chili doux de dinde, maïs & riz', slot: 'plat', min: 35, s: ['automne', 'hiver'], v: 'bol', pl: ['riz', 'boulettes', 'mais'], q: 'chili dinde maïs',
+    ing: [['dinde', 150], ['riz', 120], ['harR', 80], ['mais', 60], ['tomC', 200], ['poivron', 80], ['oignon', 40], ['huileO', 10], ['cumin', 1], ['paprika', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{dinde} de dinde en petits dés, {poivron} et {oignon} en dés.'],
+      ['poele', 6, 'Cocotte à feu moyen, {huileO} d’huile : oignon et poivron 3 minutes, dinde 3 minutes avec {cumin} de cumin et {paprika} de paprika.'],
+      ['mijote', 15, '{tomC} de tomates concassées, {harR} de haricots rouges rincés (rincés = moins de gaz), {mais} de maïs. Feu doux 15 minutes.'],
+      ['casserole', 12, 'Riz : {riz} rincé, {eau|riz|1.5} d’eau salée, couvercle, 12 minutes.'],
+      ['sert', 0, 'Riz et chili.']
+    ]
+  },
+  pl05: {
+    n: 'Escalope de dinde panée, purée & haricots verts', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps'], pl: ['dinde', 'puree', 'hverts'], q: 'escalope panée maison',
+    ing: [['dinde', 145], ['farine', 15], ['oeuf', 55], ['pain', 36], ['huileC', 15], ['pdt', 345], ['lait', 90], ['beurre', 15], ['hverts', 150], ['sel', 0]],
+    steps: [
+      ['casserole', 20, '{pdt} de pommes de terre épluchées en morceaux, eau froide salée, 20 minutes. Ajoute {hverts} de haricots verts les 8 dernières minutes dans une autre casserole.'],
+      ['coupe', 0, 'Émiette {pain} de pain grillé en chapelure. Trois assiettes : {farine} de farine, {oeuf} battu, chapelure.'],
+      ['poele', 6, 'Passe {dinde} de dinde dans les trois. Poêle à feu moyen, {huileC} d’huile : 3 minutes par face.'],
+      ['melange', 0, 'Écrase les pommes de terre avec {lait} de lait chaud et {beurre} de beurre.']
+    ]
+  },
+  pl06: {
+    n: 'Riz cantonais au poulet & œufs', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'oeuf', 'ppois', 'carotte'], q: 'riz cantonais maison',
+    ing: [['riz', 145], ['poulet', 130], ['oeuf', 55], ['ppois', 90], ['carotte', 80], ['huileC', 15], ['soja', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes. Étale-le pour qu’il refroidisse (cuit la veille, c’est encore mieux).'],
+      ['poele', 5, 'Grande poêle à feu vif, la moitié de l’huile ({huileC} au total) : {poulet} de poulet en dés, 5 minutes. Réserve.'],
+      ['poele', 3, 'Reste d’huile : {carotte} en petits dés 2 minutes, {ppois} de petits pois 1 minute. Pousse sur le côté, brouille {oeuf}.'],
+      ['poele', 2, 'Riz, poulet, {soja} de sauce soja : 2 minutes en remuant.']
+    ]
+  },
+  pl07: {
+    n: 'Hachis de patate douce au bœuf', slot: 'plat', min: 45, four: 1, s: ['automne', 'hiver'], pl: ['puree_or', 'boulettes', 'carotte'], q: 'hachis parmentier patate douce',
+    ing: [['boeuf', 150], ['pdouce', 400], ['carotte', 80], ['oignon', 40], ['lait', 80], ['beurre', 10], ['emmental', 30], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 18, '{pdouce} épluchée en cubes, eau salée, 18 minutes.'],
+      ['poele', 7, '{oignon} émincé et {carotte} râpée 3 minutes, {boeuf} émietté 4 minutes, {herbes} d’herbes.'],
+      ['melange', 0, 'Écrase la patate douce avec {lait} de lait et {beurre} de beurre.'],
+      ['four', 15, 'Four à 200 °C. Viande, purée, {emmental} d’emmental. 15 minutes.']
+    ]
+  },
+  pl08: {
+    n: 'Curry doux de poulet, épinards & riz', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps'], v: 'bol', pl: ['riz', 'poulet', 'epinard'], q: 'curry de poulet doux crème',
+    ing: [['poulet', 170], ['riz', 130], ['epinard', 120], ['tomC', 150], ['creme', 40], ['oignon', 40], ['huileO', 10], ['curry', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : {riz} rincé, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['poele', 6, 'Sauteuse à feu moyen, {huileO} d’huile : {oignon} émincé 3 minutes, {poulet} de poulet en cubes 3 minutes avec {curry} de curry.'],
+      ['mijote', 10, '{tomC} de tomates concassées, feu doux 8 minutes. {epinard} d’épinards et {creme} de crème, 2 minutes.']
+    ]
+  },
+  pl09: {
+    n: 'Pâtes carbonara légère au poulet', slot: 'plat', min: 20, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'poulet', 'salade'], q: 'carbonara poulet',
+    ing: [['pates', 140], ['poulet', 140], ['oeuf', 55], ['creme', 30], ['emmental', 30], ['huileO', 8], ['salade', 40], ['poivre', 0], ['sel', 0]],
+    steps: [
+      ['casserole', 10, '{pates} de pâtes dans une grande eau salée, temps du paquet. Garde une tasse d’eau de cuisson.'],
+      ['poele', 6, 'Poêle, {huileO} d’huile : {poulet} de poulet en lanières, 6 minutes.'],
+      ['melange', 0, 'Bats {oeuf} avec {creme} de crème, {emmental} d’emmental et beaucoup de poivre.'],
+      ['melange', 0, 'Hors du feu : pâtes, poulet, sauce et 3 cuillères d’eau de cuisson. Remue vite : la sauce devient crémeuse sans cuire l’œuf en morceaux. {salade} de salade à côté.']
+    ]
+  },
+  pl10: {
+    n: 'Poulet basquaise & riz', slot: 'plat', min: 40, s: ['ete', 'automne'], pl: ['riz', 'poulet', 'poivron', 'tomate'], q: 'poulet basquaise',
+    ing: [['poulet', 195], ['riz', 140], ['poivron', 150], ['tomC', 200], ['oignon', 40], ['huileO', 15], ['ail', 5], ['paprika', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{poivron} en lanières, {oignon} émincé, {poulet} de poulet en gros morceaux.'],
+      ['poele', 5, 'Cocotte, {huileO} d’huile : poulet doré 5 minutes. Réserve.'],
+      ['mijote', 25, 'Oignon et poivrons 5 minutes, {ail} écrasé, {paprika} de paprika, {tomC} de tomates concassées. Remets le poulet, couvercle, feu doux 20 minutes.'],
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.']
+    ]
+  },
+  pl11: {
+    n: 'Wraps de poulet croustillant & crudités', slot: 'plat', min: 25, s: ['printemps', 'ete'], pl: ['wrap', 'poulet', 'salade', 'tomate'], q: 'wrap poulet croustillant maison',
+    ing: [['tortilla', 160], ['poulet', 135], ['farine', 15], ['oeuf', 55], ['avoine', 25], ['huileC', 15], ['salade', 40], ['tomate', 120], ['fb', 50], ['citron', 15], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{poulet} de poulet en lanières. Mixe {avoine} de flocons 10 secondes. Trois assiettes : {farine} de farine, {oeuf} battu, flocons.'],
+      ['poele', 8, 'Panne les lanières. Poêle à feu moyen, {huileC} d’huile : 3 à 4 minutes par face, croustillantes.'],
+      ['melange', 0, 'Sauce : {fb} de fromage blanc, jus de {citron}, sel.'],
+      ['sert', 0, 'Sur {tortilla} : sauce, {salade} de salade, {tomate} en dés, poulet. Roule.']
+    ]
+  },
+  pl12: {
+    n: 'Bœuf sauté aux légumes & nouilles', slot: 'plat', min: 20, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['pates', 'boulettes', 'poivron', 'carotte'], q: 'nouilles sautées boeuf légumes',
+    ing: [['pates', 130], ['boeuf', 140], ['poivron', 80], ['carotte', 80], ['courgette', 100], ['huileC', 12], ['soja', 1.5], ['miel', 5], ['ail', 5]],
+    steps: [
+      ['casserole', 9, '{pates} de pâtes fines (spaghetti ou nouilles), temps du paquet.'],
+      ['coupe', 0, '{poivron}, {carotte} et {courgette} en fins bâtonnets.'],
+      ['poele', 4, 'Poêle à feu vif, la moitié de l’huile ({huileC} au total) : {boeuf} émietté 4 minutes. Réserve.'],
+      ['poele', 4, 'Reste d’huile : légumes 3 minutes, croquants. {ail} écrasé, pâtes, bœuf, {soja} de sauce soja, {miel} de miel : 1 minute.']
+    ]
+  },
+  pl13: {
+    n: 'Gratin dauphinois & poulet rôti', slot: 'plat', min: 60, four: 1, s: ['automne', 'hiver'], pl: ['pdt', 'poulet', 'salade'], q: 'gratin dauphinois facile',
+    ing: [['pdt', 450], ['lait', 225], ['creme', 55], ['ail', 5], ['poulet', 180], ['huileO', 10], ['salade', 40], ['paprika', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Four à 180 °C. {pdt} de pommes de terre en rondelles de 3 mm.'],
+      ['casserole', 10, 'Casserole : rondelles, {lait} de lait, {ail} écrasé, sel. Frémissement 10 minutes en remuant doucement.'],
+      ['four', 35, 'Plat beurré : pommes de terre et lait, {creme} de crème dessus. À côté sur une plaque : {poulet} de poulet, {huileO} d’huile, {paprika} de paprika. 30 à 35 minutes.'],
+      ['sert', 0, 'Gratin doré, poulet, {salade} de salade.']
+    ]
+  },
+  pl14: {
+    n: 'Quesadillas poulet-fromage & maïs', slot: 'plat', min: 20, s: ['printemps', 'ete', 'automne'], pl: ['wrap', 'poulet', 'mais', 'tomate'], q: 'quesadillas poulet fromage',
+    ing: [['tortilla', 160], ['poulet', 150], ['emmental', 50], ['mais', 60], ['tomate', 120], ['fb', 50], ['huileO', 6], ['paprika', 1]],
+    steps: [
+      ['poele', 6, '{poulet} de poulet en petits dés, {huileO} d’huile, {paprika} de paprika, feu vif 5 minutes.'],
+      ['grille', 6, 'Sur une moitié de chaque tortilla ({tortilla}) : poulet, {mais} de maïs, {emmental} d’emmental. Replie. Poêle sèche, 1 minute 30 par face.'],
+      ['sert', 0, 'En parts, {tomate} en dés et {fb} de fromage blanc pour tremper.']
+    ]
+  },
+  pl15: {
+    n: 'Soupe-repas de poulet, vermicelles & légumes', slot: 'plat', min: 30, s: ['hiver', 'automne'], v: 'bol', pl: ['bouillon', 'poulet', 'carotte', 'pates'], q: 'soupe poulet vermicelles',
+    ing: [['poulet', 220], ['pates', 140], ['carotte', 120], ['poireau', 100], ['bouillon', .5], ['huileO', 15], ['herbes', 1], ['citron', 10], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{carotte} en rondelles, {poireau} en rondelles lavées, {poulet} de poulet en petits cubes.'],
+      ['mijote', 15, 'Casserole, {huileO} d’huile : légumes 5 minutes. {bouillon} de bouillon, 1 litre d’eau, {herbes} d’herbes. Frémissement 10 minutes.'],
+      ['mijote', 8, 'Poulet et {pates} de vermicelles (ou petites pâtes), 8 minutes.'],
+      ['sert', 0, 'Un trait de jus de {citron}. Chaud et réconfortant.']
+    ]
+  },
+  pl16: {
+    n: 'Polenta crémeuse, champignons & poulet', slot: 'plat', min: 25, s: ['automne', 'hiver'], pl: ['polenta', 'champignon', 'poulet'], q: 'polenta crémeuse champignons',
+    ing: [['polenta', 100], ['lait', 250], ['poulet', 150], ['champignon', 150], ['creme', 30], ['emmental', 20], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['poele', 8, 'Poêle, {huileO} d’huile : {poulet} de poulet en lanières 5 minutes, {champignon} de champignons en lamelles 3 minutes, {creme} de crème, {herbes} d’herbes.'],
+      ['casserole', 5, '{lait} de lait et {eau|polenta|2} d’eau salée à frémissement. {polenta} en pluie en fouettant, 3 à 5 minutes. {emmental} d’emmental.']
+    ]
+  },
+  pl17: {
+    n: 'Tajine de poulet aux carottes & semoule', slot: 'plat', min: 45, s: ['automne', 'hiver', 'printemps'], v: 'bol', pl: ['semoule', 'poulet', 'carotte'], q: 'tajine poulet carottes',
+    ing: [['poulet', 185], ['semoule', 130], ['carotte', 200], ['oignon', 50], ['raisin', 20], ['huileO', 15], ['cumin', 1], ['bouillon', .5], ['citron', 15], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{carotte} en bâtonnets, {oignon} émincé, {poulet} de poulet en gros morceaux.'],
+      ['poele', 5, 'Cocotte, {huileO} d’huile : poulet et oignon 5 minutes avec {cumin} de cumin.'],
+      ['mijote', 25, 'Carottes, {raisin} de raisins secs, {bouillon} de bouillon, un verre d’eau. Couvercle, feu doux 25 minutes. Jus de {citron} à la fin.'],
+      ['repos', 5, 'Semoule : {semoule}, sel, {eau|semoule|1.2} d’eau bouillante, assiette dessus 5 minutes. Égrène.']
+    ]
+  },
+  pl18: {
+    n: 'Burger maison & pommes de terre au four', slot: 'plat', min: 35, four: 1, s: ['printemps', 'ete', 'automne'], pl: ['croque', 'pdt', 'salade'], q: 'burger maison frites au four',
+    ing: [['painburger', 75], ['boeuf', 150], ['emmental', 30], ['tomate', 80], ['salade', 20], ['pdt', 300], ['huileO', 12], ['moutarde', 1], ['sel', 0]],
+    steps: [
+      ['four', 30, 'Four à 210 °C. {pdt} de pommes de terre en frites épaisses avec la peau, {huileO} d’huile, sel. 30 minutes en retournant.'],
+      ['poele', 6, '{boeuf} à la poêle, 3 minutes par face. {emmental} d’emmental dessus la dernière minute, couvercle.'],
+      ['sert', 0, '{painburger} grillé, {moutarde} de moutarde, {salade} de salade, {tomate}, steak. Frites à côté.']
+    ]
+  },
+  pl19: {
+    n: 'Risotto crémeux au poulet & champignons', slot: 'plat', min: 35, s: ['automne', 'hiver'], v: 'bol', pl: ['riz', 'poulet', 'champignon'], q: 'risotto poulet champignons',
+    ing: [['riz', 130], ['poulet', 150], ['champignon', 150], ['oignon', 40], ['bouillon', .5], ['emmental', 25], ['beurre', 10], ['huileO', 10], ['sel', 0]],
+    steps: [
+      ['poele', 5, 'Poêle, la moitié de l’huile ({huileO} au total) : {poulet} de poulet en dés 5 minutes. Réserve.'],
+      ['casserole', 3, 'Casserole, reste d’huile : {oignon} 2 minutes, {riz} de riz non rincé 1 minute, il devient nacré.'],
+      ['mijote', 18, '{bouillon} de bouillon dans {eau|riz|3} d’eau chaude. Une louche, remue jusqu’à absorption, une autre… 18 minutes. {champignon} de champignons à mi-cuisson.'],
+      ['melange', 0, 'Hors du feu : poulet, {beurre} de beurre, {emmental} d’emmental. 1 minute en remuant : crémeux.']
+    ]
+  },
+  pl20: {
+    n: 'Bœuf bourguignon express & purée', slot: 'plat', min: 45, s: ['hiver'], pl: ['puree', 'boulettes', 'carotte', 'champignon'], q: 'boeuf bourguignon rapide',
+    ing: [['boeuf', 160], ['carotte', 120], ['champignon', 120], ['oignon', 50], ['tomC', 100], ['bouillon', .5], ['farine', 10], ['pdt', 380], ['lait', 100], ['beurre', 15], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['poele', 5, 'Cocotte à feu moyen : {boeuf} en morceaux, doré 4 minutes. {farine} de farine, 1 minute.'],
+      ['mijote', 30, '{oignon}, {carotte} en rondelles, {champignon} de champignons, {tomC} de tomates, {bouillon} de bouillon, {herbes} d’herbes, un grand verre d’eau. Couvercle, feu doux 30 minutes.'],
+      ['casserole', 20, 'Purée : {pdt} de pommes de terre, eau salée 20 minutes, écrasées avec {lait} de lait et {beurre} de beurre.']
+    ]
+  },
+  pl21: {
+    n: 'Salade César au poulet & croûtons', slot: 'plat', min: 25, s: ['printemps', 'ete'], v: 'bol', pl: ['salade', 'poulet', 'oeuf', 'croque'], q: 'salade césar maison',
+    ing: [['poulet', 170], ['salade', 120], ['pain', 72], ['oeuf', 55], ['emmental', 25], ['fb', 60], ['moutarde', 1], ['citron', 15], ['huileO', 15], ['pdt', 250], ['sel', 0]],
+    steps: [
+      ['casserole', 15, '{pdt} de pommes de terre en cubes, eau salée 12 minutes. Dans la même eau, {oeuf} 10 minutes.'],
+      ['poele', 8, 'Poêle, un tiers de l’huile ({huileO} au total) : {poulet} de poulet 4 minutes par face. Puis {pain} de pain en cubes, 3 minutes : croûtons.'],
+      ['melange', 0, 'Sauce : {fb} de fromage blanc, {moutarde} de moutarde, jus de {citron}, reste d’huile, {emmental} d’emmental.'],
+      ['sert', 0, '{salade} de salade, pommes de terre, poulet tranché, œufs, croûtons, sauce.']
+    ]
+  },
+  pl22: {
+    n: 'Gratin de pâtes au jambon & brocoli', slot: 'plat', min: 35, four: 1, s: ['automne', 'hiver'], pl: ['pates', 'brocoli', 'croque'], q: 'gratin de pâtes jambon',
+    ing: [['pates', 130], ['jambon', 80], ['brocoli', 150], ['lait', 150], ['creme', 30], ['emmental', 40], ['oeuf', 55], ['sel', 0]],
+    steps: [
+      ['casserole', 9, '{pates} de pâtes, temps du paquet moins 2 minutes. {brocoli} en fleurettes dans la même eau les 4 dernières minutes.'],
+      ['melange', 0, 'Bats {oeuf}, {lait} de lait, {creme} de crème. Ajoute pâtes, brocoli, {jambon} de jambon en lanières.'],
+      ['four', 20, 'Plat, {emmental} d’emmental dessus, four à 200 °C, 20 minutes.']
+    ]
+  },
+  pl23: {
+    n: 'Poulet au citron, pommes de terre grenaille & courgettes', slot: 'plat', min: 40, four: 1, s: ['printemps', 'ete'], pl: ['poulet', 'pdt', 'courgette'], q: 'poulet citron pommes de terre four',
+    ing: [['poulet', 225], ['pdt', 555], ['courgette', 200], ['citron', 30], ['huileO', 25], ['ail', 5], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Four à 200 °C. {pdt} de pommes de terre coupées en deux, {courgette} en demi-rondelles épaisses.'],
+      ['four', 35, 'Plaque : pommes de terre, {huileO} d’huile, {ail} écrasé, sel, {herbes} d’herbes. 15 minutes. Ajoute {poulet} de poulet, les courgettes et {citron} en rondelles : 20 minutes de plus.']
+    ]
+  },
+  pl24: {
+    n: 'Pad thaï au poulet (sans cacahuète)', slot: 'plat', min: 25, s: ['printemps', 'ete', 'automne'], v: 'bol', pl: ['pates', 'poulet', 'oeuf', 'carotte'], q: 'pad thai poulet maison',
+    ing: [['pates', 140], ['poulet', 165], ['oeuf', 55], ['carotte', 100], ['citron', 20], ['soja', 1.5], ['miel', 10], ['huileC', 15], ['ail', 5]],
+    steps: [
+      ['casserole', 8, '{pates} de nouilles de riz (ou spaghetti), temps du paquet. Égoutte, rince à l’eau froide.'],
+      ['poele', 6, 'Wok à feu vif, {huileC} d’huile : {poulet} de poulet en lanières 5 minutes, {ail} écrasé. Pousse sur le côté, brouille {oeuf}.'],
+      ['poele', 2, 'Nouilles, {carotte} râpée, {soja} de sauce soja, {miel} de miel, jus de {citron} : 2 minutes.']
+    ]
+  },
+  pl25: {
+    n: 'Tortilla espagnole au poulet & poivrons', slot: 'plat', min: 35, s: ['printemps', 'ete'], pl: ['omelette', 'pdt', 'salade'], q: 'tortilla espagnole',
+    ing: [['oeuf', 220], ['pdt', 350], ['poulet', 85], ['poivron', 80], ['oignon', 40], ['huileO', 20], ['salade', 40], ['paprika', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{pdt} de pommes de terre en fines tranches, {oignon} et {poivron} émincés, {poulet} de poulet en petits dés.'],
+      ['poele', 15, 'Poêle, feu doux, les deux tiers de l’huile ({huileO} au total) : pommes de terre, oignon, poivron, poulet, {paprika} de paprika, couvercle 15 minutes.'],
+      ['poele', 8, 'Bats {oeuf}, ajoute le tout. Reste d’huile, feu doux, couvercle 6 minutes. Retourne sur une assiette, 2 minutes de l’autre côté.'],
+      ['sert', 0, 'Avec {salade} de salade.']
+    ]
+  },
+  pl26: {
+    n: 'Pâtes au pesto d’épinards & poulet', slot: 'plat', min: 20, s: ['printemps', 'ete'], pl: ['pates', 'poulet', 'tomate'], q: 'pesto épinards maison',
+    ing: [['pates', 140], ['poulet', 150], ['epinard', 100], ['emmental', 25], ['huileO', 20], ['ail', 5], ['citron', 10], ['tomate', 120], ['sel', 0]],
+    steps: [
+      ['casserole', 10, '{pates} de pâtes, temps du paquet.'],
+      ['mixe', 1, 'Pesto (sans noix) : {epinard} d’épinards décongelés et pressés, {emmental} d’emmental, {ail}, jus de {citron}, les deux tiers de l’huile ({huileO} au total), sel. Mixe 30 secondes.'],
+      ['poele', 6, 'Poêle, reste d’huile : {poulet} de poulet en lanières 6 minutes.'],
+      ['sert', 0, 'Pâtes, pesto, poulet, {tomate} en dés crues.']
+    ]
+  },
+  pl27: {
+    n: 'Poêlée de gnocchis, dinde & légumes d’hiver', slot: 'plat', min: 25, s: ['hiver'], pl: ['gnocchi', 'dinde', 'butternut', 'epinard'], q: 'poêlée gnocchis butternut',
+    ing: [['gnocchi', 310], ['dinde', 185], ['butternut', 200], ['epinard', 80], ['huileO', 20], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{butternut} épluchée en petits cubes de 1,5 cm, {dinde} de dinde en lanières.'],
+      ['poele', 12, 'Grande poêle, feu moyen, la moitié de l’huile ({huileO} au total) : courge, couvercle 8 minutes. Ajoute {gnocchi} de gnocchis, 5 minutes sans couvercle.'],
+      ['poele', 5, 'Reste d’huile : dinde 4 minutes, {epinard} d’épinards 1 minute, {herbes} d’herbes.']
+    ]
+  },
+  pl28: {
+    n: 'Chili sin carne aux lentilles & riz', slot: 'plat', min: 35, s: ['automne', 'hiver'], v: 'bol', pl: ['riz', 'lentilles', 'mais'], q: 'chili lentilles',
+    ing: [['lentC', 70], ['riz', 120], ['harR', 80], ['mais', 60], ['tomC', 200], ['oignon', 40], ['huileO', 12], ['cumin', 1], ['paprika', 1], ['fb', 60], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Rince {lentC} de lentilles corail et {harR} de haricots rouges jusqu’à ce que l’eau soit claire : moins de gaz.'],
+      ['mijote', 20, 'Cocotte, {huileO} d’huile : {oignon} 3 minutes, {cumin} de cumin, {paprika} de paprika. Lentilles, haricots, {mais} de maïs, {tomC} de tomates, un verre d’eau. Feu doux 18 minutes.'],
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['sert', 0, 'Une cuillère de fromage blanc ({fb}) par-dessus.']
+    ]
+  },
+  pl29: {
+    n: 'Croque-monsieur au four & salade', slot: 'plat', min: 25, four: 1, s: ['automne', 'hiver', 'printemps'], pl: ['croque', 'salade', 'tomate'], q: 'croque monsieur four béchamel',
+    ing: [['pain', 216], ['jambon', 120], ['emmental', 50], ['lait', 80], ['beurre', 10], ['salade', 60], ['tomate', 120], ['huileO', 5]],
+    steps: [
+      ['four', 15, 'Four à 200 °C. Beurre {pain} de pain ({beurre}), garnis de {jambon} de jambon et la moitié de l’emmental ({emmental} au total). Referme, le reste d’emmental dessus. 12 à 15 minutes, gratiné.'],
+      ['sert', 0, 'Avec {salade} de salade et {tomate}, {huileO} d’huile. Un verre de lait ({lait}).']
+    ]
+  },
+  pl30: {
+    n: 'Poulet tikka au four, riz & concombre-yaourt', slot: 'plat', min: 35, four: 1, s: ['ete', 'printemps'], pl: ['riz', 'poulet', 'concombre'], q: 'poulet tikka four',
+    ing: [['poulet', 195], ['fb', 115], ['curry', 1], ['paprika', 1], ['citron', 15], ['riz', 150], ['concombre', 150], ['huileO', 10], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Mélange la moitié de {fb} de fromage blanc, {curry} de curry, {paprika} de paprika, jus de {citron}, sel. Enrobe {poulet} de poulet en morceaux (15 minutes si tu as le temps).'],
+      ['four', 20, 'Four à 220 °C, plaque huilée ({huileO}) : 18 à 20 minutes. Les bords dorent sans noircir.'],
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['sert', 0, 'Sauce : reste de fromage blanc, {concombre} râpé, sel.']
+    ]
+  },
+  pl31: {
+    n: 'Semoule aux légumes & boulettes de bœuf', slot: 'plat', min: 35, s: ['printemps', 'ete', 'automne'], v: 'bol', pl: ['semoule', 'boulettes', 'courgette', 'carotte'], q: 'couscous boulettes',
+    ing: [['boeuf', 150], ['semoule', 120], ['courgette', 150], ['carotte', 120], ['tomC', 150], ['huileO', 12], ['cumin', 1], ['bouillon', .5], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Boulettes avec {boeuf} émietté, sel, {cumin} de cumin. {carotte} en rondelles, {courgette} en dés.'],
+      ['poele', 5, 'Cocotte, {huileO} d’huile : boulettes dorées 5 minutes.'],
+      ['mijote', 15, 'Légumes, {tomC} de tomates, {bouillon} de bouillon, un verre d’eau. 15 minutes à feu doux.'],
+      ['repos', 5, 'Semoule : {semoule}, {eau|semoule|1.2} d’eau bouillante, 5 minutes à couvert.']
+    ]
+  },
+  pl32: {
+    n: 'Omelette géante aux pommes de terre & salade', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['omelette', 'pdt', 'salade'], q: 'omelette pommes de terre',
+    ing: [['oeuf', 220], ['pdt', 380], ['emmental', 30], ['huileO', 18], ['salade', 60], ['oignon', 30], ['sel', 0]],
+    steps: [
+      ['casserole', 8, '{pdt} de pommes de terre en cubes, eau salée 7 minutes.'],
+      ['poele', 6, 'Poêle, la moitié de l’huile ({huileO} au total) : cubes et {oignon} émincé, 6 minutes.'],
+      ['poele', 4, '{oeuf} battus, {emmental} d’emmental. Reste d’huile, feu doux, couvercle 4 minutes.'],
+      ['sert', 0, 'Avec {salade} de salade.']
+    ]
+  },
+  pl33: {
+    n: 'Poulet à la moutarde, tagliatelles & haricots verts', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps'], pl: ['pates', 'poulet', 'hverts'], q: 'poulet moutarde crème',
+    ing: [['poulet', 160], ['pates', 130], ['hverts', 150], ['creme', 40], ['moutarde', 2], ['huileO', 10], ['sel', 0]],
+    steps: [
+      ['casserole', 10, '{pates} de tagliatelles, temps du paquet. {hverts} de haricots verts dans une autre casserole, 8 minutes.'],
+      ['poele', 8, 'Poêle, {huileO} d’huile : {poulet} de poulet en lanières 6 minutes. {creme} de crème et {moutarde} de moutarde, 2 minutes.']
+    ]
+  },
+  pl34: {
+    n: 'Bol de quinoa, poulet rôti, betterave & carottes', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps'], v: 'bol', pl: ['quinoa', 'poulet', 'betterave', 'carotte'], q: 'bowl quinoa poulet',
+    ing: [['quinoa', 110], ['poulet', 160], ['betterave', 120], ['carotte', 120], ['feta', 40], ['huileO', 18], ['citron', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 13, 'Rince {quinoa} de quinoa en frottant 30 secondes. {eau|quinoa|2} d’eau salée, couvercle, 12 à 13 minutes.'],
+      ['poele', 8, 'Poêle, un tiers de l’huile ({huileO} au total) : {poulet} de poulet, 4 minutes par face. Tranche.'],
+      ['sert', 0, 'Bol : quinoa, poulet, {betterave} en dés, {carotte} râpée crue, {feta} de feta émiettée. Reste d’huile et jus de {citron}.']
+    ]
+  },
+  pl35: {
+    n: 'Boulettes de poulet, purée & sauce tomate', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps'], pl: ['puree', 'boulettes', 'tomate'], q: 'boulettes de poulet sauce tomate',
+    ing: [['poulet', 170], ['oeuf', 55], ['avoine', 20], ['tomC', 200], ['pdt', 380], ['lait', 100], ['beurre', 15], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 20, 'Purée : {pdt} de pommes de terre, eau salée 20 minutes.'],
+      ['mixe', 1, 'Mixe {poulet} de poulet, {oeuf}, {avoine} de flocons, sel, {herbes} d’herbes. Forme des boulettes.'],
+      ['poele', 5, 'Poêle, {huileO} d’huile : boulettes 5 minutes.'],
+      ['mijote', 10, '{tomC} de tomates, couvercle, 10 minutes à feu doux.'],
+      ['melange', 0, 'Écrase les pommes de terre avec {lait} de lait et {beurre} de beurre.']
+    ]
+  },
+  pl36: {
+    n: 'Penne à la tomate & à la dinde', slot: 'plat', min: 20, s: ['printemps', 'ete', 'automne'], pl: ['pates', 'dinde', 'tomate'], q: 'penne sauce tomate',
+    ing: [['pates', 140], ['dinde', 150], ['tomC', 200], ['ail', 5], ['huileO', 12], ['emmental', 25], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 10, '{pates} de penne, temps du paquet moins 1 minute.'],
+      ['poele', 5, 'Poêle, {huileO} d’huile : {dinde} de dinde en dés 4 minutes, {ail} écrasé 30 secondes.'],
+      ['mijote', 8, '{tomC} de tomates, {herbes} d’herbes, 8 minutes. Pâtes dans la sauce, {emmental} d’emmental.']
+    ]
+  },
+  pl37: {
+    n: 'Poulet rôti entier du dimanche, légumes racines', slot: 'plat', min: 70, four: 1, s: ['automne', 'hiver'], pl: ['poulet', 'pdt', 'carotte', 'butternut'], q: 'poulet rôti légumes four',
+    ing: [['poulet', 230], ['pdt', 450], ['carotte', 120], ['butternut', 150], ['huileO', 25], ['herbes', 1], ['ail', 5], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Four à 190 °C. {pdt}, {carotte} et {butternut} en gros morceaux.'],
+      ['four', 45, 'Plat : légumes, {huileO} d’huile, {herbes} d’herbes, {ail} en chemise, sel. {poulet} de poulet (cuisses, filets ou un poulet entier) posé dessus. 45 minutes (1 h 15 pour un poulet entier), arrose avec le jus à mi-cuisson.']
+    ]
+  },
+  pl38: {
+    n: 'Nouilles sautées au tofu & légumes', slot: 'plat', min: 20, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['pates', 'tofu', 'brocoli', 'carotte'], q: 'tofu sauté nouilles',
+    ing: [['tofu', 180], ['pates', 130], ['brocoli', 120], ['carotte', 80], ['oeuf', 55], ['huileC', 15], ['soja', 1.5], ['miel', 5]],
+    steps: [
+      ['coupe', 0, 'Presse {tofu} de tofu 5 minutes dans un torchon, cubes de 2 cm.'],
+      ['casserole', 9, '{pates} de nouilles, temps du paquet. {brocoli} dans la même eau les 4 dernières minutes.'],
+      ['poele', 8, 'Wok à feu vif, {huileC} d’huile : tofu 7 minutes, doré partout. {carotte} râpée, {oeuf} brouillé, nouilles, brocoli, {soja} de sauce soja, {miel} de miel.']
+    ]
+  },
+  pl39: {
+    n: 'Hachis parmentier de poulet & champignons', slot: 'plat', min: 45, four: 1, s: ['automne', 'hiver'], pl: ['puree', 'poulet', 'champignon'], q: 'parmentier de poulet',
+    ing: [['poulet', 160], ['champignon', 150], ['pdt', 400], ['lait', 120], ['beurre', 15], ['emmental', 30], ['oignon', 40], ['huileO', 8], ['sel', 0]],
+    steps: [
+      ['casserole', 20, '{pdt} de pommes de terre, eau salée 20 minutes, puis purée avec {lait} de lait et {beurre} de beurre.'],
+      ['poele', 8, 'Poêle, {huileO} d’huile : {oignon} 2 minutes, {poulet} de poulet haché au couteau 4 minutes, {champignon} de champignons 2 minutes.'],
+      ['four', 15, 'Plat : poulet, purée, {emmental} d’emmental. Four à 200 °C, 15 minutes.']
+    ]
+  },
+  pl40: {
+    n: 'Salade de riz du Viking', slot: 'plat', min: 20, s: ['ete', 'printemps'], v: 'bol', pl: ['riz', 'oeuf', 'tomate', 'mais'], q: 'salade de riz',
+    ing: [['riz', 130], ['oeuf', 110], ['poulet', 100], ['tomate', 150], ['mais', 60], ['concombre', 100], ['huileO', 18], ['vinaigre', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, '{riz}, {eau|riz|1.5} d’eau salée, 12 minutes. Étale pour refroidir. {oeuf} 10 minutes dans l’eau bouillante.'],
+      ['poele', 8, '{poulet} de poulet à la poêle, 4 minutes par face, en dés.'],
+      ['sert', 0, 'Riz, poulet, {tomate}, {concombre}, {mais} de maïs, œufs en quartiers. {huileO} d’huile, {vinaigre} de vinaigre, sel.']
+    ]
+  },
+  pl41: {
+    n: 'Dinde à la crème, champignons & riz', slot: 'plat', min: 25, s: ['automne', 'hiver'], pl: ['riz', 'dinde', 'champignon'], q: 'escalope dinde crème champignons',
+    ing: [['dinde', 175], ['riz', 145], ['champignon', 150], ['creme', 45], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, '{riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['poele', 10, 'Poêle, {huileO} d’huile : {dinde} de dinde 3 minutes par face. Réserve. {champignon} de champignons 4 minutes, {creme} de crème, {herbes} d’herbes, remets la dinde 1 minute.']
+    ]
+  },
+  pl42: {
+    n: 'Gratin de courgettes, pommes de terre & poulet', slot: 'plat', min: 45, four: 1, s: ['ete', 'printemps'], pl: ['pdt', 'courgette', 'poulet'], q: 'gratin courgettes pommes de terre',
+    ing: [['pdt', 420], ['courgette', 200], ['poulet', 180], ['lait', 145], ['creme', 35], ['emmental', 50], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Four à 190 °C. {pdt} de pommes de terre et {courgette} en fines rondelles, {poulet} de poulet en dés.'],
+      ['four', 35, 'Plat : couches de pommes de terre, courgettes, poulet. {lait} de lait et {creme} de crème mélangés par-dessus, sel. {emmental} d’emmental. 35 minutes.']
+    ]
+  },
+  pl43: {
+    n: 'Poke bowl poulet, riz, concombre & maïs', slot: 'plat', min: 20, s: ['ete', 'printemps'], v: 'bol', pl: ['riz', 'poulet', 'concombre', 'mais'], q: 'poke bowl poulet',
+    ing: [['riz', 145], ['poulet', 180], ['concombre', 120], ['mais', 65], ['carotte', 80], ['soja', 1.5], ['miel', 5], ['huileC', 15]],
+    steps: [
+      ['casserole', 12, '{riz}, {eau|riz|1.5} d’eau salée, 12 minutes. Laisse tiédir.'],
+      ['poele', 6, 'Poêle, la moitié de l’huile ({huileC} au total) : {poulet} de poulet en dés, 5 minutes. {soja} de sauce soja et {miel} de miel, 1 minute.'],
+      ['sert', 0, 'Bol : riz, poulet, {concombre} en dés, {mais} de maïs, {carotte} râpée. Reste d’huile.']
+    ]
+  },
+  pl44: {
+    n: 'Poulet aux abricots & semoule', slot: 'plat', min: 35, s: ['ete'], v: 'bol', pl: ['semoule', 'poulet', 'FRUIT'], q: 'poulet abricots',
+    ing: [['poulet', 195], ['abricot', 135], ['semoule', 140], ['oignon', 40], ['huileO', 15], ['cumin', 1], ['miel', 5], ['sel', 0]],
+    steps: [
+      ['poele', 5, 'Cocotte, {huileO} d’huile : {oignon} et {poulet} de poulet en morceaux, 5 minutes, {cumin} de cumin.'],
+      ['mijote', 15, '{abricot} coupés en deux, {miel} de miel, un verre d’eau. 15 minutes à feu doux.'],
+      ['repos', 5, '{semoule}, {eau|semoule|1.2} d’eau bouillante, 5 minutes à couvert.']
+    ]
+  },
+  pl45: {
+    n: 'Lentilles vertes, poulet & carottes', slot: 'plat', min: 35, s: ['hiver', 'automne'], v: 'bol', pl: ['lentilles', 'poulet', 'carotte'], q: 'lentilles poulet carottes',
+    ing: [['lentV', 125], ['poulet', 235], ['carotte', 150], ['oignon', 40], ['bouillon', .5], ['huileO', 20], ['moutarde', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Rince {lentV} de lentilles. {carotte} en rondelles, {oignon} émincé.'],
+      ['mijote', 25, 'Casserole : lentilles, carottes, oignon, {bouillon} de bouillon, eau froide à 3 cm au-dessus. Frémissement 25 minutes. Sale à la fin (sinon elles restent dures).'],
+      ['poele', 8, '{poulet} de poulet à la poêle, {huileO} d’huile, 4 minutes par face.'],
+      ['sert', 0, 'Lentilles égouttées, {moutarde} de moutarde mélangée, poulet tranché.']
+    ]
+  },
   /* Pots de la semaine */
   po1: {
     n: 'Shots gingembre, citron & curcuma', slot: 'pot', min: 15, v: 'verre', pl: ['verre:#f2b21a'], q: 'shot gingembre citron curcuma maison',
@@ -1613,19 +2281,19 @@ const PCOL = {
   champignon: 'blanc', oignon: 'blanc', banane: 'blanc', poire: 'blanc', compote: 'blanc', dattes: 'blanc'
 };
 
-/* Rotation sur deux semaines (index 0 = lundi de la semaine A, 7 = lundi de la semaine B) */
-const BF_ROT = ['m1', 'm2', 'm4', 'm1', 'm2', 'm5', 'm3'];
+/* Rotation sur quatre semaines (index 0 = lundi de la semaine 1, 7 = lundi de la semaine 2…) : les pancakes et le shake reviennent souvent */
+const BF_ROT = ['m3',  'mb01',  'm1',  'm3',  'mb05',  'mb06',  'm3',  'mb02',  'm3',  'mb07',  'mb04',  'm3',  'mb09',  'm3',  'm3',  'mb10',  'mb11',  'm3',  'mb12',  'mb16',  'm3',  'mb13',  'm3',  'mb14',  'm2',  'm3',  'mb15',  'mb08'];
 /* 16 h 30 : surtout des shakes, à boire 1 heure avant la séance */
-const SN_ROT = ['c1', 'c2', 'c1', 'c3', 'c1', 'c3', 'c2'];
-const BF_ALT = { 0: 'm6', 2: 'm7', 5: 'm7' };
-const SN_ALT = { 1: 'c5', 4: 'c4' };
+const SN_ROT = ['c1',  'cs03',  'c1',  'cs04',  'c1',  'cs05',  'c1',  'cs01',  'c1',  'cs06',  'c1',  'cs07',  'c1',  'cs02',  'c1',  'cs08',  'c1',  'cs09',  'c1',  'c2',  'c1',  'cs10',  'c1',  'cs03',  'c1',  'c3',  'c1',  'cs04'];
+const BF_ALT = { 2: 'm6', 16: 'm7' };
+const SN_ALT = { 9: 'c4', 23: 'c5' };
 
-/* Plats par saison. Chaque semaine prend 7 plats qui se suivent, en décalant de 3 d'une semaine à l'autre. */
+/* Plats par saison. Chaque semaine prend les 7 plats suivants de la liste : pas un plat ne revient avant 5 à 6 semaines. */
 const POOLS = {
-  automne: ['d1', 'f1', 'd2', 'd8', 'd7', 'f2', 'd4', 'd6', 'd10', 'f3', 'd11', 'd3', 'd5', 'd9'],
-  hiver: ['h1', 'f1', 'd2', 'd8', 'h2', 'f2', 'd4', 'd6', 'd10', 'f3', 'd11', 'd3', 'd5', 'd9'],
-  printemps: ['p1', 'f1', 'd2', 'd8', 'p2', 'f2', 'd4', 'd10', 'p3', 'f3', 'd11', 'd3', 'd5', 'd9'],
-  ete: ['e1', 'f1', 'e2', 'e5', 'e3', 'f2', 'e6', 'e4', 'd10', 'e7', 'd3', 'd5']
+  automne: ['pl01', 'pl02', 'd1', 'pl03', 'pl04', 'f1', 'pl05', 'pl06', 'd2', 'pl07', 'pl08', 'd8', 'pl09', 'pl10', 'd7', 'pl12', 'pl13', 'f2', 'pl14', 'pl15', 'd4', 'pl16', 'pl17', 'd6', 'pl18', 'pl19', 'd10', 'pl22', 'pl24', 'f3', 'pl28', 'pl29', 'd11', 'pl31', 'pl32', 'd3', 'pl33', 'pl34', 'd5', 'pl35', 'pl36', 'd9', 'pl37', 'pl38', 'pl39', 'pl41', 'pl45'],
+  hiver: ['pl01', 'pl02', 'h1', 'pl03', 'pl04', 'f1', 'pl05', 'pl06', 'd2', 'pl07', 'pl08', 'd8', 'pl09', 'pl12', 'h2', 'pl13', 'pl15', 'f2', 'pl16', 'pl17', 'd4', 'pl19', 'pl20', 'd6', 'pl22', 'pl27', 'd10', 'pl28', 'pl29', 'f3', 'pl32', 'pl33', 'd11', 'pl34', 'pl35', 'd3', 'pl37', 'pl38', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
+  printemps: ['pl01', 'pl03', 'p1', 'pl05', 'pl06', 'f1', 'pl08', 'pl09', 'd2', 'pl11', 'pl12', 'd8', 'pl14', 'pl17', 'p2', 'pl18', 'pl21', 'f2', 'pl23', 'pl24', 'd4', 'pl25', 'pl26', 'd10', 'pl29', 'pl30', 'p3', 'pl31', 'pl32', 'f3', 'pl33', 'pl34', 'd11', 'pl35', 'pl36', 'd3', 'pl38', 'pl40', 'd5', 'pl42', 'pl43', 'd9'],
+  ete: ['pl01', 'pl03', 'e1', 'pl06', 'pl09', 'f1', 'pl10', 'pl11', 'e2', 'pl12', 'pl14', 'e5', 'pl18', 'pl21', 'e3', 'pl23', 'pl24', 'f2', 'pl25', 'pl26', 'e6', 'pl30', 'pl31', 'e4', 'pl32', 'pl36', 'd10', 'pl38', 'pl40', 'e7', 'pl42', 'pl43', 'd3', 'pl44', 'd5']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
 const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'] };
@@ -1772,7 +2440,7 @@ const ENG = (function () {
   /* Les plats de la saison que la personne peut manger, dans l'ordre de la rotation */
   function dinnerId(d) {
     const pool = POOLS[weekSeason(d)], ok = pool.filter(allowed), L = ok.length ? ok : ofSlot('plat');
-    return L.length ? L[(weekIdx(d) * 3 + dow(d)) % L.length] : pool[0];
+    return L.length ? L[(((weekIdx(d) * 7 + dow(d)) % L.length + L.length)) % L.length] : pool[0];
   }
   /* Journée cuisine : un jour de la semaine (0 = lundi) où l'on prépare d'avance les plats des n jours suivants */
   let BATCH = null;
@@ -1788,7 +2456,7 @@ const ENG = (function () {
   const MATIN = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'matin'), COLL = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'collation');
 
   /* Petit-déjeuner et collation tournent sur deux semaines : 14 jours sans revoir deux fois la même chose le même jour */
-  const rot = d => (((weekIdx(d) % 2) + 2) % 2) * 7 + dow(d);
+  const rot = d => (((weekIdx(d) % 4) + 4) % 4) * 7 + dow(d);
   function slotInfo(d, slot) {
     const i = rot(d) % BF_ROT.length, j = rot(d) % SN_ROT.length;
     if (slot === 'matin') { const r = BF_ALT[i] && allowed(BF_ALT[i]) ? BF_ALT[i] : BF_ROT[i]; return { slot, id: allowed(r) ? r : pick(MATIN, i, 'matin'), por: 1, d }; }
@@ -4126,8 +4794,16 @@ const ART = (function () {
   };
 
   /* ===== Assiettes composées : chaque aliment à sa place, rien de mélangé (champ « pl » de la recette) ===== */
-  const BASEFILL = { avoine: '#e3cfa8', semoule: '#ecdcae', riz: '#f2e8cf', veloute: '#f0902e', bouillon: '#e6c460' };
+  const BASEFILL = { fb_bol: '#f6f3ec', avoine: '#e3cfa8', semoule: '#ecdcae', riz: '#f2e8cf', veloute: '#f0902e', bouillon: '#e6c460' };
   const DRAW = {
+    fb_bol: (R, c) => dollop(R, c[0], c[1], Math.min(c[2], c[3]) * .8, ['#fbfaf6', '#e9e4d8']),
+    frouges: (R, c) => dots(R, 12, c, 2.400, ['#5a2a6a', '#b32a4a'], 4.400),
+    mais: (R, c) => dots(R, 18, c, 1.900, ['#f6c93a', '#e8b020'], 3.800),
+    lentilles: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .22) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#c86a2e') + dots(R, 30, [c[0], c[1], c[2] * .85, c[3] * .85], .9, ['#e08a4a', '#a8521e'], 1.800),
+    tofu: (R, c) => cubes(R, 7, c, 6.400, ['#efe6cc', '#fbf5e2', '#c9a462'], 7),
+    puree: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .22) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#f3dc9a') + ln('M' + f(c[0] - c[2] * .6) + ' ' + f(c[1]) + 'q' + f(c[2] * .3) + '-5 ' + f(c[2] * .6) + ' 0t' + f(c[2] * .6) + ' 0', '#e0c070', 1.400, .8) + ci(c[0] + 2, c[1] - 3, 3, '#f8e08a'),
+    wrap: (R, c) => [0, 1].map(i => { const x = c[0], y = c[1] + (i ? 6 : -6), w = c[2] * 1.1; return rc(x - w, y - 4.500, w * 2, 10, 5, '#000', 0, .22) + rc(x - w, y - 5.500, w * 2, 10, 5, '#d9b979') + rc(x - w, y - 5.500, w * 2 - 1, 9, 4.500, '#ecd5a3') + el(x + w - 1, y - .5, 2.600, 4.600, '#b98f4e') + ci(x + w - .6, y - 1.500, 1.300, '#6fae45') + ci(x + w - .4, y + 1, 1.100, '#dd3b2e'); }).join(''),
+    croque: (R, c) => [0, 1].map(i => { const x = c[0] + (i ? 5 : -5), y = c[1] + (i ? 5 : -4); return rc(x - c[2] * .7, y - c[3] * .55, c[2] * 1.4, c[3] * 1.1, 3, '#000', 0, .22) + rc(x - c[2] * .7, y - c[3] * .6, c[2] * 1.4, c[3] * 1.1, 3, '#b9823f') + rc(x - c[2] * .6, y - c[3] * .5, c[2] * 1.2, c[3] * .9, 2.400, '#f2c64f') + pa(blob(R, x - 2, y - 2, c[2] * .35, c[3] * .25, 7, .2), '#fbe08a', .8); }).join(''),
     poulet: (R, c) => slices(R, c[0], c[1], 4, c[2] * 1.25, 5.400, R() * 60 - 30, K.poulet),
     dinde: (R, c) => strips(R, 5, c, c[2] * .8, 3.600, ['#ecc9a0', '#f8e2c4'], 5),
     boeuf: (R, c) => el(c[0], c[1] + 1.500, c[2] * .9, c[3] * .7, '#000', 0, .25) + el(c[0], c[1], c[2] * .9, c[3] * .7, '#6b2a22') + ln('M' + f(c[0] - c[2] * .6) + ' ' + f(c[1] - 3) + 'l' + f(c[2] * 1.2) + ' 3M' + f(c[0] - c[2] * .6) + ' ' + f(c[1] + 3) + 'l' + f(c[2] * 1.2) + ' 3', '#3f1712', 1.800, .6) + el(c[0] - 3, c[1] - 3, c[2] * .35, c[3] * .2, '#a85440', 0, .6),
@@ -4174,6 +4850,7 @@ const ART = (function () {
     if (items[0] && items[0].indexOf('verre:') === 0) { const col = items[0].slice(6); return '<ellipse cx="60" cy="108" rx="27" ry="5" fill="#000" opacity=".6" filter="url(#ag-soft)"/>' + pa('M37 20H83L77 100C76.700 104 74.500 106 70.500 106H49.500C45.500 106 43.300 104 43 100Z', '#f4eeeb', .1) + pa('M39.600 34H80.400L75.600 99C75.400 101.800 73.600 103.500 70.600 103.500H49.400C46.400 103.500 44.600 101.800 44.400 99Z', col) + el(60, 34, 20.400, 4.600, '#f6e7b8') + pa('M37 20H83L77 100C76.700 104 74.500 106 70.500 106H49.500C45.500 106 43.300 104 43 100Z', 'none', null, ' stroke="#f4eeeb" stroke-opacity=".6" stroke-width="2"') + '<path d="M43.500 28L48 96" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".3"/>' + ci(84, 22, 8.500, K.banane[0]) + ci(84, 22, 5, K.banane[1], .8); }
     let t = VESSEL[v === 'bol' ? 'bol' : 'assiette']();
     if (v === 'bol' && BASEFILL[items[0]]) { const b = items.shift(); t += fill(R, BASEFILL[b]); if (b !== 'veloute' && b !== 'bouillon' && DRAW[b]) t += DRAW[b](R, [60, 60, 30, 29]); else t += pa(blob(R, 52, 50, 22, 16, 9, .18), '#fff', .12); }
+    else if (v === 'bol') t += fill(R, '#e7dcc4');
     const n = items.length, rad = v === 'bol' ? 16 : 20, sz = n <= 1 ? [26, 24] : n === 2 ? [16, 25] : n === 3 ? [17, 16] : [14, 14];
     items.forEach(function (it, i) {
       let c;
