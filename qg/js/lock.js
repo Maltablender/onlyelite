@@ -102,14 +102,12 @@ setInterval(async () => {
   try { const { data, error } = await sb.rpc('alc_lock_touch', { p_server: sid }); if (!error && data === false) { Lock.map.set(sid, false); Lock.live.delete(sid); if (S.view.serverId === sid) Lock.safe(); renderDock(); } } catch (_) { /* hors ligne */ }
 }, 4 * 60000);
 
-/* Courte absence (lien ou vidéo ouverts depuis QG, puis retour) : le serveur reste ouvert.
-   Absence de plus de 3 minutes, appli quittée ou relancée : il se referme et le code est redemandé. */
-Lock.GRACE = 3 * 60000;
+/* Passer sur une autre page ou appli puis revenir : le serveur reste ouvert.
+   Il ne se referme qu'en sortant du serveur, ou quand l'appli est quittée ou relancée. */
 document.addEventListener('visibilitychange', () => {
   if (!S.session) return;
   if (document.hidden) { Lock.hiddenAt = Date.now(); return; }
-  const away = Lock.hiddenAt ? Date.now() - Lock.hiddenAt : 0; Lock.hiddenAt = 0;
-  if (away > Lock.GRACE) { Lock.hide(); return; }
+  Lock.hiddenAt = 0;
   const sid = S.view && S.view.serverId;                     /* retour rapide : l'ouverture est prolongée côté serveur */
   if (sid && Lock.open(sid)) sb.rpc('alc_lock_touch', { p_server: sid }).then(({ data, error }) => { if (!error && data === false) { Lock.map.set(sid, false); Lock.live.delete(sid); Lock.safe(); renderDock(); } }, () => {});
 });
