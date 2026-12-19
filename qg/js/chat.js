@@ -164,9 +164,9 @@ async function loadMessages(keepScroll = false, quiet = false) {
   const { data, error } = await sb.from('alc_messages').select('*, alc_reactions(user_id,emoji)').eq(col, conv).order('created_at', { ascending: false }).limit(50);
   if (conv !== convId()) return; if (error) { if (!quiet) toast('Impossible de charger les messages.', 'err'); return; }
   const fresh = data.reverse(), same = quiet && !!$('#feed .msg') && msgSig(fresh) === msgSig(S.messages.slice(-fresh.length)) && S.messages.length >= fresh.length;
-  if (same) { if (document.hasFocus()) markRead(conv); return; }      /* rien de neuf : on ne touche pas à l'affichage */
+  if (same) { if (!document.hidden) markRead(conv); return; }      /* rien de neuf : on ne touche pas à l'affichage */
   S.messages = fresh; S.hasMore = data.length === 50; await fetchReplies(S.messages);
-  if (conv !== convId()) return; renderFeed(!keepScroll); if (document.hasFocus()) markRead(conv);
+  if (conv !== convId()) return; renderFeed(!keepScroll); if (!document.hidden) markRead(conv);
 }
 async function loadMore() {
   if (!S.hasMore || S.loadingMore || !S.messages.length) return; S.loadingMore = true;
@@ -204,7 +204,7 @@ function onMessageChange(p) {
   if (conv === convId()) {
     addMessage(m, mine); if (mine) return;
     S.typing.forEach((t, k) => { if (k === conv + '|' + m.author_id) { clearTimeout(t); S.typing.delete(k); } }); renderTyping();
-    if (document.hasFocus()) { Sound.play('receive'); markRead(conv); return; }
+    if (userHere()) { Sound.play('receive'); markRead(conv); return; }
   } else if (mine) return;
   S.unread[conv] = (S.unread[conv] || 0) + 1; renderDock(); renderSide(); renderMembers();
   if (Mute.get().all || Mute.conv(conv)) return;                       /* en sourdine : ni son, ni fenêtre */

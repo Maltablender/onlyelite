@@ -87,7 +87,6 @@ async function leaveServer(sid) {
   if (!await confirmBox('Quitter ce serveur ?', 'Il te faudra le code pour revenir.', 'Quitter')) return;
   await sb.from('alc_members').delete().eq('server_id', sid).eq('user_id', uid()); await loadAll(); goHome(); renderDock();
 }
-function markManyRead(ids) { ids.forEach((id) => { S.lastRead[id] = new Date().toISOString(); delete S.unread[id]; }); store.set('read:' + uid(), S.lastRead); ids.forEach((id) => Notif.clear(id)); renderDock(); renderSide(); renderMembers(); }
 const copyText = (t, msg = 'Copié') => { navigator.clipboard?.writeText(t); toast(msg); Sound.play('pop'); };
 async function quickRename(title, value, max, save) {
   openModal({ title, width: 400, body: `<input id="qrIn" maxlength="${max}" value="${esc(value)}" autofocus>`, foot: '<button class="btn" data-close>Annuler</button><button class="btn primary" id="qrOk">Enregistrer</button>',

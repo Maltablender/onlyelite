@@ -83,21 +83,37 @@ function hydrateSnap(id) {
   S.profiles = new Map(k.p.map((p) => [p.id, p])); S.friendships = k.f || []; S.dms = k.d || []; S.servers = k.s || []; S.roles = k.r || []; S.members = k.m || []; S.channels = k.c || [];
   S.me = S.profiles.get(id) || null; return !!S.me;
 }
+/* Non-lus : l'état « lu » est gardé par le serveur, avec son heure à lui. Ce qui est lu sur le PC l'est aussi sur le téléphone,
+   et une horloge d'appareil en retard ne peut plus laisser de faux voyants. */
 async function loadActivity() {
-  const me = S.session.user.id, { data } = await sb.rpc('alc_last_activity');
-  S.lastRead = store.get('read:' + me, {});
-  S.unread = {};
-  (data || []).forEach((r) => {
-    const seen = S.lastRead[r.conv];
-    if (r.last_author !== me && (!seen || new Date(r.last_at) > new Date(seen))) S.unread[r.conv] = S.unread[r.conv] || 1;
-  });
+  const { data, error } = await sb.rpc('alc_unread'); if (error) return;
+  const keep = S.unread || {}; S.unread = {};
+  (data || []).forEach((r) => { if (!(markRead.local[r.conv] > Date.now() - 4000)) S.unread[r.conv] = r.n || 1; });
+  if (S.view && convId() && S.unread[convId()] && userHere() && nearBottom()) markRead(convId());
+  return keep;
 }
-function markRead(conv) {
-  if (!conv) return;
-  S.lastRead[conv] = new Date().toISOString(); store.set('read:' + uid(), S.lastRead);
-  Notif.clear(conv);
-  if (S.unread[conv]) { delete S.unread[conv]; renderDock(); renderSide(); renderMembers(); }
+/* l'utilisateur est-il devant QG ? (fenêtre visible et utilisée récemment) */
+let lastInput = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((n) => addEventListener(n, () => { lastInput = Date.now(); }, { capture: true, passive: true }));
+const userHere = () => !document.hidden && (document.hasFocus() || Date.now() - lastInput < 60000);
+function markRead(conv) { markManyRead([conv], true); }
+markRead.local = {};
+function markManyRead(ids, quiet) {
+  ids = (ids || []).filter(Boolean); if (!ids.length) return;
+  let changed = false; const now = Date.now();
+  ids.forEach((id) => { markRead.local[id] = now; if (S.unread[id]) { delete S.unread[id]; changed = true; } if (typeof Notif !== 'undefined') Notif.clear(id); });
+  ids.forEach((id) => markManyRead.q.add(id)); clearTimeout(markManyRead.t); markManyRead.t = setTimeout(markManyRead.flush, 600);
+  if (changed || !quiet) { renderDock(); renderSide(); renderMembers(); }
 }
+markManyRead.q = new Set();
+markManyRead.flush = () => { const ids = [...markManyRead.q]; markManyRead.q.clear(); if (ids.length) sb.rpc('alc_mark_read', { p_convs: ids }).then(() => {}, () => {}); };
+addEventListener('pagehide', markManyRead.flush);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { markManyRead.flush(); return; }
+  if (!S.session) return;
+  if (convId() && nearBottom()) markRead(convId());
+  loadActivity().then(() => { renderDock(); renderSide(); renderMembers(); }, () => {});      /* ce qui a été lu sur un autre appareil entre-temps */
+});
 
 /* ---------- accès pratiques ---------- */
 const friendsOf = () => S.friendships.filter((f) => f.status === 'accepted').map((f) => prof(f.requester === uid() ? f.addressee : f.requester));
@@ -137,6 +153,11 @@ function startRealtime() {
   }));
   db.on('postgres_changes', { event: '*', schema: 'public', table: 'alc_messages' }, onMessageChange);
   db.on('postgres_changes', { event: '*', schema: 'public', table: 'alc_reactions' }, onReactionChange);
+  /* lu sur un autre appareil : le voyant s'éteint ici aussi */
+  db.on('postgres_changes', { event: '*', schema: 'public', table: 'alc_reads' }, (p) => {
+    const r = p.new; if (!r || r.user_id !== uid() || !S.unread[r.conv]) return;
+    delete S.unread[r.conv]; if (typeof Notif !== 'undefined') Notif.clear(r.conv); renderDock(); renderSide(); renderMembers();
+  });
   db.subscribe((st) => { if (st === 'SUBSCRIBED' && startRealtime.was) { softReload(); if (convId()) loadMessages(true); } if (st === 'SUBSCRIBED') startRealtime.was = true; });
 
   presenceCh = sb.channel('alc-presence', { config: { private: true, presence: { key: uid() }, broadcast: { self: false } } });

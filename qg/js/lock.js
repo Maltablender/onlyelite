@@ -6,7 +6,32 @@ const Lock = {
   has: (sid) => Lock.map.has(sid),
   open: (sid) => Lock.map.get(sid) === true,
   shut: (sid) => Lock.map.has(sid) && Lock.map.get(sid) !== true,
-  async load() { try { const { data, error } = await sb.rpc('alc_locks'); if (!error) Lock.map = new Map((data || []).map((r) => [r.server_id, !!r.is_open])); } catch (_) { /* hors ligne : on garde l'état connu */ } },
+  /* serveurs déverrouillés pendant cette session de l'appli (au lancement, aucun ne l'est) */
+  live: new Set(),
+  async load() {
+    try {
+      const { data, error } = await sb.rpc('alc_locks'); if (error) return;
+      Lock.map = new Map((data || []).map((r) => [r.server_id, !!r.is_open && Lock.live.has(r.server_id)]));
+      /* resté ouvert d'une session précédente : on le referme côté serveur aussi */
+      (data || []).forEach((r) => { if (r.is_open && !Lock.live.has(r.server_id)) sb.rpc('alc_lock_close', { p_server: r.server_id }).then(() => {}, () => {}); });
+      Lock.remember();
+    } catch (_) { /* hors ligne : on garde l'état connu */ }
+  },
+  /* la liste des serveurs protégés est gardée sur l'appareil, pour que le tout premier affichage les sache fermés */
+  remember() { try { store.set('locked:' + uid(), [...Lock.map.keys()]); } catch (_) { /* stockage indisponible */ } },
+  boot() { (store.get('locked:' + uid(), []) || []).forEach((sid) => { if (!Lock.live.has(sid)) Lock.map.set(sid, false); }); },
+  /* premier endroit où aller sans code : un serveur non protégé (dans l'ordre de la barre), sinon l'accueil */
+  safe() {
+    const order = $$('#dock [data-server]').map((b) => b.dataset.server).concat(S.servers.map((x) => x.id));
+    const sid = order.find((id) => serverOf(id) && !Lock.has(id));
+    if (sid) openServer(sid); else goHome();
+  },
+  /* l'appli passe en arrière-plan (fermée, réduite, téléphone verrouillé) : tout serveur protégé se referme */
+  hide() {
+    const cur = S.view && S.view.serverId, inCall = S.call && S.call.kind !== 'dm' ? channelOf(S.call.id)?.server_id : null;
+    [...Lock.map.keys()].forEach((sid) => { if (Lock.open(sid) && sid !== inCall) Lock.close(sid); });   /* un appel en cours n'est jamais coupé */
+    if (cur && Lock.has(cur) && cur !== inCall) Lock.safe();
+  },
   msg: { bad: 'Code incorrect.', limit: 'Trop d\'essais. Réessaie dans un quart d\'heure.', short: 'Le code doit faire au moins 4 caractères.', none: "Ce serveur n'a pas de code." },
   /* demande le code ; résout à true si le serveur est ouvert */
   ask(sid) {
@@ -24,7 +49,7 @@ const Lock = {
             if (busy || !inp.value) return inp.focus(); busy = true;
             const { data, error } = await sb.rpc('alc_lock_open', { p_server: sid, p_code: inp.value }); busy = false;
             if (error) { err.textContent = 'Vérification impossible. Vérifie ta connexion.'; return; }
-            if (data === 'ok' || data === 'none') { ok = true; if (data === 'ok') Lock.map.set(sid, true); else Lock.map.delete(sid); Sound.play('success'); close(); return; }
+            if (data === 'ok' || data === 'none') { ok = true; if (data === 'ok') { Lock.map.set(sid, true); Lock.live.add(sid); } else { Lock.map.delete(sid); Lock.remember(); } Sound.play('success'); close(); return; }
             err.textContent = Lock.msg[data] || 'Code incorrect.'; inp.value = ''; inp.focus(); Sound.play('error'); w.querySelector('.modal').classList.remove('shake'); void w.offsetWidth; w.querySelector('.modal').classList.add('shake');
           };
           $('#lkGo', w).onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
@@ -35,7 +60,7 @@ const Lock = {
   },
   /* on quitte le serveur : il se referme, et ce qu'on en avait à l'écran est oublié */
   close(sid) {
-    if (!Lock.open(sid)) return; Lock.map.set(sid, false);
+    if (!Lock.open(sid)) return; Lock.map.set(sid, false); Lock.live.delete(sid);
     S.channels.filter((c) => c.server_id === sid).forEach((c) => { S.msgCache.delete(c.id); delete S.unread[c.id]; if (typeof Notif !== 'undefined') Notif.clear(c.id); });
     sb.rpc('alc_lock_close', { p_server: sid }).then(() => {}, () => {}); renderDock();
   },
@@ -61,7 +86,7 @@ const Lock = {
           const { data, error } = await q; busy = false;
           if (error) { err.textContent = "Enregistrement impossible. Vérifie ta connexion."; return; }
           if (data !== 'ok') { err.textContent = need && data === 'bad' ? 'Le code actuel est incorrect.' : Lock.msg[data] || 'Code refusé.'; return; }
-          if (mode === 'remove') Lock.map.delete(sid); else Lock.map.set(sid, true);
+          if (mode === 'remove') Lock.map.delete(sid); else { Lock.map.set(sid, true); Lock.live.add(sid); } Lock.remember();
           close(); Sound.play('success'); renderDock();
           toast(mode === 'remove' ? "Code d'accès retiré" : mode === 'create' ? "Serveur protégé par ton code" : "Code d'accès changé");
           if (mode !== 'remove' && S.view.serverId !== sid) Lock.close(sid);     /* créé depuis l'extérieur : il est verrouillé tout de suite */
@@ -76,3 +101,6 @@ setInterval(async () => {
   const sid = S.view && S.view.serverId; if (!sid || !Lock.open(sid)) return;
   try { const { data, error } = await sb.rpc('alc_lock_touch', { p_server: sid }); if (!error && data === false) { Lock.map.set(sid, false); if (S.view.serverId === sid) goHome(); renderDock(); } } catch (_) { /* hors ligne */ }
 }, 4 * 60000);
+
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.session) Lock.hide(); });
+addEventListener('pagehide', () => { if (S.session) Lock.hide(); });

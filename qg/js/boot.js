@@ -37,7 +37,9 @@
     $('#auth').hidden = true; $('#shell').hidden = false;
     const saved = store.get('view:' + uid(), null);
     const valid = saved && ((saved.type === 'dm' && S.dms.some((d) => d.id === saved.id)) || (['channel', 'voice'].includes(saved.type) && channelOf(saved.id)));
-    setView(valid ? saved : { type: 'home' });
+    Lock.boot();
+    /* au lancement, jamais directement dans un serveur protégé : on part sur un serveur sans code */
+    if (valid && saved.serverId && Lock.has(saved.serverId)) { renderDock(); Lock.safe(); } else setView(valid ? saved : { type: 'home' });
     const prevBuild = store.get('build', null); store.set('build', window.QG_BUILD);
     if (prevBuild && prevBuild !== window.QG_BUILD) setTimeout(() => toast('QG a été mis à jour'), 900);
   }
@@ -50,6 +52,7 @@
       fresh.then(() => {
         if (!S.me) { sb.auth.signOut().finally(() => location.reload()); return; }
         const v = S.view; if ((['channel', 'voice'].includes(v.type) && !channelOf(v.id)) || (v.type === 'dm' && !S.dms.some((d) => d.id === v.id))) goHome();
+        else if (v.serverId && Lock.shut(v.serverId)) Lock.safe();
         syncRooms(); renderDock(); renderSide(); renderMembers(); refreshHead(); if (S.view.type === 'home') renderMain(); applyPrefs();
       }).catch(() => {});
       return;
