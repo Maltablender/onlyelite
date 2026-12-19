@@ -120,8 +120,12 @@ $('#dock').addEventListener('click', (e) => {
 $('#dock').addEventListener('pointerdown', (e) => {
   const from = e.target.closest('[data-server]'); if (!from || e.button) return;
   const sid = from.dataset.server, x0 = e.clientX, y0 = e.clientY; let ghost = null, target = null;
+  /* au doigt : un appui long (sans bouger) est nécessaire pour déplacer un serveur ; sinon la barre défile normalement */
+  const touch = e.pointerType === 'touch'; let held = !touch;
+  const hold = touch ? setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(12); } catch (_) { /* pas de vibreur */ } from.classList.add('lifting'); }, 420) : 0;
   const move = (ev) => {
     if (!ghost) {
+      if (!held) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) { clearTimeout(hold); end(null); } return; }
       if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       ghost = from.cloneNode(true); ghost.classList.add('dock-ghost'); document.body.append(ghost); from.classList.add('lifting'); Sound.play('pop');
     }
@@ -130,8 +134,8 @@ $('#dock').addEventListener('pointerdown', (e) => {
     const nt = t && t !== from ? t : null; if (nt !== target) { target?.classList.remove('drop-target'); target = nt; target?.classList.add('drop-target'); }
   };
   const end = (ev) => {
-    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
-    if (!ghost) return; ghost.remove(); from.classList.remove('lifting'); target?.classList.remove('drop-target'); dockDrag.moved = true; setTimeout(() => { dockDrag.moved = false; }, 300);
+    clearTimeout(hold); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+    if (!ghost) { if (touch) from.classList.remove('lifting'); return; } ghost.remove(); from.classList.remove('lifting'); target?.classList.remove('drop-target'); dockDrag.moved = true; setTimeout(() => { dockDrag.moved = false; }, 300);
     const l = Folders.list(), mine = l.find((f) => f.servers.includes(sid));
     const fid = target && (target.dataset.folder || target.querySelector?.('[data-folder]')?.dataset.folder), tsid = target && target.dataset.server;
     const strip = () => l.forEach((f) => { f.servers = f.servers.filter((x) => x !== sid); });
@@ -259,7 +263,7 @@ $('#side').addEventListener('pointerdown', (e) => {
 });
 document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#side')) e.preventDefault(); });
 /* pendant qu'un salon est tenu au doigt, la liste ne défile pas et le menu d'appui long du téléphone ne s'ouvre pas */
-document.addEventListener('touchmove', (e) => { if (S.dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if ((S.dragging || $('.dock-ghost') || $('#dock .lifting')) && e.cancelable) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', (e) => { if (S.dragging && e.target.closest?.('#side')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* ---------- membres ---------- */

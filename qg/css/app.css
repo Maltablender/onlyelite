@@ -490,7 +490,8 @@ html[data-look="mono"] .person:hover .name,html[data-look="mono"] .person:hover 
 .side.sorting .row:not(.dragging){transition:transform .22s var(--ease)}
 .side.sorting{user-select:none}
 .side-list .row{user-select:none;-webkit-user-drag:none} .side-list .row *{-webkit-user-drag:none}
-.side-list [data-chan]{cursor:pointer;touch-action:pan-x}
+.side-list [data-chan]{cursor:pointer;touch-action:pan-y}
+.side-list,.dock{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 #setAvBox,#setBannerBox,#srvBgBox{cursor:pointer}
 #setAvBox .av,#srvIcon{transition:filter .2s,transform .25s var(--spring)} #setAvBox:hover .av,#srvIcon:hover{filter:brightness(1.12);transform:scale(1.03)}
 .crop.wide{width:100%;aspect-ratio:16/9;border-radius:16px}
