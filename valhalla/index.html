@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1797661194";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1797661339";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -2944,10 +2944,10 @@ const SN_ALT = { 9: 'c4', 23: 'c5' };
 
 /* Plats par saison. L'ordre ne compte que dans chaque famille (volaille, légumes secs, viande rouge, abats, poisson) : voir WEEK dans le moteur. */
 const POOLS = {
-  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45', 'ab02', 'ab03', 'ab05', 'ab06', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
-  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45', 'ab02', 'ab03', 'ab05', 'ab06', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
-  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44', 'ab02', 'ab04', 'ab05', 'lg02', 'lg03', 'lg04', 'lg05', 'lg06', 'lg07', 'lg08', 'lg10', 'ab01'],
-  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46', 'ab02', 'ab04', 'ab05', 'lg02', 'lg03', 'lg04', 'lg06', 'lg08', 'lg10', 'ab01']
+  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'ab05', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'ab06', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
+  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'ab05', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'ab06', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
+  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'ab05', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg05', 'lg06', 'lg07', 'lg08', 'lg10', 'ab01'],
+  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'ab05', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg06', 'lg08', 'lg10', 'ab01']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
 const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'], bou: ['po8', 'po9'] };
@@ -3090,10 +3090,14 @@ const ENG = (function () {
     const alt = l.concat(FR_ALL()).find(x => !banned(x[0]));
     return alt || f;
   }
-  /* Semaine équilibrée (repères Santé publique France) : 7 plats du soir, le midi = les restes.
-     Volaille la plupart du temps, légumes secs 2 fois (4 repas), viande rouge 1 fois (2 repas, environ 360 g, sous les 500 g par semaine),
-     abats de volaille un dimanche sur deux, poisson le vendredi pour qui en mange (sinon volaille). */
-  const WEEK = ['vol', 'leg', 'vol', 'rouge', 'poi', 'leg', 'vol'];          // lundi → dimanche
+  /* Semaine équilibrée (repères Santé publique France), 14 repas chauds par semaine.
+     Plat frais midi et soir (par défaut) : volaille la plupart du temps, légumes secs 3 repas, viande rouge 2 repas (environ 400 g, sous les 500 g),
+     abats 1 repas (dimanche soir), poisson 2 repas pour qui en mange (sinon volaille).
+     Restes du soir pour le midi (réglage) : 7 plats cuisinés pour 2, abats un dimanche sur deux. */
+  const WEEK = ['vol', 'leg', 'vol', 'rouge', 'poi', 'leg', 'vol'];          // restes : un plat par soir, lundi → dimanche
+  const WEEK2 = ['vol', 'leg', 'vol', 'rouge', 'vol', 'poi', 'leg', 'vol', 'rouge', 'vol', 'vol', 'leg', 'poi', 'abats'];   // plat frais : midi, soir, du lundi au dimanche
+  let LEFT = false;
+  function setLeft(v) { v = !!v; if (v !== LEFT) { LEFT = v; memo.clear(); } }
   const K_RED = ['boeuf', 'foieB', 'coeurB', 'jambon'], K_OFF = ['foieV', 'coeurV'], K_FISH = ['saumon', 'thon'];
   const K_LEG = { lentV: 60, lentC: 60, poisch: 150, harR: 150, harB: 150 };
   const kindMemo = {};
@@ -3103,27 +3107,37 @@ const ENG = (function () {
     return (kindMemo[rid] = has(K_RED) ? 'rouge' : has(K_OFF) ? 'abats' : has(K_FISH) ? 'poi' : ing.some(it => K_LEG[it[0]] && it[1] >= K_LEG[it[0]]) ? 'leg' : 'vol');
   }
   const K_FB = { poi: 'vol', leg: 'vol', abats: 'vol', rouge: 'vol', vol: 'leg' };
-  function weekDinners(d) {
-    const se = weekSeason(d), w = weekIdx(d), key = 'W' + se + w;
-    if (memo.has(key)) return memo.get(key);
+  /* Les plats d'une semaine pour une saison. avoid : plats à ne pas reprendre (ceux de la semaine d'avant, quand la saison vient de changer) */
+  function weekPick(se, w, avoid) {
     const pool = POOLS[se], ok = pool.filter(allowed), L = ok.length ? ok : ofSlot('plat');
     const by = { vol: [], leg: [], rouge: [], poi: [], abats: [] };
     L.forEach(r => by[dishKind(r)].push(r));
     const res = c => { for (let g = 0; g < 4 && !by[c].length; g++) c = K_FB[c]; return by[c].length ? c : null; };
-    const tpl = off => WEEK.map((c, i) => res(i === 6 && off ? 'abats' : c));      // un dimanche sur deux : abats
+    const tpl = off => LEFT ? WEEK.map((c, i) => res(i === 6 && off ? 'abats' : c)) : WEEK2.map(res);      // restes : abats un dimanche sur deux
     const t0 = tpl(1), t1 = tpl(0), cnt = t => t.reduce((o, k) => { if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
-    const c0 = cnt(t0), c1 = cnt(t1), odd = ((w % 2) + 2) % 2, t = odd ? t1 : t0, seen = {};
+    const c0 = cnt(t0), c1 = cnt(t1), odd = ((w % 2) + 2) % 2, t = odd ? t1 : t0, seen = {}, used = {};
     // numérotation continue sur deux semaines : chaque famille reprend là où elle s'était arrêtée, rien ne revient avant d'avoir tout fait
-    const out = t.map(k => {
+    return t.map(k => {
       if (!k) return L.length ? L[0] : pool[0];
-      const j = seen[k] = (seen[k] == null ? 0 : seen[k] + 1), list = by[k];
-      const base = Math.floor(w / 2) * ((c0[k] || 0) + (c1[k] || 0)) + (odd ? (c0[k] || 0) : 0);
-      return list[(((base + j) % list.length) + list.length) % list.length];
+      const j = seen[k] = (seen[k] == null ? 0 : seen[k] + 1), list = by[k], n = list.length;
+      const base = Math.floor(w / 2) * ((c0[k] || 0) + (c1[k] || 0)) + (odd ? (c0[k] || 0) : 0) + j;
+      // déjà pris : on recule dans la liste (des plats faits il y a longtemps) plutôt que d'empiéter sur la semaine suivante
+      for (let g = 0; g < n; g++) { const r = list[(((base - g) % n) + n) % n]; if (!used[r] && !(avoid && avoid[r])) { used[r] = 1; return r; } }
+      return list[((base % n) + n) % n];
     });
+  }
+  function weekDinners(d) {
+    const se = weekSeason(d), w = weekIdx(d), key = 'W' + (LEFT ? 'L' : 'F') + se + w;
+    if (memo.has(key)) return memo.get(key);
+    const pse = weekSeason(addDays(monday(d), -7));
+    let avoid = null;
+    if (pse !== se) { avoid = {}; weekPick(pse, w - 1, null).forEach(r => { avoid[r] = 1; }); }
+    const out = weekPick(se, w, avoid);
     memo.set(key, out);
     return out;
   }
-  function dinnerId(d) { return weekDinners(d)[dow(d)]; }
+  function dinnerId(d) { return weekDinners(d)[LEFT ? dow(d) : dow(d) * 2 + 1]; }
+  function lunchId(d) { return LEFT ? dinnerId(addDays(d, -1)) : weekDinners(d)[dow(d) * 2]; }
   /* Journée cuisine : un jour de la semaine (0 = lundi) où l'on prépare d'avance les plats des n jours suivants */
   let BATCH = null;
   function setBatch(b) { BATCH = b && b.n > 0 && b.d >= 0 && b.d <= 6 ? { d: +b.d, n: Math.min(3, +b.n) } : null; memo.clear(); }
@@ -3145,7 +3159,8 @@ const ENG = (function () {
     if (slot === 'matin') { const r = BF_ALT[i] && allowed(BF_ALT[i]) ? BF_ALT[i] : BF_ROT[i]; return { slot, id: allowed(r) ? r : pick(MATIN, i, 'matin'), por: 1, d }; }
     if (slot === 'collation') { const r = SN_ALT[j] && allowed(SN_ALT[j]) ? SN_ALT[j] : SN_ROT[j]; return { slot, id: allowed(r) ? r : pick(COLL, j, 'collation'), por: 1, d }; }
     if (slot === 'pot1' || slot === 'pot2' || slot === 'pot3') { const p = potsOf(d); return { slot, id: p[+slot.slice(3) - 1] || p[0], por: 1, d, pot: 1 }; }
-    if (slot === 'soir') { const b = prepDay(d); return { slot, id: dinnerId(d), por: 2, d, prep: b ? dkey(b) : null }; }
+    if (slot === 'soir') { const b = prepDay(d); return { slot, id: dinnerId(d), por: LEFT ? 2 : 1, d, prep: b ? dkey(b) : null }; }
+    if (!LEFT) { const b = prepDay(d); return { slot, id: lunchId(d), por: 1, d, prep: b ? dkey(b) : null }; }
     const y = addDays(d, -1), b = prepDay(y);
     return { slot, id: dinnerId(y), por: 2, left: true, d: y, prep: b ? dkey(b) : null };  // midi = restes de la veille
   }
@@ -3256,10 +3271,11 @@ const ENG = (function () {
       });
     }
     for (let d = start; d <= end; d = addDays(d, 1)) {
-      add(slotInfo(d, 'matin').id, 1, d); add(slotInfo(d, 'collation').id, 1, d); add(dinnerId(d), 2, d);
+      add(slotInfo(d, 'matin').id, 1, d); add(slotInfo(d, 'collation').id, 1, d);
+      if (LEFT) add(dinnerId(d), 2, d); else { add(lunchId(d), 1, d); add(dinnerId(d), 1, d); }
       const wk = weekIdx(d); if (!potWeeks[wk]) { potWeeks[wk] = 1; potsOf(d).forEach(id => add(id, 1, d)); }
     }
-    if (firstLunch) add(dinnerId(addDays(start, -1)), 1, start);
+    if (firstLunch && LEFT) add(dinnerId(addDays(start, -1)), 1, start);
     const items = [];
     Object.keys(need).forEach(function (pid) {
       const p = PRODUCTS[pid], g = need[pid];
@@ -3289,7 +3305,7 @@ const ENG = (function () {
 
   return {
     DAY, NB, dkey, parseKey, addDays, strip, dow, monday, weekIdx, now, today, season, weekSeason,
-    setNow: f => { nowFn = f; }, setK, getK: () => K, setDiet, allowed, resolve, banned, ofSlot,
+    setNow: f => { nowFn = f; }, setK, getK: () => K, setDiet, setLeft, isLeft: () => LEFT, lunchId, allowed, resolve, banned, ofSlot,
     fruitFor, dinnerId, slotInfo, setBudget, budgetInfo, recipeCost, setBatch, prepDay, prepFor, potsOf, dayPlan, batch, macros, slotMacros, dayTotals,
     frac, num, gLabel, mlLabel, qty, stepText, buildList, listSpec, defaultListMode
   };
@@ -6086,7 +6102,7 @@ const ART = (function () {
   /* Portions : 3 500 kcal par jour pour tout le monde, plus ou moins le réglage du Suivi */
   const kNow = () => clamp(1 + (S.set.kadj || 0) / 3500, .6, 1.4);
   /* Ce que mange cette personne : ses allergies, ses aliments à éviter, ses portions */
-  function applyProfile() { E.setDiet(S.set.al || [], S.set.ex || []); E.setBatch(S.set.batch); E.setK(kNow()); E.setBudget(S.set.budget || 70); }
+  function applyProfile() { E.setDiet(S.set.al || [], S.set.ex || []); E.setLeft(!!S.set.left); E.setBatch(S.set.batch); E.setK(kNow()); E.setBudget(S.set.budget || 70); }
   const r5 = (n, s) => Math.round(n / s) * s;
   const targets = () => { const k = E.getK(); return { kcal: r5(3500 * k, 50), p: r5(170 * k, 5), g: r5(390 * k, 5), l: r5(130 * k, 5) }; };
   const day = (k, mk) => { let o = S.j[k]; if (!o && mk) o = S.j[k] = {}; return o || {}; };
@@ -6237,8 +6253,9 @@ const ART = (function () {
   function cookCard(d) {
     const days = E.prepFor(d);
     if (!days.length) return '';
-    const items = days.map(x => { const i = E.slotInfo(x, 'soir'); return '<button class="ck-i" data-a="recipe" data-d="' + E.dkey(x) + '" data-s="soir">' + ART.dish(i.id) + '<span><b>' + esc(RECIPES[i.id].n) + '</b><i>pour ' + JOURS[E.dow(x)] + ' soir et ' + JOURS[(E.dow(x) + 1) % 7] + ' midi</i></span></button>'; }).join('');
-    return '<div class="sec"><h2>Journée cuisine</h2><span>' + days.length + ' plat' + (days.length > 1 ? 's' : '') + ' d’avance</span></div><section class="card cook"><p class="small">Aujourd’hui, en plus du repas du soir, cuisine ces plats. Laisse-les refroidir 1 heure maximum, puis boîtes en verre fermées au frigo : 3 jours maximum. Au-delà, congèle.</p>' + items + '</section>';
+    const sl = E.isLeft() ? ['soir'] : ['midi', 'soir'], n = days.length * sl.length;
+    const items = days.map(x => sl.map(s => { const i = E.slotInfo(x, s); return '<button class="ck-i" data-a="recipe" data-d="' + E.dkey(x) + '" data-s="' + s + '">' + ART.dish(i.id) + '<span><b>' + esc(RECIPES[i.id].n) + '</b><i>pour ' + JOURS[E.dow(x)] + ' ' + s + (E.isLeft() ? ' et ' + JOURS[(E.dow(x) + 1) % 7] + ' midi' : '') + '</i></span></button>'; }).join('')).join('');
+    return '<div class="sec"><h2>Journée cuisine</h2><span>' + n + ' plat' + (n > 1 ? 's' : '') + ' d’avance</span></div><section class="card cook"><p class="small">Aujourd’hui, en plus du repas du soir, cuisine ces plats. Laisse-les refroidir 1 heure maximum, puis boîtes en verre fermées au frigo : 3 jours maximum. Au-delà, congèle.</p>' + items + '</section>';
   }
   const hmin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
   function potsCard(d) {
@@ -6259,7 +6276,7 @@ const ART = (function () {
   }
   function mealRow(s, k) {
     const r = RECIPES[s.id], m = E.slotMacros(s), on = (day(k).m || {})[s.slot], sl = SLOTS.find(x => x[0] === s.slot);
-    const note = s.prep ? '<em>préparé ' + JOURS[E.dow(E.parseKey(s.prep))] + '</em>' : s.left ? '<em>restes d’hier</em>' : s.slot === 'soir' ? 'pour 2 repas' : s.slot === 'collation' && /^c2[01]|^c1$/.test(s.id) ? '1 h avant la séance' : r.min + ' min';
+    const note = s.prep ? '<em>préparé ' + JOURS[E.dow(E.parseKey(s.prep))] + '</em>' : s.left ? '<em>restes d’hier</em>' : s.slot === 'soir' && s.por === 2 ? 'pour 2 repas' : s.slot === 'collation' && /^c2[01]|^c1$/.test(s.id) ? '1 h avant la séance' : r.min + ' min';
     return '<article class="mc' + (on ? ' is-on' : '') + '"><button class="meal-main" data-a="recipe" data-d="' + k + '" data-s="' + s.slot + '">' +
       '<span class="meal-art">' + ART.dish(s.id) + '</span><span class="slot">' + sl[1] + '<i>' + note + '</i></span><span class="meal-n">' + esc(r.n) + '</span>' +
       '<span class="meal-m"><b>' + int(m.kcal) + '</b> kcal<b>' + int(m.p) + NB + 'g</b> prot.</span></button>' +
@@ -6892,6 +6909,8 @@ const ART = (function () {
       '<div class="field full"><label for="pf-name">Prénom</label><input id="pf-name" type="text" data-f="name" maxlength="24" value="' + esc(st.name || '') + '" placeholder="Ton prénom" autocomplete="given-name"></div>' +
       num('h', 'Taille', st.h || 187, 'cm') + num('w0', 'Poids de départ', st.w0 || 65, 'kg') + num('goal', 'Objectif', st.goal || 80, 'kg') + num('budget', 'Budget courses', st.budget || 70, '€ / sem.') +
       '</div><p class="small" style="margin-top:12px">Objectif du jour : <b>' + int(tg.kcal) + ' kcal</b> et ' + tg.p + ' g de protéines. Tu peux l’ajuster dans Suivi, Calories.</p></section>' +
+      '<h2 class="h3">Le midi<span>plat frais ou restes</span></h2><section class="card"><div class="chips">' +
+      [[0, 'Un plat frais chaque midi'], [1, 'Les restes de la veille au soir']].map(o => { const on = !!st.left === !!o[0]; return '<button class="gchip" data-a="pfleft" data-v="' + o[0] + '" aria-pressed="' + on + '">' + (on ? ICON.check : '') + o[1] + '</button>'; }).join('') + '</div><p class="small" style="margin-top:10px">' + (st.left ? 'Le soir, tu cuisines pour 2 : la moitié ce soir, l’autre moitié demain midi.' : 'Midi et soir, un plat différent cuisiné pour toi, en entier.') + '</p></section>' +
       '<h2 class="h3">Journée cuisine<span>préparer les plats d’avance</span></h2><section class="card"><p class="small" style="margin-bottom:10px">Choisis le jour où tu cuisines pour les jours suivants. Tes plats et tes pots de la semaine s’affichent ce jour-là.</p><div class="chips">' +
       ['Aucune'].concat(JOURS.map(cap)).map((j, i) => { const v = i - 1, on = v < 0 ? !st.batch : !!st.batch && st.batch.d === v; return '<button class="gchip" data-a="pfbd" data-v="' + v + '" aria-pressed="' + on + '">' + (on ? ICON.check : '') + j + '</button>'; }).join('') + '</div>' +
       (st.batch ? '<p class="ed-gt" style="margin-top:12px">Je prépare les plats de</p><div class="chips">' + [1, 2, 3].map(n => { const on = st.batch.n === n; return '<button class="gchip" data-a="pfbn" data-v="' + n + '" aria-pressed="' + on + '">' + (on ? ICON.check : '') + n + ' jour' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div><p class="small" style="margin-top:10px">Le ' + JOURS[st.batch.d] + ', tu cuisines les plats ' + (st.batch.n === 1 ? 'du ' + JOURS[(st.batch.d + 1) % 7] : 'du ' + JOURS[(st.batch.d + 1) % 7] + ' au ' + JOURS[(st.batch.d + st.batch.n) % 7]) + '. 3 jours maximum : au frigo, un plat cuisiné se garde 3 jours.</p>' : '') + '</section>' +
@@ -7098,6 +7117,7 @@ const ART = (function () {
     },
     pfal: function (el) { pfName(); const v = el.dataset.v, l = (S.set.al || []).slice(), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else if (ALLERGIES[v]) l.push(v); S.set.al = l; touch('reglages'); applyProfile(); rerender(); tap(); },
     bud: function (el) { S.set.budget = clamp((S.set.budget || 70) + +el.dataset.v, 20, 400); touch('reglages'); applyProfile(); rerender(); tap(); },
+    pfleft: function (el) { pfName(); S.set.left = el.dataset.v === '1'; touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbd: function (el) { pfName(); const v = +el.dataset.v; S.set.batch = v < 0 ? null : { d: v, n: (S.set.batch && S.set.batch.n) || 2 }; touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbn: function (el) { pfName(); if (S.set.batch) S.set.batch.n = clamp(+el.dataset.v, 1, 3); touch('reglages'); applyProfile(); rerender(); tap(); },
     pfex: function (el) { pfName(); const v = el.dataset.v, l = (S.set.ex || []).slice(), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else if (PRODUCTS[v]) l.push(v); S.set.ex = l.slice(0, 40); touch('reglages'); applyProfile(); rerender(); tap(); },
