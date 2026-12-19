@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1797660084";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1797660399";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -2372,6 +2372,238 @@ const RECIPES = {
       ['sert', 0, 'Riz, chili, {emmental} d’emmental qui fond dessus.']
     ]
   },
+  pv23: {
+    n: 'Pot-au-feu express & ses légumes', slot: 'plat', min: 60, s: ['hiver'], v: 'bol', pl: ['bouillon', 'boulettes', 'carotte', 'pdt'], q: 'pot au feu rapide',
+    ing: [['boeuf', 230], ['pdt', 430], ['carotte', 180], ['poireau', 150], ['oignon', 50], ['bouillon', 1], ['herbes', 1], ['moutarde', 1], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{carotte} en gros tronçons de 5 cm, {poireau} en tronçons bien lavés, {pdt} de pommes de terre épluchées entières (ou coupées en deux si grosses), {oignon} en deux.'],
+      ['mijote', 25, 'Grande cocotte : {boeuf} en gros morceaux, oignon, carottes, {bouillon} de bouillon, {herbes} d’herbes, couvre largement d’eau froide. Porte doucement à frémissement, retire la mousse, puis feu doux 25 minutes, couvercle entrouvert.'],
+      ['mijote', 25, 'Ajoute pommes de terre et poireaux : 25 minutes de plus au même petit frémissement. La viande se défait à la fourchette.'],
+      ['sert', 0, 'Viande et légumes dans une assiette creuse, une louche de bouillon, {moutarde} de moutarde à côté. Garde le bouillon : demain, il fait une soupe.']
+    ]
+  },
+  pv24: {
+    n: 'Rigatoni crème de tomate & poulet gratinés', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'poulet', 'tomate'], q: 'pâtes crème de tomate poulet',
+    ing: [['pates', 140], ['poulet', 170], ['tomC', 200], ['creme', 50], ['emmental', 30], ['oignon', 40], ['ail', 5], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 11, '{pates} de rigatoni (ou penne) dans une grande eau salée, temps du paquet moins 1 minute. Garde un verre d’eau de cuisson.'],
+      ['poele', 6, 'Sauteuse, {huileO} d’huile : {poulet} de poulet en dés 5 minutes. Réserve.'],
+      ['mijote', 10, '{oignon} émincé 3 minutes, {ail} écrasé 30 secondes, {tomC} de tomates, {herbes} d’herbes, 6 minutes. {creme} de crème : la sauce devient rose et onctueuse.'],
+      ['melange', 0, 'Pâtes, poulet, un peu d’eau de cuisson dans la sauce, {emmental} d’emmental. Mélange hors du feu 1 minute : ça file.']
+    ]
+  },
+  pv25: {
+    n: 'Biryani de poulet aux épices & raisins', slot: 'plat', min: 40, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'poulet', 'raisin', 'carotte'], q: 'biryani poulet facile',
+    ing: [['poulet', 190], ['riz', 140], ['oignon', 60], ['carotte', 80], ['ppois', 60], ['raisin', 20], ['fb', 50], ['curry', 2], ['cumin', 1], ['curcuma', 1], ['huileO', 15], ['bouillon', .5], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Mélange {poulet} de poulet en cubes, {fb} de fromage blanc, la moitié du curry ({curry} au total), sel. 10 minutes.'],
+      ['poele', 8, 'Cocotte, {huileO} d’huile, feu moyen : {oignon} émincé 5 minutes, doré. Poulet et marinade 3 minutes.'],
+      ['mijote', 15, '{riz} de riz rincé, {carotte} en petits dés, reste du curry, {cumin} de cumin, {curcuma} de curcuma, {bouillon} de bouillon dans {eau|riz|1.6} d’eau. Couvercle, feu doux 13 minutes. {ppois} de petits pois et {raisin} de raisins secs les 5 dernières minutes.'],
+      ['repos', 5, 'Hors du feu, couvercle, 5 minutes. Égrène à la fourchette.']
+    ]
+  },
+  pv26: {
+    n: 'Poulet yassa au citron & oignons, riz', slot: 'plat', min: 45, s: ['printemps', 'ete', 'automne'], pl: ['riz', 'poulet', 'carotte'], q: 'poulet yassa',
+    ing: [['poulet', 190], ['riz', 140], ['oignon', 150], ['citron', 45], ['moutarde', 1], ['carotte', 80], ['huileO', 15], ['ail', 5], ['bouillon', .5], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Marinade : jus de {citron}, {moutarde} de moutarde, {ail} écrasé, sel. {poulet} de poulet en morceaux et {oignon} émincés dedans, 20 minutes (une nuit au frigo, c’est encore mieux).'],
+      ['poele', 6, 'Cocotte, {huileO} d’huile : poulet égoutté 6 minutes, doré. Réserve.'],
+      ['mijote', 25, 'Oignons de la marinade 10 minutes à feu doux : ils fondent. Remets le poulet, le jus de marinade, {carotte} en rondelles, {bouillon} de bouillon, un verre d’eau. Couvercle, 15 minutes.'],
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.']
+    ]
+  },
+  pv27: {
+    n: 'Poulet croustillant au four & potatoes', slot: 'plat', min: 45, four: 1, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['dinde', 'pdt', 'salade'], q: 'poulet croustillant au four',
+    ing: [['poulet', 190], ['farine', 15], ['oeuf', 55], ['avoine', 40], ['paprika', 1], ['pdt', 400], ['huileO', 20], ['fb', 50], ['moutarde', 1], ['salade', 40], ['sel', 0]],
+    steps: [
+      ['four', 15, 'Four à 210 °C. {pdt} de pommes de terre en quartiers avec la peau, la moitié de l’huile ({huileO} au total), {paprika} de paprika, sel. 15 minutes.'],
+      ['coupe', 0, 'Mixe {avoine} de flocons 10 secondes avec sel. Coupe {poulet} de poulet en lanières. Passe-les dans {farine} de farine, {oeuf} battu, flocons.'],
+      ['four', 22, 'Lanières sur la plaque avec les potatoes, reste d’huile en filet. 20 à 22 minutes en retournant à mi-cuisson : dorées et croustillantes.'],
+      ['sert', 0, 'Sauce : {fb} de fromage blanc et {moutarde} de moutarde. {salade} de salade à côté.']
+    ]
+  },
+  pv28: {
+    n: 'Boulettes suédoises sauce crème, purée & haricots verts', slot: 'plat', min: 40, s: ['automne', 'hiver'], pl: ['boulettes', 'puree', 'hverts'], q: 'boulettes suédoises sauce crème',
+    ing: [['boeuf', 180], ['oignon', 30], ['avoine', 15], ['bouillon', .5], ['creme', 50], ['farine', 10], ['beurre', 15], ['pdt', 380], ['lait', 100], ['hverts', 150], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 20, 'Purée : {pdt} de pommes de terre en morceaux, eau salée 20 minutes. {hverts} de haricots verts dans une autre casserole, 8 minutes.'],
+      ['coupe', 0, 'Mélange {boeuf} émietté, {oignon} râpé, {avoine} de flocons, sel, poivre. Petites boulettes de 3 cm.'],
+      ['poele', 7, 'Poêle, la moitié du beurre ({beurre} au total) : boulettes 6 à 7 minutes, dorées partout. Réserve.'],
+      ['mijote', 4, 'Même poêle : {farine} de farine 30 secondes, {bouillon} de bouillon dans un verre d’eau chaude, {creme} de crème. Remets les boulettes, 3 minutes : sauce nappante.'],
+      ['melange', 0, 'Écrase les pommes de terre avec {lait} de lait chaud et le reste du beurre.']
+    ]
+  },
+  pv29: {
+    n: 'Bibimbap au bœuf, œuf & légumes', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'boulettes', 'oeuf', 'carotte'], q: 'bibimbap boeuf',
+    ing: [['riz', 140], ['boeuf', 160], ['oeuf', 55], ['carotte', 80], ['epinard', 80], ['courgette', 80], ['soja', 2], ['miel', 5], ['ail', 5], ['huileC', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, couvercle, 12 minutes.'],
+      ['poele', 5, 'Poêle à feu vif, un tiers de l’huile ({huileC} au total) : {boeuf} émietté 4 minutes, {ail}, {soja} de sauce soja, {miel} de miel. Réserve.'],
+      ['poele', 4, 'Un tiers de l’huile : {carotte} en bâtonnets et {courgette} en bâtonnets 3 minutes, croquants. {epinard} d’épinards 1 minute.'],
+      ['poele', 3, 'Reste d’huile : {oeuf} au plat, 3 minutes, jaune coulant.'],
+      ['sert', 0, 'Grand bol : riz, chaque légume et le bœuf en tas autour, l’œuf au centre. Crève le jaune et mélange tout.']
+    ]
+  },
+  pv30: {
+    n: 'Chili mac & cheese', slot: 'plat', min: 30, s: ['automne', 'hiver'], pl: ['pates', 'boulettes', 'mais'], q: 'chili mac and cheese',
+    ing: [['pates', 120], ['boeuf', 140], ['tomC', 200], ['harR', 45], ['mais', 35], ['oignon', 40], ['emmental', 45], ['lait', 70], ['cumin', 1], ['paprika', 1], ['huileO', 10], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Grande sauteuse, {huileO} d’huile : {oignon} 2 minutes, {boeuf} émietté 4 minutes, {cumin} de cumin, {paprika} de paprika.'],
+      ['mijote', 14, '{tomC} de tomates, {harR} de haricots rouges rincés, {mais} de maïs, {lait} de lait, un verre d’eau. À ébullition, ajoute {pates} de macaronis crus : 12 à 14 minutes à feu moyen en remuant souvent, ils cuisent dans la sauce.'],
+      ['melange', 0, 'Hors du feu : {emmental} d’emmental, couvercle 2 minutes. Ça file.']
+    ]
+  },
+  pv31: {
+    n: 'Poulet à la provençale & pommes de terre rôties', slot: 'plat', min: 45, four: 1, s: ['printemps', 'ete'], pl: ['poulet', 'pdt', 'tomate', 'courgette'], q: 'poulet provençale four',
+    ing: [['poulet', 240], ['pdt', 510], ['tomate', 200], ['courgette', 150], ['oignon', 40], ['ail', 10], ['huileO', 25], ['herbes', 2], ['sel', 0]],
+    steps: [
+      ['four', 15, 'Four à 200 °C. {pdt} de pommes de terre en quartiers, la moitié de l’huile ({huileO} au total), sel. 15 minutes.'],
+      ['coupe', 0, '{tomate} en quartiers, {courgette} en rondelles épaisses, {oignon} en lamelles, {ail} écrasé.'],
+      ['four', 25, 'Ajoute légumes, {poulet} de poulet, reste d’huile, {herbes} d’herbes. 25 minutes : les tomates confisent et font une sauce avec le jus du poulet.']
+    ]
+  },
+  pv32: {
+    n: 'Bœuf bulgogi, riz & concombre', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'boulettes', 'carotte', 'concombre'], q: 'boeuf bulgogi',
+    ing: [['boeuf', 180], ['riz', 140], ['oignon', 50], ['carotte', 80], ['concombre', 100], ['soja', 2], ['miel', 10], ['ail', 5], ['gingembre', 5], ['huileC', 15], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Marinade : {soja} de sauce soja, {miel} de miel, {ail} et {gingembre} de gingembre râpés. {boeuf} en fines lanières (ou émietté) dedans, 10 minutes.'],
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['poele', 6, 'Wok à feu vif, {huileC} d’huile : {oignon} en lamelles 2 minutes, bœuf et marinade 3 à 4 minutes : ça caramélise légèrement.'],
+      ['sert', 0, 'Riz, bœuf, {carotte} râpée et {concombre} en bâtonnets crus.']
+    ]
+  },
+  pv33: {
+    n: 'Poulet général Tao & riz', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'poulet', 'brocoli'], q: 'poulet général tao maison',
+    ing: [['poulet', 190], ['riz', 140], ['brocoli', 150], ['farine', 20], ['soja', 2], ['miel', 15], ['vinaigre', 2], ['ail', 5], ['gingembre', 5], ['paprika', 1], ['huileC', 20], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes. {brocoli} en fleurettes à la vapeur 5 minutes.'],
+      ['coupe', 0, '{poulet} de poulet en cubes de 3 cm, roulés dans {farine} de farine.'],
+      ['poele', 8, 'Poêle, {huileC} d’huile, feu moyen-vif : poulet 7 à 8 minutes en le retournant, croustillant.'],
+      ['mijote', 2, 'Sauce : {soja} de sauce soja, {miel} de miel, {vinaigre} de vinaigre, {ail}, {gingembre} de gingembre râpé, {paprika} de paprika, 3 cuillères d’eau. Verse sur le poulet, 1 à 2 minutes : laqué et brillant.']
+    ]
+  },
+  pv34: {
+    n: 'Macaronis gratinés au jambon', slot: 'plat', min: 35, four: 1, s: ['automne', 'hiver'], pl: ['pates', 'croque', 'salade'], q: 'gratin de macaronis jambon',
+    ing: [['pates', 140], ['jambon', 120], ['lait', 250], ['farine', 15], ['beurre', 15], ['emmental', 50], ['salade', 40], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 8, '{pates} de macaronis, temps du paquet moins 2 minutes.'],
+      ['casserole', 5, 'Béchamel : {beurre} de beurre fondu, {farine} de farine 1 minute, {lait} de lait froid en fouettant jusqu’à épaississement. Sel, poivre, la moitié de l’emmental ({emmental} au total).'],
+      ['four', 20, 'Four à 200 °C. Plat : macaronis, {jambon} de jambon en lanières, béchamel, reste d’emmental. 20 minutes : gratiné.'],
+      ['sert', 0, '{salade} de salade à côté.']
+    ]
+  },
+  pv35: {
+    n: 'Hauts de cuisse barbecue, maïs & pommes de terre', slot: 'plat', min: 45, four: 1, s: ['printemps', 'ete'], pl: ['poulet', 'pdt', 'mais'], q: 'poulet barbecue four',
+    ing: [['hautcuisse', 220], ['pdt', 400], ['mais', 80], ['tomC', 80], ['miel', 15], ['vinaigre', 2], ['soja', 1], ['paprika', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Sauce barbecue maison : {tomC} de tomates, {miel} de miel, {vinaigre} de vinaigre, {soja} de sauce soja, {paprika} de paprika. Enrobe {hautcuisse} de hauts de cuisse.'],
+      ['four', 15, 'Four à 200 °C. {pdt} de pommes de terre en quartiers, {huileO} d’huile, sel : 15 minutes.'],
+      ['four', 25, 'Ajoute le poulet sur la plaque : 25 minutes, en le badigeonnant de sauce à mi-cuisson. Laqué, pas brûlé.'],
+      ['casserole', 3, '{mais} de maïs réchauffé 3 minutes.']
+    ]
+  },
+  pv36: {
+    n: 'Gratin de butternut, poulet & pâtes', slot: 'plat', min: 45, four: 1, s: ['automne', 'hiver'], pl: ['pates', 'butternut', 'poulet'], q: 'gratin butternut pâtes',
+    ing: [['pates', 120], ['butternut', 250], ['poulet', 160], ['creme', 40], ['lait', 100], ['emmental', 40], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, '{butternut} épluchée en cubes de 2 cm, eau salée 12 minutes. Dans une autre casserole, {pates} de pâtes, temps du paquet moins 2 minutes.'],
+      ['poele', 5, '{poulet} de poulet en dés à la poêle, 5 minutes.'],
+      ['four', 20, 'Écrase la moitié de la courge avec {creme} de crème et {lait} de lait : c’est la sauce. Mélange pâtes, poulet, cubes de courge, sauce, {herbes} d’herbes. {emmental} d’emmental dessus. Four à 200 °C, 20 minutes.']
+    ]
+  },
+  pv37: {
+    n: 'Tajine de bœuf, carottes & raisins, semoule', slot: 'plat', min: 60, s: ['automne', 'hiver'], v: 'bol', pl: ['semoule', 'boulettes', 'carotte', 'raisin'], q: 'tajine boeuf carottes',
+    ing: [['boeuf', 180], ['semoule', 130], ['carotte', 200], ['oignon', 50], ['raisin', 25], ['miel', 10], ['cumin', 1], ['bouillon', .5], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Cocotte, {huileO} d’huile, feu vif : {boeuf} en morceaux 5 minutes, doré. {oignon} émincé, {cumin} de cumin, 1 minute.'],
+      ['mijote', 40, '{carotte} en bâtonnets, {raisin} de raisins secs, {miel} de miel, {bouillon} de bouillon, 2 verres d’eau. Couvercle, feu très doux 40 minutes : sucré-salé, fondant.'],
+      ['repos', 5, 'Semoule : {semoule}, sel, {eau|semoule|1.2} d’eau bouillante, assiette dessus 5 minutes.']
+    ]
+  },
+  pv38: {
+    n: 'Bœuf aux brocolis, sauce soja & riz', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'boulettes', 'brocoli'], q: 'boeuf brocoli sauce soja',
+    ing: [['boeuf', 180], ['riz', 140], ['brocoli', 200], ['soja', 2], ['miel', 10], ['ail', 5], ['gingembre', 5], ['farine', 5], ['huileC', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['vapeur', 4, '{brocoli} en fleurettes, 4 minutes à la vapeur : encore croquant.'],
+      ['poele', 5, 'Wok à feu vif, {huileC} d’huile : {boeuf} en lanières ou émietté, 4 minutes.'],
+      ['mijote', 2, 'Sauce : {soja} de sauce soja, {miel} de miel, {ail}, {gingembre} de gingembre, {farine} de farine délayée dans 4 cuillères d’eau. Brocoli dans le wok, sauce : 1 à 2 minutes, ça nappe.']
+    ]
+  },
+  pv39: {
+    n: 'Ragù de bœuf mijoté & polenta crémeuse', slot: 'plat', min: 50, s: ['automne', 'hiver'], pl: ['polenta', 'boulettes', 'tomate'], q: 'ragù de boeuf polenta',
+    ing: [['boeuf', 165], ['polenta', 100], ['lait', 230], ['tomC', 250], ['carotte', 80], ['oignon', 40], ['emmental', 25], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['mijote', 40, 'Cocotte, {huileO} d’huile : {oignon} et {carotte} en petits dés 4 minutes, {boeuf} émietté 5 minutes. {tomC} de tomates, {herbes} d’herbes, un verre d’eau. Couvercle entrouvert, feu très doux 30 minutes : la sauce épaissit et devient profonde.'],
+      ['casserole', 5, 'Polenta : {lait} de lait et {eau|polenta|2} d’eau salée à frémissement, {polenta} en pluie en fouettant, 3 à 5 minutes. {emmental} d’emmental.'],
+      ['sert', 0, 'Polenta crémeuse dans l’assiette, ragù par-dessus.']
+    ]
+  },
+  pv40: {
+    n: 'Pasta al forno poulet, tomate & mozzarella', slot: 'plat', min: 35, four: 1, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'poulet', 'tomate'], q: 'pasta al forno',
+    ing: [['pates', 140], ['poulet', 170], ['tomC', 250], ['mozza', 80], ['emmental', 20], ['oignon', 30], ['ail', 5], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 8, '{pates} de pâtes courtes, temps du paquet moins 3 minutes.'],
+      ['mijote', 10, 'Sauteuse, {huileO} d’huile : {oignon}, {ail}, {poulet} de poulet en dés 5 minutes. {tomC} de tomates, {herbes} d’herbes, 5 minutes.'],
+      ['four', 15, 'Four à 210 °C. Plat : pâtes et sauce mélangées, {mozza} de mozzarella en morceaux, {emmental} d’emmental. 15 minutes : bords croustillants.']
+    ]
+  },
+  pv41: {
+    n: 'Poulet colombo & riz', slot: 'plat', min: 40, s: ['printemps', 'ete', 'automne'], pl: ['riz', 'poulet', 'pdt', 'courgette'], q: 'poulet colombo',
+    ing: [['poulet', 190], ['riz', 120], ['pdt', 150], ['courgette', 120], ['oignon', 40], ['tomC', 100], ['curry', 2], ['cumin', 1], ['ail', 5], ['citron', 15], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Cocotte, {huileO} d’huile : {poulet} de poulet en morceaux 5 minutes avec {curry} de curry et {cumin} de cumin (le colombo, c’est ce mélange). {oignon} et {ail}, 1 minute.'],
+      ['mijote', 25, '{pdt} de pommes de terre en petits cubes, {courgette} en dés, {tomC} de tomates, un verre d’eau. Couvercle, feu doux 25 minutes : les pommes de terre épaississent la sauce. Jus de {citron} à la fin.'],
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.']
+    ]
+  },
+  pv42: {
+    n: 'Rôti de dinde, pommes de terre fondantes & carottes', slot: 'plat', min: 60, four: 1, s: ['automne', 'hiver'], pl: ['dinde', 'pdt', 'carotte'], q: 'rôti de dinde au four',
+    ing: [['dinde', 250], ['pdt', 495], ['carotte', 150], ['oignon', 40], ['bouillon', .5], ['beurre', 20], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['four', 15, 'Four à 190 °C. Plat : {pdt} de pommes de terre en gros morceaux, {carotte} en tronçons, {oignon} en quartiers, {huileO} d’huile, sel. 15 minutes.'],
+      ['four', 40, 'Pose {dinde} de dinde (rôti ou escalopes épaisses) dessus, {beurre} de beurre en morceaux, {herbes} d’herbes. Verse {bouillon} de bouillon dissous dans un verre d’eau. 35 à 40 minutes en arrosant 2 fois : les légumes boivent le jus et fondent.'],
+      ['repos', 5, 'Laisse reposer la viande 5 minutes avant de trancher : elle reste juteuse.']
+    ]
+  },
+  pv43: {
+    n: 'Poulet grillé, semoule chaude & légumes rôtis', slot: 'plat', min: 35, four: 1, s: ['ete', 'printemps'], pl: ['semoule', 'poulet', 'poivron', 'aubergine'], q: 'légumes rôtis four semoule',
+    ing: [['poulet', 190], ['semoule', 130], ['poivron', 120], ['aubergine', 150], ['courgette', 100], ['huileO', 20], ['cumin', 1], ['citron', 15], ['fb', 50], ['sel', 0]],
+    steps: [
+      ['four', 25, 'Four à 210 °C. {poivron}, {aubergine} et {courgette} en gros dés, la moitié de l’huile ({huileO} au total), {cumin} de cumin, sel. 25 minutes.'],
+      ['poele', 10, 'Poêle bien chaude, un peu d’huile : {poulet} de poulet coupé en deux dans l’épaisseur, 4 à 5 minutes par face. Tranche.'],
+      ['repos', 5, 'Semoule : {semoule}, {eau|semoule|1.2} d’eau bouillante, reste d’huile, 5 minutes à couvert. Mélange avec les légumes rôtis et le jus de {citron}.'],
+      ['sert', 0, 'Semoule aux légumes, poulet, {fb} de fromage blanc en sauce.']
+    ]
+  },
+  pv44: {
+    n: 'Gratin de penne à la bolognaise de dinde', slot: 'plat', min: 40, four: 1, s: ['printemps', 'ete'], pl: ['pates', 'dinde', 'tomate'], q: 'gratin pâtes bolognaise',
+    ing: [['pates', 140], ['dinde', 170], ['tomC', 250], ['carotte', 80], ['oignon', 40], ['emmental', 40], ['huileO', 10], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 9, '{pates} de penne, temps du paquet moins 2 minutes.'],
+      ['mijote', 15, '{huileO} d’huile : {oignon} et {carotte} râpée 3 minutes, {dinde} de dinde hachée au couteau 5 minutes, {tomC} de tomates, {herbes} d’herbes, 8 minutes.'],
+      ['four', 15, 'Four à 200 °C. Pâtes et sauce dans un plat, {emmental} d’emmental. 15 minutes.']
+    ]
+  },
+  pv45: {
+    n: 'Courgettes farcies au bœuf & riz', slot: 'plat', min: 50, four: 1, s: ['ete'], pl: ['courgette', 'boulettes', 'riz'], q: 'courgettes farcies',
+    ing: [['courgette', 300], ['boeuf', 170], ['riz', 130], ['tomC', 150], ['oignon', 40], ['emmental', 30], ['huileO', 12], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['coupe', 0, 'Coupe {courgette} en deux dans la longueur, creuse avec une cuillère (garde la chair).'],
+      ['poele', 7, '{huileO} d’huile : {oignon}, chair de courgette hachée, {boeuf} émietté, 6 minutes. {herbes} d’herbes, 3 cuillères de tomates.'],
+      ['four', 30, 'Four à 190 °C. Reste des tomates ({tomC}) au fond du plat, courgettes farcies dessus, {emmental} d’emmental. 30 minutes. Sers avec le riz et la sauce.']
+    ]
+  },
+  pv46: {
+    n: 'Poivrons farcis bœuf-riz gratinés', slot: 'plat', min: 50, four: 1, s: ['ete', 'automne'], pl: ['poivron', 'boulettes', 'riz'], q: 'poivrons farcis boeuf riz',
+    ing: [['poivron', 300], ['boeuf', 170], ['riz', 110], ['tomC', 150], ['oignon', 40], ['mozza', 60], ['huileO', 10], ['paprika', 1], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['poele', 6, '{huileO} d’huile : {oignon} 2 minutes, {boeuf} émietté 4 minutes, {paprika} de paprika. Mélange avec le riz et la moitié des tomates ({tomC} au total).'],
+      ['four', 30, 'Four à 190 °C. Coupe le chapeau de {poivron}, retire les graines, farcis. Reste des tomates au fond du plat, {mozza} de mozzarella dessus. 30 minutes : les poivrons sont fondants.']
+    ]
+  },
   /* Pots de la semaine */
   po1: {
     n: 'Shots gingembre, citron & curcuma', slot: 'pot', min: 15, v: 'verre', pl: ['verre:#f2b21a'], q: 'shot gingembre citron curcuma maison',
@@ -2518,10 +2750,10 @@ const SN_ALT = { 9: 'c4', 23: 'c5' };
 
 /* Plats par saison. Chaque semaine prend les 7 plats suivants de la liste : pas un plat ne revient avant 5 à 6 semaines. */
 const POOLS = {
-  automne: ['pl01', 'pv01', 'pl02', 'pv02', 'd1', 'pv03', 'pl03', 'pv04', 'pl04', 'pv05', 'f1', 'pv06', 'pl05', 'pv07', 'pl06', 'pv08', 'd2', 'pv09', 'pl07', 'pv10', 'pl08', 'pv11', 'pl09', 'pv13', 'pl10', 'pv14', 'd7', 'pv16', 'pl12', 'pv17', 'pl13', 'pv18', 'f2', 'pv19', 'pl16', 'pv20', 'pl17', 'pv21', 'd6', 'pv22', 'pl19', 'd10', 'pl22', 'pl24', 'f3', 'pl31', 'd3', 'pl33', 'd5', 'pl35', 'pl36', 'd9', 'pl37', 'pl39', 'pl41', 'pl45'],
-  hiver: ['pl01', 'pv01', 'pl02', 'pv02', 'h1', 'pv05', 'pl03', 'pv06', 'pl04', 'pv07', 'f1', 'pv08', 'pl05', 'pv09', 'pl06', 'pv10', 'd2', 'pv11', 'pl07', 'pv13', 'pl08', 'pv14', 'pl09', 'pv15', 'pl12', 'pv16', 'h2', 'pv17', 'pl13', 'pv19', 'f2', 'pv20', 'pl16', 'pv21', 'pl17', 'pv22', 'pl19', 'pl20', 'd6', 'pl22', 'pl27', 'd10', 'f3', 'pl33', 'pl35', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
-  printemps: ['pl01', 'pl03', 'pv02', 'p1', 'pl05', 'pv03', 'pl06', 'f1', 'pv05', 'pl08', 'pl09', 'pv07', 'd2', 'pl12', 'pv09', 'pl17', 'p2', 'pv10', 'f2', 'pl23', 'pv11', 'pl24', 'pl26', 'pv12', 'd10', 'pl30', 'pv13', 'p3', 'pl31', 'pv17', 'f3', 'pl33', 'pv18', 'pl35', 'pl36', 'pv19', 'd3', 'd5', 'pv21', 'pl42', 'd9'],
-  ete: ['pl01', 'pl03', 'pv02', 'e1', 'pl06', 'pv03', 'pl09', 'f1', 'pv04', 'pl10', 'pl12', 'pv07', 'pl23', 'pl24', 'pv09', 'f2', 'pl26', 'pv11', 'pl30', 'pl31', 'pv12', 'pl36', 'd10', 'pv17', 'pl42', 'd3', 'pv18', 'pl44', 'd5', 'pv19']
+  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45'],
+  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
+  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44'],
+  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
 const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'] };
