@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1797660399";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1797660542";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -1410,7 +1410,7 @@ const RECIPES = {
     ]
   },
   e2: {
-    n: 'Burgers maison & salade de tomates', slot: 'archive', min: 20, art: ['assiette', '🍔', '🥩', '🍅', '#d9a65a'], q: 'burger maison steak haché',
+    n: 'Burgers maison & salade de tomates', slot: 'plat', min: 20, art: ['assiette', '🍔', '🥩', '🍅', '#d9a65a'], q: 'burger maison steak haché',
     ing: [['boeuf', 200], ['painburger', 150], ['emmental', 30], ['tomate', 180], ['salade', 40], ['oignon', 50], ['moutarde', 1], ['huileC', 6], ['vinaigre', 1], ['sel', 0], ['poivre', 0]],
     steps: [
       ['coupe', 0, 'Coupe {tomate} en rondelles et {oignon} en fines lamelles. Lave quelques feuilles de laitue ({salade}).'],
@@ -1860,7 +1860,7 @@ const RECIPES = {
     ]
   },
   pl15: {
-    n: 'Soupe-repas de poulet, vermicelles & légumes', slot: 'archive', min: 30, s: ['hiver', 'automne'], v: 'bol', pl: ['bouillon', 'poulet', 'carotte', 'pates'], q: 'soupe poulet vermicelles',
+    n: 'Soupe-repas de poulet, vermicelles & légumes', slot: 'plat', min: 30, s: ['hiver', 'automne'], v: 'bol', pl: ['bouillon', 'poulet', 'carotte', 'pates'], q: 'soupe poulet vermicelles',
     ing: [['poulet', 220], ['pates', 140], ['carotte', 120], ['poireau', 100], ['bouillon', .5], ['huileO', 15], ['herbes', 1], ['citron', 10], ['sel', 0]],
     steps: [
       ['coupe', 0, '{carotte} en rondelles, {poireau} en rondelles lavées, {poulet} de poulet en petits cubes.'],
@@ -1888,7 +1888,7 @@ const RECIPES = {
     ]
   },
   pl18: {
-    n: 'Burger maison & pommes de terre au four', slot: 'archive', min: 35, four: 1, s: ['printemps', 'ete', 'automne'], pl: ['croque', 'pdt', 'salade'], q: 'burger maison frites au four',
+    n: 'Burger maison & pommes de terre au four', slot: 'plat', min: 35, four: 1, s: ['printemps', 'ete', 'automne'], pl: ['croque', 'pdt', 'salade'], q: 'burger maison frites au four',
     ing: [['painburger', 75], ['boeuf', 150], ['emmental', 30], ['tomate', 80], ['salade', 20], ['pdt', 300], ['huileO', 12], ['moutarde', 1], ['sel', 0]],
     steps: [
       ['four', 30, 'Four à 210 °C. {pdt} de pommes de terre en frites épaisses avec la peau, {huileO} d’huile, sel. 30 minutes en retournant.'],
@@ -2750,10 +2750,10 @@ const SN_ALT = { 9: 'c4', 23: 'c5' };
 
 /* Plats par saison. Chaque semaine prend les 7 plats suivants de la liste : pas un plat ne revient avant 5 à 6 semaines. */
 const POOLS = {
-  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45'],
-  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
-  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44'],
-  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46']
+  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45'],
+  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
+  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44'],
+  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
 const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'] };
