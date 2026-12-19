@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1797660542";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1797661194";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -1027,6 +1027,13 @@ const PRODUCTS = {
   sarrasin: { n: 'Farine de sarrasin', f: 'Paquet de 500 g (aussi appelée blé noir, sans gluten)', ray: 'pd', m: 'pack', sz: 500, px: 1.99, lb: ['paquet de 500 g', 'paquets de 500 g'], nut: [335, 12, 66, 2.5], vis: ['paquet', '#7a6a5a', '🌾'], cons: 'Placard, des mois.' },
   hautcuisse: { n: 'Hauts de cuisse de poulet', w: 'hauts de cuisse de poulet', f: 'Sans peau ni os, barquette familiale au rayon volaille', nc: 'Pas les cuisses entières avec l’os.', ray: 'bv', m: 'kg', px: 7.9, nut: [150, 19, 0, 8], vis: ['barquette', '#e8a490', '🍗'], cons: 'Frigo 2 jours. Congèle le reste en portions.' },
   dinde: { n: 'Escalopes de dinde', f: 'Escalopes fines, nature, barquette familiale au rayon volaille', nc: 'Pas panées, pas marinées.', ray: 'bv', m: 'kg', px: 11.9, nut: [107, 24, 0, 1.2], vis: ['barquette', '#f3c1b0', '🍗'], cons: 'Frigo 2 jours. Congèle le reste en portions.' },
+  foieV: { n: 'Foies de volaille', f: 'Frais, barquette de 500 g au rayon volaille', nc: 'Pas le foie gras, pas les foies surgelés en bloc.', ray: 'bv', m: 'pack', sz: 500, px: 3.49, lb: ['barquette de 500 g', 'barquettes de 500 g'], nut: [119, 17, .7, 4.8], vis: ['barquette', '#8a3a30', '🍖'], cons: 'Frigo 1 à 2 jours, à cuisiner vite. Toujours cuits à cœur.' },
+  coeurV: { n: 'Cœurs de volaille', w: 'cœurs de poulet', f: 'Frais, barquette d’environ 500 g au rayon volaille (sinon chez le boucher)', ray: 'bv', m: 'pack', sz: 500, px: 3.99, lb: ['barquette de 500 g', 'barquettes de 500 g'], nut: [153, 15.6, .7, 9.3], vis: ['barquette', '#9a2f2a', '🍖'], cons: 'Frigo 2 jours. Se congèle très bien.' },
+  foieB: { n: 'Foie de génisse', w: 'foie de génisse', f: 'En tranches d’1 cm, rayon boucherie (le foie de veau marche aussi, plus cher)', ray: 'bv', m: 'kg', px: 13.9, nut: [135, 20.4, 3.9, 3.6], vis: ['barquette', '#6e2420', '🥩'], cons: 'Frigo 1 à 2 jours.' },
+  coeurB: { n: 'Cœur de bœuf', w: 'cœur de bœuf', f: 'Chez le boucher ou au rayon boucherie, demandé paré (sans le gras)', ray: 'bv', m: 'kg', px: 9.9, nut: [112, 17.7, .1, 3.9], vis: ['barquette', '#7e2622', '🥩'], cons: 'Frigo 2 jours. Se congèle en cubes.' },
+  osB: { n: 'Os à moelle de bœuf', w: 'os à moelle', f: 'Tronçons, rayon boucherie ou chez le boucher (souvent pour presque rien)', ray: 'bv', m: 'kg', px: 4.5, nut: [10, 3.5, 0, .5], vis: ['barquette', '#e6d6bc', '🦴'], cons: 'Frigo 2 jours, ou congélateur.' },
+  carcasse: { n: 'Carcasses de poulet', w: 'carcasses de poulet', f: 'Rayon volaille ou chez le boucher ; à défaut, des ailes de poulet', ray: 'bv', m: 'kg', px: 2.5, nut: [10, 3.5, 0, .5], vis: ['barquette', '#f0c3b0', '🍗'], cons: 'Frigo 1 à 2 jours, ou congélateur.' },
+  harB: { n: 'Haricots blancs', f: 'Déjà cuits, au naturel, en conserve, boîte de 400 g (250 g égouttés)', nc: 'Pas les haricots à la sauce tomate.', ray: 'ep', m: 'pack', sz: 250, px: .79, lb: ['boîte de 400 g', 'boîtes de 400 g'], nut: [100, 7, 13, .5], vis: ['conserve', '#e9dcc0', '🫘'], cons: 'Placard. Ouvert : 2 jours au frigo.' },
   jambon: { n: 'Jambon blanc', f: 'Jambon cuit supérieur, découenné, paquet de 4 tranches (160 g)', nc: 'Pas le jambon de volaille reconstitué.', ray: 'cr', m: 'pack', sz: 160, px: 2.39, lb: ['paquet de 4 tranches', 'paquets de 4 tranches'], pc: [40, 'tranche', 'tranches'], cnt: 1, nut: [115, 21, 1, 3], vis: ['sachet', '#f2a7a0', '🥓'], cons: 'Frigo. Ouvert : 2 jours.' },
   pdouce: { n: 'Patates douces', f: 'Au poids, chair orange, moyennes', ray: 'fl', m: 'kg', px: 2.99, pc: [300, 'patate douce', 'patates douces'], cnt: .5, nut: [86, 1.6, 20, .1], vis: ['vrac', '#d9773a', '🍠'], cons: 'Au sec, hors du frigo, 2 semaines.' },
   gnocchi: { n: 'Gnocchis de pommes de terre', f: 'Rayon frais, paquet de 500 g', nc: 'Pas les gnocchis fourrés.', ray: 'cr', m: 'pack', sz: 500, px: 1.49, lb: ['paquet de 500 g', 'paquets de 500 g'], nut: [150, 3.5, 32, .4], vis: ['sachet', '#e3c37a', '🥟'], cons: 'Frigo. Ouvert : 3 jours.' },
@@ -2604,6 +2611,193 @@ const RECIPES = {
       ['four', 30, 'Four à 190 °C. Coupe le chapeau de {poivron}, retire les graines, farcis. Reste des tomates au fond du plat, {mozza} de mozzarella dessus. 30 minutes : les poivrons sont fondants.']
     ]
   },
+  ab01: {
+    n: 'Foies de volaille persillés, purée maison & haricots verts', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['foie', 'puree', 'hverts'], q: 'foies de volaille persillade',
+    ing: [['foieV', 200], ['pdt', 450], ['lait', 100], ['beurre', 20], ['hverts', 150], ['farine', 10], ['ail', 5], ['herbes', 1], ['vinaigre', 1], ['huileO', 10], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 20, 'Purée : {pdt} de pommes de terre épluchées en morceaux dans l’eau froide salée, 20 minutes après l’ébullition. {hverts} de haricots verts dans une autre casserole, 8 minutes.'],
+      ['coupe', 0, 'Rince {foieV} de foies, sèche-les bien dans du papier absorbant. Retire au couteau les petits filaments blancs et les parties verdâtres (elles sont amères). Coupe les plus gros en deux, roule-les dans {farine} de farine.'],
+      ['poele', 6, 'Poêle bien chaude, {huileO} d’huile et la moitié du beurre ({beurre} au total) : foies 3 minutes sans y toucher, retourne, 3 minutes encore. Coupe le plus gros : il doit être cuit à cœur, plus du tout rosé au centre.'],
+      ['poele', 1, 'Hors du feu : {ail} haché fin, {herbes} d’herbes (persil), {vinaigre} de vinaigre, sel, poivre. Remue 30 secondes : le fond de la poêle fait une petite sauce.'],
+      ['melange', 0, 'Écrase les pommes de terre avec {lait} de lait chaud et le reste du beurre. Purée, foies et leur sauce, haricots verts.']
+    ],
+    tip: 'Les foies de volaille se mangent toujours cuits à cœur : c’est la règle d’hygiène. Saisis à feu vif, ils restent fondants. Riches en fer, B12 et vitamine A : une fois toutes les deux à trois semaines, c’est parfait.'
+  },
+  ab02: {
+    n: 'Cœurs de volaille sautés ail & paprika, riz pilaf', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['coeurs', 'riz', 'poivron'], q: 'coeurs de poulet sautés',
+    ing: [['coeurV', 220], ['riz', 140], ['poivron', 150], ['oignon', 50], ['tomC', 100], ['ail', 5], ['paprika', 1], ['bouillon', .5], ['herbes', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['coupe', 0, 'Rince {coeurV} de cœurs et sèche-les. Retire le petit chapeau de gras blanc et les petits tuyaux sur le dessus, puis coupe chaque cœur en deux dans la longueur : ils cuisent mieux et restent tendres.'],
+      ['casserole', 14, 'Riz pilaf : la moitié de l’huile ({huileO} au total) dans une casserole, {oignon} haché 2 minutes, {riz} de riz rincé 1 minute. {bouillon} de bouillon dans {eau|riz|1.5} d’eau. Couvercle, feu doux 12 minutes.'],
+      ['poele', 7, 'Poêle à feu vif, reste d’huile : cœurs 4 minutes en remuant, bien dorés. {poivron} en lanières, {ail} écrasé, {paprika} de paprika, 3 minutes.'],
+      ['mijote', 6, '{tomC} de tomates, {herbes} d’herbes, 3 cuillères d’eau : 5 à 6 minutes à feu moyen, pas plus (trop cuits, les cœurs durcissent). Sers sur le riz.']
+    ]
+  },
+  ab03: {
+    n: 'Foies de volaille à la crème & champignons, tagliatelles', slot: 'plat', min: 25, s: ['automne', 'hiver'], pl: ['pates', 'foie', 'champignon'], q: 'foies de volaille crème champignons',
+    ing: [['foieV', 180], ['pates', 140], ['champignon', 150], ['oignon', 40], ['creme', 40], ['beurre', 10], ['huileO', 10], ['herbes', 1], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 10, '{pates} de pâtes (tagliatelles ou penne) dans une grande eau salée, temps du paquet. Garde un verre d’eau de cuisson.'],
+      ['coupe', 0, 'Rince et sèche {foieV} de foies, retire les filaments blancs et les parties verdâtres. {champignon} en lamelles, {oignon} émincé.'],
+      ['poele', 6, 'Poêle, {beurre} de beurre : champignons et oignon 6 minutes, jusqu’à ce que l’eau des champignons soit évaporée. Réserve.'],
+      ['poele', 6, 'Même poêle, {huileO} d’huile, feu vif : foies 3 minutes par face, cuits à cœur. Remets les champignons, {creme} de crème, {herbes} d’herbes, sel, poivre, un peu d’eau de cuisson : 1 minute.'],
+      ['melange', 0, 'Mélange avec les pâtes égouttées.']
+    ],
+    tip: 'Cuits à cœur, jamais rosés : c’est la règle pour la volaille.'
+  },
+  ab04: {
+    n: 'Brochettes de cœurs de volaille marinées, pommes de terre rôties', slot: 'plat', min: 45, four: 1, s: ['printemps', 'ete'], pl: ['coeurs', 'pdt', 'salade'], q: 'brochettes coeurs de poulet',
+    ing: [['coeurV', 220], ['pdt', 450], ['fb', 100], ['citron', 30], ['ail', 5], ['paprika', 1], ['cumin', 1], ['huileO', 20], ['salade', 40], ['tomate', 100], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Marinade : jus de la moitié du {citron}, la moitié de l’huile ({huileO} au total), {ail} écrasé, {paprika} de paprika, {cumin} de cumin, sel. {coeurV} de cœurs parés (sans le gras du dessus) dedans, 20 minutes.'],
+      ['four', 15, 'Four à 210 °C. {pdt} de pommes de terre en quartiers avec la peau, reste d’huile, sel. 15 minutes.'],
+      ['four', 15, 'Enfile les cœurs sur des piques (ou pose-les directement sur la plaque à côté des pommes de terre). 12 à 15 minutes en retournant à mi-cuisson : dorés dehors, tendres dedans.'],
+      ['sert', 0, 'Sauce : {fb} de fromage blanc, reste du citron, sel. {salade} de salade et {tomate} en quartiers à côté.']
+    ]
+  },
+  ab05: {
+    n: 'Foie de génisse aux oignons fondants, purée maison', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['foie', 'puree', 'hverts'], q: 'foie de veau aux oignons',
+    ing: [['foieB', 180], ['oignon', 150], ['pdt', 450], ['lait', 100], ['beurre', 20], ['farine', 10], ['vinaigre', 1], ['hverts', 120], ['huileO', 10], ['herbes', 1], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 20, 'Purée : {pdt} de pommes de terre épluchées en morceaux, eau froide salée, 20 minutes après l’ébullition. {hverts} de haricots verts, 8 minutes.'],
+      ['poele', 15, 'Oignons fondants : {oignon} en fines lamelles, la moitié de l’huile ({huileO} au total), feu doux, couvercle, 15 minutes en remuant de temps en temps. {vinaigre} de vinaigre à la fin : ils deviennent doux et dorés. Réserve.'],
+      ['poele', 5, 'Sèche {foieB} de foie (tranches d’1 cm), passe-les dans {farine} de farine. Poêle bien chaude, reste d’huile et la moitié du beurre ({beurre} au total) : 2 minutes par face pour un cœur à peine rosé, 3 minutes par face si tu le veux bien cuit. Pas plus, sinon il devient dur. Sel, poivre à la fin.'],
+      ['melange', 0, 'Écrase les pommes de terre avec {lait} de lait chaud et le reste du beurre. Foie, oignons par-dessus, {herbes} d’herbes.']
+    ],
+    tip: 'Le foie compte comme de la viande rouge : c’est le plat « rouge » de la semaine. Très riche en fer et vitamine A : une fois de temps en temps, pas plus.'
+  },
+  ab06: {
+    n: 'Cœur de bœuf mijoté aux carottes & pommes de terre', slot: 'plat', min: 90, s: ['automne', 'hiver'], v: 'bol', pl: ['bouillon', 'boulettes', 'carotte', 'pdt'], q: 'coeur de boeuf mijoté',
+    ing: [['coeurB', 220], ['pdt', 500], ['carotte', 200], ['oignon', 60], ['tomC', 100], ['farine', 10], ['ail', 5], ['bouillon', .5], ['herbes', 1], ['beurre', 10], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['coupe', 0, '{coeurB} de cœur : retire le gras et les parties blanches et dures au couteau, coupe en cubes de 3 cm. Roule-les dans {farine} de farine.'],
+      ['poele', 6, 'Cocotte, {huileO} d’huile, feu vif : cubes 5 minutes, bien dorés partout. {oignon} émincé et {ail}, 1 minute.'],
+      ['mijote', 60, '{tomC} de tomates, {bouillon} de bouillon, {herbes} d’herbes, de l’eau à hauteur. Couvercle, feu très doux 1 heure (40 minutes à la cocotte-minute) : le cœur devient tendre.'],
+      ['mijote', 25, '{carotte} en rondelles épaisses et {pdt} de pommes de terre en gros morceaux, 25 minutes de plus. {beurre} de beurre à la fin pour lier la sauce.']
+    ],
+    tip: 'Le cœur de bœuf est un muscle très maigre et pas cher : mijoté longtemps, il devient fondant comme un bœuf bourguignon. Chez le boucher, demande-le paré.'
+  },
+  lg01: {
+    n: 'Cassoulet maison aux haricots blancs & hauts de cuisse', slot: 'plat', min: 50, four: 1, s: ['automne', 'hiver'], v: 'bol', pl: ['haricots', 'poulet', 'carotte'], q: 'cassoulet poulet haricots blancs',
+    ing: [['harB', 375], ['hautcuisse', 180], ['carotte', 80], ['oignon', 50], ['tomC', 150], ['ail', 5], ['herbes', 1], ['bouillon', .5], ['avoine', 30], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Cocotte allant au four, la moitié de l’huile ({huileO} au total), feu vif : {hautcuisse} de hauts de cuisse coupés en gros morceaux, 6 minutes, bien dorés.'],
+      ['mijote', 20, '{oignon} émincé, {carotte} en rondelles, {ail}, 3 minutes. {harB} de haricots blancs rincés, {tomC} de tomates, {herbes} d’herbes, {bouillon} de bouillon, un verre d’eau. Couvercle, feu doux 20 minutes.'],
+      ['four', 15, 'Four à 200 °C. Mixe 5 secondes {avoine} de flocons avec le reste de l’huile et une pincée de sel : parsème sur la cocotte. 15 minutes sans couvercle : une croûte dorée se forme.']
+    ]
+  },
+  lg02: {
+    n: 'Chili de poulet aux haricots rouges gratiné & riz', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'hrouges', 'poulet', 'mais'], q: 'chili poulet haricots rouges',
+    ing: [['harR', 250], ['poulet', 130], ['riz', 120], ['tomC', 200], ['oignon', 50], ['mais', 50], ['emmental', 30], ['cumin', 1], ['paprika', 1], ['huileO', 12], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, couvercle, 12 minutes.'],
+      ['poele', 6, 'Sauteuse, {huileO} d’huile : {oignon} 2 minutes, {poulet} de poulet en petits dés 4 minutes, {cumin} de cumin, {paprika} de paprika.'],
+      ['mijote', 15, '{harR} de haricots rouges rincés, {tomC} de tomates, {mais} de maïs, un demi-verre d’eau. Feu doux 15 minutes : ça épaissit.'],
+      ['sert', 0, '{emmental} d’emmental sur le chili chaud, couvercle 2 minutes. Sers sur le riz.']
+    ]
+  },
+  lg03: {
+    n: 'Couscous aux pois chiches, légumes & poulet', slot: 'plat', min: 40, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['semoule', 'pchiches', 'poulet', 'carotte'], q: 'couscous pois chiches poulet',
+    ing: [['poisch', 265], ['poulet', 120], ['semoule', 110], ['carotte', 100], ['courgette', 120], ['oignon', 40], ['tomC', 100], ['raisin', 20], ['cumin', 1], ['curcuma', 1], ['bouillon', .5], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['poele', 6, 'Cocotte, la moitié de l’huile ({huileO} au total) : {poulet} de poulet en morceaux 5 minutes avec {oignon} émincé, {cumin} de cumin et {curcuma} de curcuma.'],
+      ['mijote', 25, '{carotte} en tronçons, {courgette} en gros dés, {tomC} de tomates, {poisch} de pois chiches rincés, {raisin} de raisins secs, {bouillon} de bouillon, de l’eau à hauteur. Couvercle, feu doux 25 minutes.'],
+      ['repos', 5, 'Semoule : {semoule}, sel, reste d’huile, {eau|semoule|1.2} d’eau bouillante (ou de bouillon du couscous). Assiette dessus 5 minutes, égrène à la fourchette.'],
+      ['sert', 0, 'Semoule, légumes, poulet, pois chiches et une louche de bouillon par-dessus.']
+    ]
+  },
+  lg04: {
+    n: 'Curry de lentilles corail & poulet, riz basmati', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'lentilles', 'poulet', 'epinard'], q: 'dahl lentilles corail poulet',
+    ing: [['lentC', 80], ['poulet', 120], ['riz', 100], ['oignon', 50], ['tomC', 150], ['epinard', 80], ['fb', 60], ['curry', 2], ['gingembre', 5], ['ail', 5], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['poele', 6, 'Cocotte, {huileO} d’huile : {oignon} 3 minutes, {ail}, {gingembre} de gingembre râpé et {curry} de curry 1 minute, {poulet} de poulet en dés 3 minutes.'],
+      ['mijote', 18, '{lentC} de lentilles corail rincées, {tomC} de tomates, {eau|lentC|3} d’eau. Feu doux 15 à 18 minutes en remuant : les lentilles fondent en sauce épaisse. {epinard} d’épinards les 3 dernières minutes.'],
+      ['sert', 0, 'Hors du feu, {fb} de fromage blanc pour l’onctuosité. Sers avec le riz.']
+    ]
+  },
+  lg05: {
+    n: 'Lentilles mijotées, hauts de cuisse rôtis & pommes de terre', slot: 'plat', min: 40, s: ['automne', 'hiver', 'printemps'], pl: ['lentilles', 'poulet', 'pdt', 'carotte'], q: 'lentilles mijotées poulet',
+    ing: [['lentV', 100], ['hautcuisse', 170], ['pdt', 250], ['carotte', 150], ['oignon', 50], ['bouillon', .5], ['herbes', 1], ['moutarde', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['mijote', 30, 'Cocotte : {lentV} de lentilles vertes rincées, {carotte} en rondelles, {oignon} émincé, {herbes} d’herbes, {bouillon} de bouillon, {eau|lentV|3} d’eau froide. Feu doux 25 à 30 minutes : tendres mais pas en purée. {pdt} de pommes de terre en petits cubes les 15 dernières minutes.'],
+      ['poele', 12, 'Poêle, {huileO} d’huile : {hautcuisse} de hauts de cuisse 5 à 6 minutes par face, bien dorés et cuits à cœur.'],
+      ['sert', 0, '{moutarde} de moutarde dans les lentilles, sel. Poulet tranché par-dessus.']
+    ]
+  },
+  lg06: {
+    n: 'Poulet shawarma, pois chiches rôtis & semoule', slot: 'plat', min: 35, four: 1, s: ['printemps', 'ete'], pl: ['semoule', 'poulet', 'pchiches', 'tomate'], q: 'poulet shawarma pois chiches',
+    ing: [['poulet', 130], ['poisch', 200], ['semoule', 120], ['fb', 100], ['tomate', 120], ['concombre', 80], ['citron', 20], ['cumin', 1], ['paprika', 1], ['curcuma', 1], ['ail', 5], ['huileO', 20], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Mélange {cumin} de cumin, {paprika} de paprika, {curcuma} de curcuma, {ail} écrasé, sel et la moitié de l’huile ({huileO} au total). Enrobe {poulet} de poulet en lanières et {poisch} de pois chiches rincés et bien séchés.'],
+      ['four', 20, 'Four à 220 °C, tout sur une plaque en une seule couche, 18 à 20 minutes : le poulet est doré, les pois chiches croustillants.'],
+      ['repos', 5, 'Semoule : {semoule}, sel, reste d’huile, {eau|semoule|1.2} d’eau bouillante, 5 minutes à couvert.'],
+      ['sert', 0, 'Sauce : {fb} de fromage blanc, jus de {citron}, sel. {tomate} et {concombre} en dés à côté.']
+    ]
+  },
+  lg07: {
+    n: 'Pâtes aux haricots blancs & tomate gratinées', slot: 'plat', min: 35, four: 1, s: ['automne', 'hiver', 'printemps'], pl: ['pates', 'haricots', 'tomate'], q: 'pasta e fagioli gratin',
+    ing: [['pates', 130], ['harB', 250], ['tomC', 200], ['emmental', 50], ['oignon', 40], ['carotte', 60], ['ail', 5], ['herbes', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 9, '{pates} de pâtes courtes, temps du paquet moins 2 minutes.'],
+      ['mijote', 12, 'Sauteuse, {huileO} d’huile : {oignon} et {carotte} en petits dés 4 minutes, {ail}. {harB} de haricots blancs rincés, {tomC} de tomates, {herbes} d’herbes, 8 minutes. Écrase un tiers des haricots à la fourchette : la sauce devient crémeuse.'],
+      ['four', 15, 'Four à 200 °C. Pâtes et sauce dans un plat, {emmental} d’emmental dessus, 15 minutes.']
+    ]
+  },
+  lg08: {
+    n: 'Chili sin carne gratiné, riz & œufs au plat', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'hrouges', 'oeuf', 'mais'], q: 'chili sin carne',
+    ing: [['harR', 250], ['riz', 110], ['oeuf', 110], ['tomC', 200], ['poivron', 100], ['oignon', 50], ['mais', 60], ['emmental', 30], ['cumin', 1], ['paprika', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['mijote', 18, 'Sauteuse, la moitié de l’huile ({huileO} au total) : {oignon} et {poivron} en dés 4 minutes, {cumin} de cumin, {paprika} de paprika. {harR} de haricots rouges rincés, {tomC} de tomates, {mais} de maïs : 14 minutes à feu doux. {emmental} d’emmental dessus, couvercle 2 minutes.'],
+      ['poele', 4, 'Reste d’huile : {oeuf} au plat, 3 à 4 minutes, blanc bien pris.'],
+      ['sert', 0, 'Riz, chili, œufs par-dessus.']
+    ]
+  },
+  lg09: {
+    n: 'Parmentier de lentilles & dinde gratiné', slot: 'plat', min: 50, four: 1, s: ['automne', 'hiver'], pl: ['puree', 'lentilles', 'dinde'], q: 'parmentier lentilles',
+    ing: [['lentV', 70], ['dinde', 120], ['pdt', 400], ['lait', 100], ['beurre', 15], ['emmental', 30], ['carotte', 80], ['oignon', 40], ['tomC', 100], ['herbes', 1], ['huileO', 10], ['sel', 0]],
+    steps: [
+      ['casserole', 25, '{lentV} de lentilles vertes rincées, {eau|lentV|3} d’eau froide, 25 minutes. En même temps, {pdt} de pommes de terre en morceaux dans une autre casserole d’eau salée, 20 minutes.'],
+      ['poele', 8, 'Poêle, {huileO} d’huile : {oignon} et {carotte} en petits dés 3 minutes, {dinde} de dinde hachée au couteau 5 minutes. Lentilles égouttées, {tomC} de tomates, {herbes} d’herbes, 3 minutes.'],
+      ['four', 15, 'Four à 200 °C. Purée : pommes de terre écrasées avec {lait} de lait chaud et {beurre} de beurre. Plat : lentilles-dinde au fond, purée dessus, {emmental} d’emmental. 15 minutes : gratiné.']
+    ]
+  },
+  lg10: {
+    n: 'Falafels au four, semoule, crudités & sauce blanche', slot: 'plat', min: 40, four: 1, s: ['printemps', 'ete'], pl: ['semoule', 'pchiches', 'tomate', 'concombre'], q: 'falafels au four',
+    ing: [['poisch', 265], ['oeuf', 55], ['farine', 20], ['semoule', 90], ['fb', 120], ['feta', 40], ['tomate', 120], ['concombre', 80], ['oignon', 30], ['cumin', 1], ['ail', 5], ['herbes', 1], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['melange', 0, 'Mixe {poisch} de pois chiches rincés et bien égouttés avec {oignon}, {ail}, {herbes} d’herbes, {cumin} de cumin, sel : une pâte grossière. Ajoute {oeuf} et {farine} de farine. Forme 10 boulettes un peu aplaties.'],
+      ['four', 22, 'Four à 210 °C, plaque huilée avec la moitié de l’huile ({huileO} au total). Badigeonne les falafels du reste. 20 à 22 minutes en les retournant à mi-cuisson : dorés et croustillants.'],
+      ['repos', 5, 'Semoule : {semoule}, sel, {eau|semoule|1.2} d’eau bouillante, 5 minutes à couvert.'],
+      ['sert', 0, 'Sauce blanche : {fb} de fromage blanc, sel, ail. {tomate} et {concombre} en dés, {feta} de feta émiettée.']
+    ]
+  },
+  po8: {
+    n: 'Bouillon d’os de bœuf (jus d’os)', slot: 'pot', min: 360, four: 1, v: 'bol', pl: ['jusos', 'carotte'], q: 'bouillon d’os de boeuf maison',
+    ing: [['osB', 1500], ['carotte', 200], ['oignon', 150], ['poireau', 150], ['ail', 10], ['vinaigre', 6], ['herbes', 1], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['four', 30, 'Four à 220 °C : {osB} d’os à moelle sur une plaque, 30 minutes. Ils dorent : c’est ce qui donne le goût profond.'],
+      ['repos', 30, 'Grande cocotte : os rôtis, 3 litres d’eau froide, {vinaigre} de vinaigre (il aide à sortir les minéraux et le collagène des os). Laisse reposer 30 minutes hors du feu.'],
+      ['mijote', 240, 'Porte doucement à frémissement, retire l’écume grise les 15 premières minutes. Puis tout petit feu, couvercle entrouvert : 4 heures minimum, 6 heures c’est encore mieux (ou 2 heures à la cocotte-minute). Rajoute de l’eau si les os ne sont plus couverts.'],
+      ['mijote', 60, 'La dernière heure : {carotte} en tronçons, {oignon} coupé en deux, {poireau} lavé, {ail}, {herbes} d’herbes, poivre.'],
+      ['repos', 0, 'Filtre dans une passoire fine. Laisse refroidir, puis une nuit au frigo : le gras fige en couche sur le dessus, retire-le à la cuillère. En dessous, le bouillon doit être un peu tremblotant : c’est la gélatine, c’est réussi.'],
+      ['sert', 0, 'En bocaux : 5 jours au frigo, 3 mois au congélateur (en portions). Chaque jour, un mug de 250 ml bien chaud, salé, avec un trait de citron ou du persil. Il sert aussi de base aux soupes et aux sauces.']
+    ],
+    tip: 'Environ 8 bols. Il hydrate, réchauffe et apporte un peu de protéines (la gélatine). C’est un bon complément, pas un remède miracle : pour les articulations et le ventre, les preuves restent minces.'
+  },
+  po9: {
+    n: 'Bouillon d’os de poulet au gingembre', slot: 'pot', min: 240, v: 'bol', pl: ['bouillon', 'carotte'], q: 'bouillon d’os de poulet maison',
+    ing: [['carcasse', 1500], ['carotte', 200], ['oignon', 150], ['poireau', 150], ['gingembre', 30], ['ail', 10], ['vinaigre', 6], ['herbes', 1], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['repos', 30, 'Grande cocotte : {carcasse} de carcasses de poulet (ou d’ailes), 3 litres d’eau froide, {vinaigre} de vinaigre. 30 minutes hors du feu.'],
+      ['mijote', 180, 'Porte doucement à frémissement, retire l’écume les 15 premières minutes. Tout petit feu, couvercle entrouvert : 3 heures (1 h 30 à la cocotte-minute).'],
+      ['mijote', 60, 'La dernière heure : {carotte} en tronçons, {oignon} coupé en deux, {poireau} lavé, {gingembre} de gingembre en rondelles avec la peau, {ail}, {herbes} d’herbes, poivre.'],
+      ['repos', 0, 'Filtre, laisse refroidir, une nuit au frigo, retire la couche de gras du dessus. Le bouillon froid doit être un peu en gelée : c’est réussi.'],
+      ['sert', 0, 'En bocaux : 5 jours au frigo, 3 mois au congélateur. Un mug de 250 ml bien chaud par jour, salé. Plus doux que celui de bœuf, parfait le soir.']
+    ],
+    tip: 'Environ 8 bols. Les carcasses se trouvent pour presque rien chez le boucher ou au rayon volaille ; à défaut, les ailes de poulet donnent un bouillon très gélatineux.'
+  },
   /* Pots de la semaine */
   po1: {
     n: 'Shots gingembre, citron & curcuma', slot: 'pot', min: 15, v: 'verre', pl: ['verre:#f2b21a'], q: 'shot gingembre citron curcuma maison',
@@ -2748,15 +2942,15 @@ const SN_ROT = ['c1',  'cs03',  'c1',  'cs04',  'c1',  'cs05',  'c1',  'cs01',  
 const BF_ALT = { 2: 'm6', 16: 'm7' };
 const SN_ALT = { 9: 'c4', 23: 'c5' };
 
-/* Plats par saison. Chaque semaine prend les 7 plats suivants de la liste : pas un plat ne revient avant 5 à 6 semaines. */
+/* Plats par saison. L'ordre ne compte que dans chaque famille (volaille, légumes secs, viande rouge, abats, poisson) : voir WEEK dans le moteur. */
 const POOLS = {
-  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45'],
-  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45'],
-  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44'],
-  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46']
+  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45', 'ab02', 'ab03', 'ab05', 'ab06', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
+  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45', 'ab02', 'ab03', 'ab05', 'ab06', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
+  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44', 'ab02', 'ab04', 'ab05', 'lg02', 'lg03', 'lg04', 'lg05', 'lg06', 'lg07', 'lg08', 'lg10', 'ab01'],
+  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46', 'ab02', 'ab04', 'ab05', 'lg02', 'lg03', 'lg04', 'lg06', 'lg08', 'lg10', 'ab01']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
-const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'] };
+const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'], bou: ['po8', 'po9'] };
 
 /* ============================================================
    COMBINAISONS (bases de naturopathie) et CHARGE ACIDE.
@@ -2896,12 +3090,40 @@ const ENG = (function () {
     const alt = l.concat(FR_ALL()).find(x => !banned(x[0]));
     return alt || f;
   }
-  /* Les plats de la saison que la personne peut manger, dans l'ordre de la rotation : sans poisson, Lenny retrouve exactement sa rotation d'origine */
-  /* Les plats de la saison que la personne peut manger, dans l'ordre de la rotation */
-  function dinnerId(d) {
-    const pool = POOLS[weekSeason(d)], ok = pool.filter(allowed), L = ok.length ? ok : ofSlot('plat');
-    return L.length ? L[(((weekIdx(d) * 7 + dow(d)) % L.length + L.length)) % L.length] : pool[0];
+  /* Semaine équilibrée (repères Santé publique France) : 7 plats du soir, le midi = les restes.
+     Volaille la plupart du temps, légumes secs 2 fois (4 repas), viande rouge 1 fois (2 repas, environ 360 g, sous les 500 g par semaine),
+     abats de volaille un dimanche sur deux, poisson le vendredi pour qui en mange (sinon volaille). */
+  const WEEK = ['vol', 'leg', 'vol', 'rouge', 'poi', 'leg', 'vol'];          // lundi → dimanche
+  const K_RED = ['boeuf', 'foieB', 'coeurB', 'jambon'], K_OFF = ['foieV', 'coeurV'], K_FISH = ['saumon', 'thon'];
+  const K_LEG = { lentV: 60, lentC: 60, poisch: 150, harR: 150, harB: 150 };
+  const kindMemo = {};
+  function dishKind(rid) {
+    if (kindMemo[rid]) return kindMemo[rid];
+    const ing = RECIPES[rid].ing, has = l => ing.some(it => l.indexOf(it[0]) >= 0);
+    return (kindMemo[rid] = has(K_RED) ? 'rouge' : has(K_OFF) ? 'abats' : has(K_FISH) ? 'poi' : ing.some(it => K_LEG[it[0]] && it[1] >= K_LEG[it[0]]) ? 'leg' : 'vol');
   }
+  const K_FB = { poi: 'vol', leg: 'vol', abats: 'vol', rouge: 'vol', vol: 'leg' };
+  function weekDinners(d) {
+    const se = weekSeason(d), w = weekIdx(d), key = 'W' + se + w;
+    if (memo.has(key)) return memo.get(key);
+    const pool = POOLS[se], ok = pool.filter(allowed), L = ok.length ? ok : ofSlot('plat');
+    const by = { vol: [], leg: [], rouge: [], poi: [], abats: [] };
+    L.forEach(r => by[dishKind(r)].push(r));
+    const res = c => { for (let g = 0; g < 4 && !by[c].length; g++) c = K_FB[c]; return by[c].length ? c : null; };
+    const tpl = off => WEEK.map((c, i) => res(i === 6 && off ? 'abats' : c));      // un dimanche sur deux : abats
+    const t0 = tpl(1), t1 = tpl(0), cnt = t => t.reduce((o, k) => { if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
+    const c0 = cnt(t0), c1 = cnt(t1), odd = ((w % 2) + 2) % 2, t = odd ? t1 : t0, seen = {};
+    // numérotation continue sur deux semaines : chaque famille reprend là où elle s'était arrêtée, rien ne revient avant d'avoir tout fait
+    const out = t.map(k => {
+      if (!k) return L.length ? L[0] : pool[0];
+      const j = seen[k] = (seen[k] == null ? 0 : seen[k] + 1), list = by[k];
+      const base = Math.floor(w / 2) * ((c0[k] || 0) + (c1[k] || 0)) + (odd ? (c0[k] || 0) : 0);
+      return list[(((base + j) % list.length) + list.length) % list.length];
+    });
+    memo.set(key, out);
+    return out;
+  }
+  function dinnerId(d) { return weekDinners(d)[dow(d)]; }
   /* Journée cuisine : un jour de la semaine (0 = lundi) où l'on prépare d'avance les plats des n jours suivants */
   let BATCH = null;
   function setBatch(b) { BATCH = b && b.n > 0 && b.d >= 0 && b.d <= 6 ? { d: +b.d, n: Math.min(3, +b.n) } : null; memo.clear(); }
@@ -2912,7 +3134,8 @@ const ENG = (function () {
   }
   const prepFor = b => { const out = []; if (BATCH && dow(b) === BATCH.d) for (let k = 1; k <= BATCH.n; k++) out.push(addDays(b, k)); return out; };
   /* Les pots de la semaine (lundi de la semaine) */
-  function potsOf(d) { const w = weekIdx(d); return [POTS.imm[((w % POTS.imm.length) + POTS.imm.length) % POTS.imm.length], POTS.conf[((w % POTS.conf.length) + POTS.conf.length) % POTS.conf.length]].filter(allowed); }
+  const potAt = (l, w) => l[((w % l.length) + l.length) % l.length];
+  function potsOf(d) { const w = weekIdx(d); return [potAt(POTS.imm, w), potAt(POTS.conf, w), potAt(POTS.bou, w)].filter(allowed); }
   const MATIN = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'matin'), COLL = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'collation');
 
   /* Petit-déjeuner et collation tournent sur deux semaines : 14 jours sans revoir deux fois la même chose le même jour */
@@ -2921,7 +3144,7 @@ const ENG = (function () {
     const i = rot(d) % BF_ROT.length, j = rot(d) % SN_ROT.length;
     if (slot === 'matin') { const r = BF_ALT[i] && allowed(BF_ALT[i]) ? BF_ALT[i] : BF_ROT[i]; return { slot, id: allowed(r) ? r : pick(MATIN, i, 'matin'), por: 1, d }; }
     if (slot === 'collation') { const r = SN_ALT[j] && allowed(SN_ALT[j]) ? SN_ALT[j] : SN_ROT[j]; return { slot, id: allowed(r) ? r : pick(COLL, j, 'collation'), por: 1, d }; }
-    if (slot === 'pot1' || slot === 'pot2') { const p = potsOf(d); return { slot, id: p[slot === 'pot1' ? 0 : 1] || p[0], por: 1, d, pot: 1 }; }
+    if (slot === 'pot1' || slot === 'pot2' || slot === 'pot3') { const p = potsOf(d); return { slot, id: p[+slot.slice(3) - 1] || p[0], por: 1, d, pot: 1 }; }
     if (slot === 'soir') { const b = prepDay(d); return { slot, id: dinnerId(d), por: 2, d, prep: b ? dkey(b) : null }; }
     const y = addDays(d, -1), b = prepDay(y);
     return { slot, id: dinnerId(y), por: 2, left: true, d: y, prep: b ? dkey(b) : null };  // midi = restes de la veille
@@ -5039,6 +5262,10 @@ const ART = (function () {
     lentV: () => many([[7, 8], [12, 6.500], [17, 8.500], [5.500, 13], [10, 11.800], [14.500, 12.500], [18.500, 14], [8, 17], [13, 17.500]], p => ci(p[0], p[1], 2.2, '#7c8a4e') + ci(p[0] - .5, p[1] - .5, .8, '#aab873')),
     lentC: () => many([[7, 8], [12, 6.500], [17, 8.500], [5.500, 13], [10, 11.800], [14.500, 12.500], [18.500, 14], [8, 17], [13, 17.500]], p => ci(p[0], p[1], 2.2, '#e9834a') + ci(p[0] - .5, p[1] - .5, .8, '#f9b98f')),
     poisch: () => many([[8, 8.500], [15.500, 8], [11.500, 13], [6.500, 16.500], [16.500, 16]], p => ci(p[0], p[1], 3.2, '#dcb96f') + ci(p[0] - .9, p[1] - .9, 1.1, '#f3deaa') + ci(p[0] + 1.5, p[1] + 1.800, .7, '#b9954a')),
+    foieV: () => el(9, 13.200, 5.800, 4.400, '#5e1f1a', -18) + el(15.600, 11.600, 5.200, 4, '#7a2a23', 24) + el(7.800, 11.600, 2.400, 1.100, '#a8503f', -18, .85) + el(14.800, 10.200, 2.200, 1, '#b25a48', 24, .85),
+    coeurV: () => many([[8, 9.500, -25], [16, 9, 20], [12, 16.500, 0]], p => el(p[0], p[1], 3, 4.200, '#8a2a26', p[2]) + el(p[0] - .4, p[1] - 3, 2.800, 1.300, '#ecdcc6', p[2]) + el(p[0] - 1, p[1], .9, 1.800, '#c25a50', p[2], .8)),
+    osB: () => many([[0], [1]], p => { const y = p[0] ? 15.500 : 9; return rc(6, y - 1.800, 12, 3.600, 1.800, '#efe4d0') + ci(5.400, y - 1.600, 2.400, '#f6eddc') + ci(5.400, y + 1.600, 2.400, '#f6eddc') + ci(18.600, y - 1.600, 2.400, '#f6eddc') + ci(18.600, y + 1.600, 2.400, '#f6eddc') + ci(12, y, 1.100, '#c98a5a', .8); }),
+    harB: () => many([[8, 8.500, 20], [16, 9, -25], [8.500, 16, -20], [16, 16.500, 30]], p => el(p[0], p[1], 3.800, 2.400, '#e9dcc0', p[2]) + el(p[0] - .6, p[1] - .7, 1.600, .5, '#fffaf0', p[2])),
     harR: () => many([[8, 8.500, 20], [16, 9, -25], [8.500, 16, -20], [16, 16.500, 30]], p => el(p[0], p[1], 3.8, 2.4, '#8f2d2a', p[2]) + el(p[0] - .6, p[1] - .7, 1.6, .5, '#c9655f', p[2])),
     mais: () => many([[8, 7.500], [12.500, 6.500], [16.500, 8.500], [6.500, 12.500], [11, 11.500], [15.500, 13], [9, 17], [13.500, 17.500]], p => rc(p[0] - 1.8, p[1] - 2, 3.6, 4, 1.3, '#f2c12e') + rc(p[0] - 1.1, p[1] - 1.500, 1.200, 1.600, .5, '#fbe07d')),
     tomC: () => many([[8, 8, 12], [15, 8.500, -18], [11.500, 13, 30], [7, 16.500, -10], [16, 16.500, 20]], p => rc(p[0] - 2.4, p[1] - 2.4, 4.8, 4.8, 1.200, '#d93a2e', p[2]) + rc(p[0] - 1.6, p[1] - 1.6, 2, 1.6, .5, '#f58a7e', p[2])),
@@ -5085,7 +5312,7 @@ const ART = (function () {
     asperge: () => many([[8, -10], [12, 0], [16, 10]], p => '<g transform="rotate(' + p[1] + ' 12 20)">' + rc(p[0] - 1.300, 5, 2.600, 16, 1.300, '#5c9e4a') + pa('M' + (p[0] - 1.600) + ' 6.500Q' + p[0] + ' 1.500 ' + (p[0] + 1.600) + ' 6.500Z', '#3f7d36') + ln('M' + (p[0] - 1) + ' 10l2 1M' + (p[0] - 1) + ' 14l2 1', '#3f7d36', .6) + '</g>')
   };
   const G = (name, x, y, s, rot) => '<g transform="translate(' + f(x) + ' ' + f(y) + ')' + (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + s + ') translate(-12 -12)">' + (GL[name] || GL.pomme)() + '</g>';
-  const GLYPH_OF = { emmental: 'rape', hautcuisse: 'poulet', bAvoine: 'avoine', bSoja: 'lait', ySoja: 'fb', cSoja: 'creme', bRiz: 'lait', laitSL: 'lait', fbSL: 'fb', cremeSL: 'creme' };                     // l'emmental se vend râpé
+  const GLYPH_OF = { emmental: 'rape', hautcuisse: 'poulet', carcasse: 'poulet', foieB: 'foieV', coeurB: 'coeurV', bAvoine: 'avoine', bSoja: 'lait', ySoja: 'fb', cSoja: 'creme', bRiz: 'lait', laitSL: 'lait', fbSL: 'fb', cremeSL: 'creme' };                     // l'emmental se vend râpé
   const gname = pid => GLYPH_OF[pid] || (GL[pid] ? pid : 'pomme');
 
   /* ================= EMBALLAGES (case 64 × 64) ================= */
@@ -5254,12 +5481,17 @@ const ART = (function () {
   };
 
   /* ===== Assiettes composées : chaque aliment à sa place, rien de mélangé (champ « pl » de la recette) ===== */
-  const BASEFILL = { fb_bol: '#f6f3ec', avoine: '#e3cfa8', semoule: '#ecdcae', riz: '#f2e8cf', veloute: '#f0902e', bouillon: '#e6c460' };
+  const BASEFILL = { jusos: '#b5773a', fb_bol: '#f6f3ec', avoine: '#e3cfa8', semoule: '#ecdcae', riz: '#f2e8cf', veloute: '#f0902e', bouillon: '#e6c460' };
   const DRAW = {
     fb_bol: (R, c) => dollop(R, c[0], c[1], Math.min(c[2], c[3]) * .8, ['#fbfaf6', '#e9e4d8']),
     frouges: (R, c) => dots(R, 12, c, 2.400, ['#5a2a6a', '#b32a4a'], 4.400),
     mais: (R, c) => dots(R, 18, c, 1.900, ['#f6c93a', '#e8b020'], 3.800),
     lentilles: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .22) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#c86a2e') + dots(R, 30, [c[0], c[1], c[2] * .85, c[3] * .85], .9, ['#e08a4a', '#a8521e'], 1.800),
+    foie: (R, c) => scatter(R, 5, c[0], c[1], c[2] * .65, c[3] * .6, 10).map(p => { const a = R() * 80 - 40; return el(p[0], p[1] + 1.400, 6.400, 4, '#000', a, .3) + el(p[0], p[1], 6.400, 4, '#5e1f1a', a) + el(p[0] - 1, p[1] - 1.200, 3.200, 1.400, '#9a4636', a, .75) + el(p[0] + 2, p[1] + 1.200, 1.600, .7, '#3e120f', a, .6); }).join(''),
+    coeurs: (R, c) => scatter(R, 8, c[0], c[1], c[2] * .7, c[3] * .65, 7.500).map(p => { const a = R() * 120 - 60; return el(p[0], p[1] + 1.200, 3.200, 4.200, '#000', a, .3) + el(p[0], p[1], 3.200, 4.200, '#7e2420', a) + el(p[0] - .8, p[1] - .6, 1, 2, '#b8524a', a, .8); }).join(''),
+    haricots: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .2) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#d08a4e') + scatter(R, 16, c[0], c[1], c[2] * .8, c[3] * .8, 4.200).map(p => { const a = R() * 180; return el(p[0], p[1], 2.800, 1.800, '#f1e6cc', a) + el(p[0] - .6, p[1] - .5, 1.100, .5, '#fffaf0', a, .9); }).join(''),
+    hrouges: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .2) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#b8452e') + scatter(R, 16, c[0], c[1], c[2] * .8, c[3] * .8, 4.200).map(p => { const a = R() * 180; return el(p[0], p[1], 2.800, 1.800, '#7a1f1c', a) + el(p[0] - .6, p[1] - .5, 1.100, .5, '#c0605a', a, .9); }).join(''),
+    pchiches: (R, c) => scatter(R, 14, c[0], c[1], c[2] * .8, c[3] * .8, 4.600).map(p => ci(p[0], p[1] + .8, 2.600, '#000', .25) + ci(p[0], p[1], 2.600, '#d9b46a') + ci(p[0] - .8, p[1] - .8, .9, '#f3deaa')).join(''),
     tofu: (R, c) => cubes(R, 7, c, 6.400, ['#efe6cc', '#fbf5e2', '#c9a462'], 7),
     puree: (R, c) => pa(blob(R, c[0], c[1] + 1.500, c[2], c[3], 11, .1), '#000', .22) + pa(blob(R, c[0], c[1], c[2], c[3], 11, .1), '#f3dc9a') + ln('M' + f(c[0] - c[2] * .6) + ' ' + f(c[1]) + 'q' + f(c[2] * .3) + '-5 ' + f(c[2] * .6) + ' 0t' + f(c[2] * .6) + ' 0', '#e0c070', 1.400, .8) + ci(c[0] + 2, c[1] - 3, 3, '#f8e08a'),
     wrap: (R, c) => [0, 1].map(i => { const x = c[0], y = c[1] + (i ? 6 : -6), w = c[2] * 1.1; return rc(x - w, y - 4.500, w * 2, 10, 5, '#000', 0, .22) + rc(x - w, y - 5.500, w * 2, 10, 5, '#d9b979') + rc(x - w, y - 5.500, w * 2 - 1, 9, 4.500, '#ecd5a3') + el(x + w - 1, y - .5, 2.600, 4.600, '#b98f4e') + ci(x + w - .6, y - 1.500, 1.300, '#6fae45') + ci(x + w - .4, y + 1, 1.100, '#dd3b2e'); }).join(''),
@@ -6008,13 +6240,14 @@ const ART = (function () {
     const items = days.map(x => { const i = E.slotInfo(x, 'soir'); return '<button class="ck-i" data-a="recipe" data-d="' + E.dkey(x) + '" data-s="soir">' + ART.dish(i.id) + '<span><b>' + esc(RECIPES[i.id].n) + '</b><i>pour ' + JOURS[E.dow(x)] + ' soir et ' + JOURS[(E.dow(x) + 1) % 7] + ' midi</i></span></button>'; }).join('');
     return '<div class="sec"><h2>Journée cuisine</h2><span>' + days.length + ' plat' + (days.length > 1 ? 's' : '') + ' d’avance</span></div><section class="card cook"><p class="small">Aujourd’hui, en plus du repas du soir, cuisine ces plats. Laisse-les refroidir 1 heure maximum, puis boîtes en verre fermées au frigo : 3 jours maximum. Au-delà, congèle.</p>' + items + '</section>';
   }
+  const hmin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
   function potsCard(d) {
     const ids = E.potsOf(d), b = S.set.batch, k = E.dkey(d);
     if (!ids.length) return '';
-    const all = POTS.imm.concat(POTS.conf).filter(id => ids.indexOf(id) < 0 && E.allowed(id));
+    const all = POTS.imm.concat(POTS.conf, POTS.bou).filter(id => ids.indexOf(id) < 0 && E.allowed(id));
     return '<div class="sec" id="pots"><h2>Shots & pots</h2><span>' + (b ? 'à faire le ' + JOURS[b.d] : 'à faire le dimanche') + '</span></div><section class="card cook">' +
       '<p class="small">Cette semaine. Touche un pot pour voir les ingrédients et toute la préparation.</p>' +
-      ids.map((id, i) => '<button class="ck-i" data-a="recipe" data-d="' + k + '" data-s="pot' + (i + 1) + '" data-r="' + id + '">' + ART.dish(id) + '<span><b>' + esc(RECIPES[id].n) + '</b><i>' + (i ? 'à ajouter aux plats toute la semaine' : id === 'po2' ? '2 cuillères dans de l’eau chaude' : '50 ml le matin, à jeun') + ' · ' + RECIPES[id].min + ' min</i></span></button>').join('') +
+      ids.map((id, i) => '<button class="ck-i" data-a="recipe" data-d="' + k + '" data-s="pot' + (i + 1) + '" data-r="' + id + '">' + ART.dish(id) + '<span><b>' + esc(RECIPES[id].n) + '</b><i>' + (POTS.bou.indexOf(id) >= 0 ? '1 mug chaud par jour' : POTS.conf.indexOf(id) >= 0 ? 'à ajouter aux plats toute la semaine' : id === 'po2' ? '2 cuillères dans de l’eau chaude' : '50 ml le matin, à jeun') + ' · ' + hmin(RECIPES[id].min) + '</i></span></button>').join('') +
       '<p class="ed-gt" style="margin-top:6px">Toutes les recettes</p><div class="pot-all">' +
       all.map(id => '<button class="pot-c" data-a="recipe" data-d="' + k + '" data-s="pot1" data-r="' + id + '">' + ART.dish(id) + '<span>' + esc(RECIPES[id].n) + '</span></button>').join('') + '</div></section>';
   }
@@ -6114,6 +6347,7 @@ const ART = (function () {
       colorCard(sel) +
       '<section class="meals" style="margin-top:14px">' + E.dayPlan(sel).map(s => mealRow(s, k)).join('') + '</section>' +
       (function () { const sh = E.potsOf(sel)[0]; return sh ? '<button class="shotrow" data-a="recipe" data-d="' + k + '" data-s="pot1" data-r="' + sh + '">' + ART.dish(sh) + '<span><b>' + (sh === 'po2' ? 'Boisson du matin' : 'Shot du matin') + '</b><i>' + esc(RECIPES[sh].n) + (sh === 'po2' ? ' · 2 cuillères dans un mug d’eau chaude' : ' · 50 ml à jeun') + '</i></span>' + ICON.right + '</button>' : ''; })() +
+      (function () { const bo = E.potsOf(sel).find(id => POTS.bou.indexOf(id) >= 0); return bo ? '<button class="shotrow" data-a="recipe" data-d="' + k + '" data-s="pot3" data-r="' + bo + '">' + ART.dish(bo) + '<span><b>Bouillon d’os</b><i>' + esc(RECIPES[bo].n) + ' · 1 mug chaud, quand tu veux</i></span>' + ICON.right + '</button>' : ''; })() +
       cookCard(sel) + potsCard(sel) +
       '<div class="sec"><h2>De saison</h2><span>' + ICON['s_' + sk] + se.n + '</span></div><p class="small" style="margin:-4px 0 12px">Du ' + se.dates.replace('→', 'au') + '. Les menus changent tout seuls à chaque saison.</p><div class="srow">' + se.prod.map(x => '<span class="sp-t"><i>' + (PROD_GL[x] ? ART.glyph(PROD_GL[x]) : '') + '</i>' + x + '</span>').join('') + '</div>' +
       '<div class="note">' + ICON.check + '<span>' + ((S.set.al || []).length || (S.set.ex || []).length ? '<b>Menus faits pour toi.</b> Sans ' + listFr((S.set.al || []).map(a => ALLERGIES[a].n.toLowerCase()).concat((S.set.ex || []).map(x => PRODUCTS[x].n.toLowerCase()))) + '. Ça se règle dans Suivi, Mon profil.' : '<b>Aucune allergie dans ton profil.</b> Tes menus mélangent viande, poisson et œufs. Une allergie ? Coche-la dans Suivi, Mon profil.') + '</span></div>';
@@ -6348,11 +6582,11 @@ const ART = (function () {
   const tempo = () => '<div class="tempo" aria-hidden="true" style="grid-template-columns:' + [RIG.UP, RIG.H1, RIG.DN, RIG.PERIOD - RIG.UP - RIG.H1 - RIG.DN].map(x => x + 'fr').join(' ') + '"><span>Effort ' + (RIG.UP / 1000).toLocaleString('fr-FR') + ' s</span><span></span><span>Retour ' + (RIG.DN / 1000).toLocaleString('fr-FR') + ' s</span><span></span><i style="animation-duration:' + RIG.PERIOD + 'ms;animation-delay:-' + Math.round(performance.now() % RIG.PERIOD) + 'ms"></i></div>';
 
   function shRecipe(p) {
-    const d = E.parseKey(p.d), info = p.r && RECIPES[p.r] ? { slot: p.s, id: p.r, por: 1, d: d, pot: 1 } : E.slotInfo(d, p.s), r = RECIPES[info.id], sl = SLOTS.concat([['pot1', 'Pot de la semaine'], ['pot2', 'Pot de la semaine']]).find(x => x[0] === p.s);
+    const d = E.parseKey(p.d), info = p.r && RECIPES[p.r] ? { slot: p.s, id: p.r, por: 1, d: d, pot: 1 } : E.slotInfo(d, p.s), r = RECIPES[info.id], sl = SLOTS.concat([['pot1', 'Pot de la semaine'], ['pot2', 'Pot de la semaine'], ['pot3', 'Pot de la semaine']]).find(x => x[0] === p.s);
     const left = info.left && !p.full, por = info.left ? (p.full ? 1 : 2) : info.por, bd = info.left && !p.full ? info.d : d;
     const m = E.macros(info.id, por, bd), on = (day(p.d).m || {})[p.s], b = E.batch(info.id, por, bd);
     let h = bar0(sl[1] + ', ' + fmtLong(d)) + '<div class="sheet-scroll"><div class="sh-hero sc' + (left || COLD[info.id] ? '">' : ' hot">' + STEAM) + ART.scene(info.id) + '</div><h1 class="sh-title">' + esc(r.n) + '</h1>' +
-      '<p class="sh-sub">' + (left ? 'Prêt en 3 minutes : c’est déjà cuisiné' : 'Prêt en ' + r.min + ' minutes') + (por === 2 && !left ? ', pour ce soir et demain midi' : '') + '</p>' +
+      '<p class="sh-sub">' + (left ? 'Prêt en 3 minutes : c’est déjà cuisiné' : 'Prêt en ' + (r.min >= 60 ? hmin(r.min) : r.min + ' minutes')) + (por === 2 && !left ? ', pour ce soir et demain midi' : '') + '</p>' +
       (info.prep ? '<div class="banner kind"><span><b>Déjà préparé ' + JOURS[E.dow(E.parseKey(info.prep))] + '.</b> Sors ta boîte du frigo : 4 minutes à la poêle avec un fond d’eau, ou 3 minutes au micro-ondes. La recette reste là si tu veux la refaire.</span></div>' : '') +
       (info.pot ? '<div class="banner kind"><span><b>À préparer le jour cuisine.</b> ' + (S.set.batch ? 'Le ' + JOURS[S.set.batch.d] + ', avec tes plats.' : 'Le dimanche, par exemple.') + ' Un pot pour toute la semaine.</span></div>' : '') +
       '<div class="tot" style="margin:0"><div><b>' + int(m.kcal) + '</b><span>kcal</span></div><div><b>' + int(m.p) + NB + 'g</b><span>protéines</span></div><div><b>' + int(m.g) + NB + 'g</b><span>glucides</span></div><div><b>' + int(m.l) + NB + 'g</b><span>lipides</span></div></div>' +
