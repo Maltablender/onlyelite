@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1797661339";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1798036411";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -3703,6 +3703,42 @@ const SESSIONS = {
 /* ======================= LE RESTE DE LA SALLE =======================
    Les autres machines et exercices qu'on trouve dans un club Basic-Fit. Même format que plus haut. */
 Object.assign(EXOS, {
+  /* ---------- Le programme de Lenny (décembre 2026) ---------- */
+  rdl_gm: {
+    n: 'RDL et good morning', lab: 'Deux haltères, ou barre guidée sur le dos', zone: 'Poids libres', sets: 3, reps: '8 à 12', rest: 90,
+    mus: ['hams', 'glutes', 'lombaires'], q: 'RDL soulevé de terre roumain good morning technique',
+    s: ['Le même geste de charnière de hanche, sous deux formes. Alterne d’une séance à l’autre : une fois en RDL, la fois suivante en good morning.', 'RDL : un haltère dans chaque main. Good morning : la barre de la Smith Machine posée sur le haut du dos, plus sûr qu’une barre libre. Charge modérée dans les deux cas.'],
+    p: ['Debout, pieds à largeur de bassin, genoux légèrement fléchis et figés.', 'Dos neutre, poitrine sortie, épaules en arrière.'],
+    x: ['Pousse les hanches vers l’arrière le plus loin possible : le buste descend tout seul, le dos reste plat. En RDL, les haltères glissent le long des cuisses.', 'Arrête-toi quand l’arrière des cuisses tire bien, puis remonte en poussant les hanches vers l’avant.'],
+    e: ['Arrondir le dos : c’est là que les lombaires se blessent.', 'Plier les genoux comme pour un squat.', 'Descendre plus bas que ta souplesse le permet.'],
+    f: 'Un gros étirement à l’arrière des cuisses, puis les fessiers à la remontée.',
+    v: 's', base: { foot: [102, 176] }, A: { hip: [86, 112], lean: 72, hand: [129, 143], neck: -25 }, B: { hip: [98, 108.5], lean: 4, hand: [103, 108], neck: 0 },
+    m: [['db', 'handF', 'b'], ['db', 'hand', 'f']]
+  },
+  chest_row: {
+    n: 'Rowing à la barre, poitrine sur le banc', lab: 'Banc incliné + barre', zone: 'Poids libres', lk: 'disc', sets: 3, reps: '10 à 12', rest: 90,
+    mus: ['back', 'lats', 'biceps'], q: 'rowing barre poitrine appuyée banc incliné technique',
+    s: ['Banc réglable incliné à 30-45°. Pose la barre au sol sous le haut du banc.', 'Commence léger : sans élan possible, la charge baisse vite, c’est normal.'],
+    p: ['Allonge-toi sur le ventre, poitrine collée au haut du dossier, pieds au sol derrière toi.', 'Barre en prise par-dessus, mains un peu plus larges que les épaules, bras tendus.'],
+    x: ['Tire la barre vers le bas des côtes en ramenant les coudes vers l’arrière.', 'Serre les omoplates 1 seconde, puis redescends en 3 secondes jusqu’aux bras tendus.'],
+    e: ['Décoller la poitrine du banc pour donner de l’élan.', 'Tirer avec les bras en laissant les épaules partir en avant.'],
+    f: 'Le milieu du dos, entre les omoplates, et les dorsaux.',
+    v: 's', base: { hip: [84, 120], lean: 52, foot: [54, 176], neck: -18 }, A: { hand: [122, 138] }, B: { hand: [104, 116] },
+    m: [['l', [118, 112], [124, 182], 4, 'fr'], ['l', [84, 140], [80, 182], 4, 'fr'], ['l', [72, 182], [134, 182], 4, 'blk'], ['l', [70, 140], [94, 140], 7, 'padd'], ['l', [90, 134], [130, 102], 9, 'pad', 'f'],
+      ['plates', 'hand', 12, 'b'], ['c', 'hand', 2.6, 'grip', 'f']]
+  },
+  treadmill: {
+    n: 'Échauffement sur le tapis', lab: 'TAPIS DE COURSE', zone: 'Cardio', nok: 1, sets: 1, reps: '5 min', rest: 30, hold: 300, hl: 'Échauffement',
+    mus: ['quads', 'calves', 'hams'], q: 'échauffement tapis de course musculation',
+    s: ['Marche rapide ou petite course, comme tu le sens.', 'Marche : 5 à 6 km/h. Course : 8 à 9 km/h. Inclinaison 1 à 2 %.'],
+    p: ['Debout au milieu du tapis, sans te tenir aux poignées.', 'Accroche la pince de sécurité à ton t-shirt.'],
+    x: ['Démarre lentement, puis monte la vitesse pendant la première minute.', 'Finis les 5 minutes un peu essoufflé, mais encore capable de parler.'],
+    e: ['Se tenir aux poignées : le corps ne s’échauffe plus.', 'Partir trop vite : c’est un échauffement, pas une séance de cardio.'],
+    f: 'Le corps qui chauffe et le cœur qui accélère un peu. Ensuite, direction la presse.',
+    v: 's', base: { hip: [96, 110], lean: 5, neck: -2, a1: 8, a2: 70 }, A: { foot: [114, 175], ffoot: [78, 176], a1: -16, a2: 50 }, B: { foot: [78, 176], ffoot: [114, 175], a1: 26, a2: 96 },
+    m: [['r', 30, 177, 136, 6, 0, 'blk'], ['l', [36, 183], [160, 183], 3, 'steel'], ['rp', [158, 175], 16, 10, 0, 'blk'], ['l', [154, 176], [140, 84], 4, 'fr'],
+      ['rp', [136, 80], 24, 9, -14, 'blk'], ['l', [146, 100], [118, 100], 3, 'grip']]
+  },
   /* ---------- Pectoraux ---------- */
   bench_smith: {
     pz: 'milieu', n: 'Développé couché à la barre guidée', lab: 'SMITH MACHINE + banc plat', zone: 'Smith Machine', sets: 4, reps: '6 à 8', rest: 150,
@@ -4075,8 +4111,8 @@ const PLAN = ['pecs', 'dos', 'jambes', 'epaules', 'bras', null, null];
    n = nom, s = nom court, a = avec l'article, k = nombre d'exercices ajoutés d'un coup quand il choisit cette partie. */
 const GROUPS = {
   pecs: { n: 'Pectoraux', s: 'Pecs', a: 'les pectoraux', k: 3, ex: ['incline_smith', 'bench_smith', 'chest_press', 'low_fly', 'pec_deck', 'cable_fly', 'incline_db', 'dips_assist', 'bench_db', 'pushups'] },
-  dos: { n: 'Dos', s: 'Dos', a: 'le dos', k: 3, ex: ['lat_pulldown', 'seated_row', 'close_pulldown', 'straight_arm', 'back_ext', 'assisted_pullup', 'db_row'] },
-  jambes: { n: 'Jambes', s: 'Jambes', a: 'les jambes', k: 4, ex: ['leg_press', 'smith_squat', 'leg_ext', 'leg_curl', 'adductor', 'abductor', 'seated_calf', 'calf', 'lying_curl', 'rdl', 'hip_thrust', 'goblet', 'lunges'] },
+  dos: { n: 'Dos', s: 'Dos', a: 'le dos', k: 3, ex: ['lat_pulldown', 'seated_row', 'close_pulldown', 'straight_arm', 'back_ext', 'assisted_pullup', 'db_row', 'chest_row'] },
+  jambes: { n: 'Jambes', s: 'Jambes', a: 'les jambes', k: 4, ex: ['leg_press', 'smith_squat', 'leg_ext', 'leg_curl', 'adductor', 'abductor', 'seated_calf', 'calf', 'lying_curl', 'rdl', 'rdl_gm', 'hip_thrust', 'goblet', 'lunges'] },
   epaules: { n: 'Épaules', s: 'Épaules', a: 'les épaules', k: 3, ex: ['shoulder_press', 'cable_lateral', 'reverse_fly', 'face_pull', 'upright_row', 'smith_shrug', 'lateral_raise', 'db_press', 'front_raise', 'shrug'] },
   biceps: { n: 'Biceps', s: 'Biceps', a: 'les biceps', k: 2, ex: ['preacher', 'cable_curl', 'rope_hammer', 'ez_curl', 'hammer', 'incline_curl', 'db_curl'] },
   triceps: { n: 'Triceps', s: 'Triceps', a: 'les triceps', k: 2, ex: ['seated_dip', 'pushdown', 'overhead_ext', 'pushdown_bar', 'skull', 'kickback'] },
@@ -4088,9 +4124,9 @@ const PRESETS = [['Pecs + triceps', ['pecs', 'triceps']], ['Dos + biceps', ['dos
 const GORDER = ['pecs', 'dos', 'jambes', 'epaules', 'biceps', 'triceps', 'abdos'];
 const GRP_OF = {};
 GORDER.forEach(function (g) { GROUPS[g].ex.forEach(function (id) { GRP_OF[id] = g; }); });
-GRP_OF.hack_squat = 'jambes'; GRP_OF.low_row = 'dos';   // retirées des propositions (pas dans toutes les salles), connues pour les anciennes séances
+GRP_OF.hack_squat = 'jambes'; GRP_OF.low_row = 'dos'; GRP_OF.treadmill = 'jambes';   // retirées des propositions (pas dans toutes les salles), connues pour les anciennes séances
 /* Répétitions proposées par série (ou durées, pour le gainage) */
-const REPS = ['5', '6 à 8', '6 à 10', '8', '8 à 10', '8 à 12', '10', '10 à 12', '12', '12 à 15', '15', '15 à 20', '20'];
+const REPS = ['5', '6 à 8', '6 à 10', '8', '8 à 10', '8 à 12', '10', '10 à 12', '10 à 15', '12', '12 à 15', '12 à 20', '15', '15 à 20', '20'];
 const REPS_T = ['20 s', '30 s', '45 s', '60 s', '90 s'];
 const OFF = [null, null, null, null, null,
   { n: 'Courses', sub: 'Jour des courses et récupération', txt: 'Fais les courses de la semaine, puis une marche de 30 minutes. Les jambes récupèrent mieux quand elles bougent un peu.' },
@@ -6102,7 +6138,23 @@ const ART = (function () {
   /* Portions : 3 500 kcal par jour pour tout le monde, plus ou moins le réglage du Suivi */
   const kNow = () => clamp(1 + (S.set.kadj || 0) / 3500, .6, 1.4);
   /* Ce que mange cette personne : ses allergies, ses aliments à éviter, ses portions */
-  function applyProfile() { E.setDiet(S.set.al || [], S.set.ex || []); E.setLeft(!!S.set.left); E.setBatch(S.set.batch); E.setK(kNow()); E.setBudget(S.set.budget || 70); }
+  /* Décembre 2026 : Lenny a remplacé ses séances par son propre programme. Appliqué une seule fois (S.set.prog), sur chacun de ses appareils.
+     Lundi pecs-biceps-triceps, mardi dos-épaules, mercredi jambes, jeudi repos, vendredi full body. */
+  const PROG_LENNY = {
+    0: {n: 'Pecs, biceps, triceps', ex: [{id: 'bench_db', s: 3, r: '8 à 12'}, {id: 'incline_db', s: 3, r: '8 à 12'}, {id: 'cable_fly', s: 3, r: '12 à 15'}, {id: 'hammer', s: 3, r: '10 à 12'}, {id: 'cable_curl', s: 3, r: '12 à 15'}, {id: 'pushdown', s: 3, r: '10 à 15'}, {id: 'overhead_ext', s: 3, r: '10 à 15'}]},
+    1: {n: 'Dos + épaules', ex: [{id: 'lat_pulldown', s: 4, r: '8 à 12'}, {id: 'assisted_pullup'}, {id: 'seated_row', s: 3, r: '8 à 12'}, {id: 'chest_row', s: 3, r: '10 à 12'}, {id: 'db_press', s: 3, r: '8 à 12'}, {id: 'cable_lateral', s: 3, r: '12 à 20'}, {id: 'face_pull', s: 3, r: '12 à 15'}]},
+    2: {n: 'Jambes', ex: [{id: 'leg_press', s: 3, r: '10 à 12'}, {id: 'rdl_gm', s: 3, r: '8 à 12'}, {id: 'goblet', s: 3, r: '10 à 12'}, {id: 'leg_curl', s: 3, r: '10 à 15'}, {id: 'leg_ext', s: 2, r: '12 à 15'}, {id: 'calf', s: 2, r: '12 à 20'}]},
+    3: 0,
+    4: {n: 'Full body', ex: [{id: 'treadmill'}, {id: 'leg_press', s: 3, r: '10 à 12'}, {id: 'lat_pulldown', s: 3, r: '10 à 12'}, {id: 'chest_press', s: 3, r: '10 à 12'}, {id: 'leg_curl', s: 3, r: '12'}, {id: 'seated_row', s: 3, r: '10 à 12'}, {id: 'db_press', s: 2, r: '10'}]}
+  };
+  function lennyProg() {
+    if (S.set.prog >= 1 || !/^lenny\b/i.test(String(S.set.name || '').trim())) return;
+    S.g = normG(Object.assign({}, S.g, { d: JSON.parse(JSON.stringify(PROG_LENNY)) }));
+    logMask();
+    S.set.prog = 1;
+    touch('seances'); touch('reglages');
+  }
+  function applyProfile() { lennyProg(); E.setDiet(S.set.al || [], S.set.ex || []); E.setLeft(!!S.set.left); E.setBatch(S.set.batch); E.setK(kNow()); E.setBudget(S.set.budget || 70); }
   const r5 = (n, s) => Math.round(n / s) * s;
   const targets = () => { const k = E.getK(); return { kcal: r5(3500 * k, 50), p: r5(170 * k, 5), g: r5(390 * k, 5), l: r5(130 * k, 5) }; };
   const day = (k, mk) => { let o = S.j[k]; if (!o && mk) o = S.j[k] = {}; return o || {}; };
@@ -6114,7 +6166,7 @@ const ART = (function () {
   /* Réglage d'un exercice dans une séance : ses séries et répétitions, celles d'origine si Lenny n'y a pas touché */
   function cfgOf(e) {
     const x = exo(e.id), reps = e.r || x.reps;
-    return { sets: e.s || x.sets, reps, rest: x.rest >= 90 && !x.user ? Math.min(180, x.rest + 30) : x.rest, hold: x.hold ? (parseInt(reps, 10) || x.hold) : 0 };
+    return { sets: e.s || x.sets, reps, rest: x.rest >= 90 && !x.user ? Math.min(180, x.rest + 30) : x.rest, hold: x.hold ? ((parseInt(reps, 10) * (/min/.test(reps) ? 60 : 1)) || x.hold) : 0 };
   }
   function sessDur(ex) {
     let sec = 0;
@@ -6479,6 +6531,7 @@ const ART = (function () {
   function loadKind(id) {
     const ex = exo(id), z = ex && ex.zone || '';
     if (!ex || ex.user) return 'free';
+    if (ex.lk) return ex.lk;
     if (z === 'Machines guidées' || z === 'Poulies réglables') return 'stack';
     if (z === 'Smith Machine') return 'smith';
     if (z === 'Machines à disques') return 'disc';
@@ -6699,7 +6752,7 @@ const ART = (function () {
       '<h1 class="sh-title">' + esc(ex.n) + '</h1><div class="chips" style="margin-bottom:6px"><span class="machine">' + esc(ex.lab) + '</span>' + (pzOf(p.id) ? '<span class="chip">' + cap(pzOf(p.id)) + '</span>' : '') + '</div>' +
       '<div class="chips"><span class="chip chip-ember">' + c.sets + ' × ' + esc(c.reps) + '</span><span class="chip">' + ICON.clock + 'repos ' + restTxt(c.rest) + '</span>' + (ex.user ? '<span class="chip">' + GROUPS[grpOf(p.id)].n + '</span>' : ex.mus.map(k => '<span class="chip">' + MUSCLES[k] + '</span>').join('')) + '</div>' +
       '<h2 class="h3">Mes séries<span>' + n + ' sur ' + c.sets + '</span></h2><section class="card"><div class="sets">' + sets + '</div>' +
-      (c.hold ? '<button class="tchip" style="margin-top:12px" data-a="timer" data-sec="' + c.hold + '" data-l="Gainage">' + ICON.clock + 'Lancer ' + c.hold + ' secondes</button>' :
+      (c.hold ? '<button class="tchip" style="margin-top:12px" data-a="timer" data-sec="' + c.hold + '" data-l="' + esc(ex.hl || 'Gainage') + '">' + ICON.clock + 'Lancer ' + (c.hold >= 120 && c.hold % 60 === 0 ? c.hold / 60 + ' minutes' : c.hold + ' secondes') + '</button>' :
         '<div class="kg"><button class="iconbtn" data-a="kg" data-id="' + p.id + '" data-v="-1" aria-label="Charge en dessous">' + ICON.minus + '</button><div class="kg-v"><b>' + (w.kg ? kgf(w.kg) + NB + 'kg' : '—') + '</b>' + (w.kg ? '<em>' + loadHint(p.id, w.kg) + '</em>' : '') + '<span>' + (prev ? 'la dernière fois : ' + kgf(prev[1]) + ' kg, le ' + fmtShort(E.parseKey(prev[0])) : 'note ta charge pour progresser') + '</span></div><button class="iconbtn" data-a="kg" data-id="' + p.id + '" data-v="1" aria-label="Charge au-dessus">' + ICON.plus + '</button></div>') + '</section>' +
       (ex.user
         ? '<div class="note">' + ICON.play + '<span><b>Exercice ajouté par toi.</b> Je n’ai pas d’animation pour lui : regarde le geste en vidéo avant de charger, et garde le même rythme que les autres, 1 seconde pour l’effort et 3 secondes pour revenir.</span></div>' + video
