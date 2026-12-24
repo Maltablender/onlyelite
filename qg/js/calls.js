@@ -88,7 +88,12 @@ function onRoomSync(r) {
   if (c && c.id === r.id && c.ready) {
     c.present = r.peers.some((p) => p.uid === uid());
     const others = r.peers.filter((p) => p.uid !== uid());
-    others.forEach((p) => { if (!c.peers.has(p.uid)) { connectPeer(p.uid); Sound.play('peerJoin'); } });
+    others.forEach((o) => {
+      const cur = c.peers.get(o.uid);
+      if (cur && o.sess && cur.sess && cur.sess !== o.sess) { dropPeer(o.uid); connectPeer(o.uid, o.sess); return; }   /* il a relancé QG : connexion neuve */
+      if (cur && o.sess && !cur.sess) cur.sess = o.sess;
+      if (!cur) { connectPeer(o.uid, o.sess); Sound.play('peerJoin'); }
+    });
     [...c.peers.keys()].forEach((id) => { if (!others.some((p) => p.uid === id)) { dropPeer(id); Sound.play('peerLeave'); } });
     if (c.kind === 'dm' && c.hadPeer && !others.length) { toast('Appel terminé'); leaveCall(); return; }
     renderStage();
@@ -97,15 +102,16 @@ function onRoomSync(r) {
   if (S.view.serverId) renderSide();
   if (S.view.type === 'voice' && S.view.id === r.id && !(c && c.id === r.id)) renderVoiceView();
 }
-const callState = () => { const c = S.call; return { muted: c.muted, cam: c.cam, camStream: c.camStream?.id || null, screen: c.screenStream?.id || null }; };
+const callState = () => { const c = S.call; return { sess: c.sess, muted: c.muted, cam: c.cam, camStream: c.camStream?.id || null, screen: c.screenStream?.id || null }; };
 const publish = () => { const c = S.call; if (c && c.ready) S.rooms.get(c.id)?.ch.track(callState()); };
-const sig = (to, data) => S.rooms.get(S.call.id)?.ch.send({ type: 'broadcast', event: 'sig', payload: { from: uid(), to, ...data } });
+/* chaque message porte la session de l'appel (de l'envoyeur et du destinataire) : un message resté d'un ancien appel est ignoré */
+const sig = (to, data) => { const c = S.call; if (!c) return; S.rooms.get(c.id)?.ch.send({ type: 'broadcast', event: 'sig', payload: { from: uid(), to, sess: c.sess, toSess: c.peers.get(to)?.sess || null, ...data } }); };
 
 /* ---------- connexions ---------- */
-function connectPeer(pid) {
+function connectPeer(pid, sess = null, tries = 0) {
   const c = S.call; if (!c || c.peers.has(pid)) return;
   const pc = new RTCPeerConnection({ iceServers: ICE });
-  const p = { pc, polite: uid() > pid, makingOffer: false, ignore: false, streams: new Map(), audios: new Map(), queue: [], camSender: null, screenSenders: [] };
+  const p = { pc, sess, tries, born: Date.now(), polite: uid() > pid, makingOffer: false, ignore: false, streams: new Map(), audios: new Map(), queue: [], camSender: null, screenSenders: [] };
   c.peers.set(pid, p); c.hadPeer = true; c.ringing = false;
   c.mic.getTracks().forEach((t) => pc.addTrack(t, c.mic));
   if (c.camTrack) p.camSender = pc.addTrack(c.camTrack, c.camStream);
@@ -118,21 +124,47 @@ function connectPeer(pid) {
     const s = e.streams[0]; if (!s) return;
     p.streams.set(s.id, s); if (e.track.kind === 'video' && document.hidden) e.track.enabled = false; s.onremovetrack = () => renderStage(); e.track.onunmute = () => renderStage(); e.track.onended = () => renderStage();
     if (e.track.kind === 'audio' && !p.audios.has(s.id)) {
-      const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; Dev.sink(a); $('#audioSink').append(a); a.play().catch(() => {});
+      const a = document.createElement('audio'); a.autoplay = true; a.srcObject = s; a.muted = c.deaf; Dev.sink(a); $('#audioSink').append(a); a.play().catch(() => unlockAudio());
       p.audios.set(s.id, a); if (!s.getVideoTracks().length) watchSpeaking(pid, s); applyVolume(pid);
     }
     renderStage();
   };
   pc.onsignalingstatechange = () => { if (pc.signalingState === 'stable') capPeer(p); };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') capPeer(p); if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (_) { /* navigateur ancien */ } } renderStage(); };
+  pc.onconnectionstatechange = () => {
+    const st = pc.connectionState;
+    if (st === 'connected') { capPeer(p); p.tries = 0; clearTimeout(p.heal); }
+    if (st === 'failed') { try { pc.restartIce(); } catch (_) { /* navigateur ancien */ } healLater(pid, p, 5000); }
+    if (st === 'disconnected') healLater(pid, p, 6000);
+    renderStage();
+  };
+  healLater(pid, p, 6500);   /* toujours pas de son entre vous au bout de 6,5 s : on refait la connexion des deux côtés */
+  /* échange terminé mais la liaison n'a jamais démarré : inutile d'attendre, on refait tout de suite */
+  setTimeout(() => { if (S.call?.peers.get(pid) === p && pc.connectionState === 'new' && pc.signalingState === 'stable' && pc.remoteDescription) healLater(pid, p, 0); }, 3000);
+}
+/* Réparation automatique : si une connexion n'aboutit pas (ou tombe et ne revient pas), elle est refaite à neuf des deux côtés,
+   sans avoir à relancer QG. Après plusieurs essais, les tentatives s'espacent. */
+function healLater(pid, p, ms) {
+  clearTimeout(p.heal);
+  p.heal = setTimeout(() => {
+    const c = S.call; if (!c || c.peers.get(pid) !== p || p.pc.connectionState === 'connected') return;
+    const tries = (p.tries || 0) + 1;
+    dropPeer(pid); sig(pid, { reset: true }); connectPeer(pid, p.sess, tries);
+    const np = c.peers.get(pid); if (np && tries > 3) healLater(pid, np, Math.min(30000, 6500 * (tries - 2)));
+  }, ms);
 }
 function dropPeer(pid) {
   const p = S.call?.peers.get(pid); if (!p) return;
-  try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); speakers.delete(pid); S.call.peers.delete(pid);
+  clearTimeout(p.heal); try { p.pc.close(); } catch (_) { /* déjà fermé */ } p.audios.forEach((a) => a.remove()); speakers.delete(pid); S.call.peers.delete(pid);
 }
 async function onSignal(roomId, m) {
-  const c = S.call; if (!c || !c.ready || c.id !== roomId || !m || m.to !== uid()) return;
-  if (!c.peers.has(m.from)) connectPeer(m.from);
+  const c = S.call; if (!c || c.id !== roomId || !m || m.to !== uid()) return;
+  if (!c.ready) { (c.early = c.early || []).push(m); return; }          /* reçu pendant que le micro se branchait : traité juste après, pas perdu */
+  if (m.toSess && c.sess && m.toSess !== c.sess) return;                  /* destiné à un appel précédent */
+  const cur = c.peers.get(m.from);
+  if (m.reset) { if (cur && (!cur.sess || !m.sess || cur.sess === m.sess) && Date.now() - cur.born > 1500) { dropPeer(m.from); connectPeer(m.from, m.sess, (cur.tries || 0) + 1); } else if (!cur) connectPeer(m.from, m.sess); return; }
+  if (cur && m.sess && cur.sess && cur.sess !== m.sess) dropPeer(m.from);  /* l'autre a relancé QG */
+  if (!c.peers.has(m.from)) connectPeer(m.from, m.sess);
+  else if (m.sess && !c.peers.get(m.from).sess) c.peers.get(m.from).sess = m.sess;
   const p = c.peers.get(m.from), pc = p.pc;
   try {
     if (m.desc) {
@@ -154,7 +186,7 @@ async function joinCall(id, meta) {
   if (!navigator.mediaDevices?.getUserMedia) { toast("Ce navigateur ne permet pas les appels.", 'err'); return false; }
   /* l'appel s'affiche tout de suite ; le micro et la connexion se branchent juste derrière */
   const r = getRoom(id, meta.kind === 'dm');
-  const c = S.call = { id, kind: meta.kind, title: meta.title, other: meta.other || null, mic: null, ready: false, camTrack: null, camStream: null, screenStream: null, peers: new Map(), muted: false, deaf: false, cam: false, screen: false, hadPeer: false, ringing: false };
+  const c = S.call = { id, sess: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), kind: meta.kind, title: meta.title, other: meta.other || null, mic: null, ready: false, camTrack: null, camStream: null, screenStream: null, peers: new Map(), muted: false, deaf: false, cam: false, screen: false, hadPeer: false, ringing: false };
   Sound.play('join'); renderSide(); mountStage(); refreshHead();
   const abort = () => { if (S.call === c) { S.call = null; renderSide(); mountStage(); refreshHead(); } };
   let mic;
@@ -165,6 +197,7 @@ async function joinCall(id, meta) {
   await Promise.race([r.ready, new Promise((res) => setTimeout(res, 4000))]); if (S.call !== c) return false;
   c.ready = true; keepPresence(c);
   onRoomSync(S.rooms.get(id) || r);
+  (c.early || []).splice(0).forEach((m) => onSignal(id, m));
   if (meta.video) toggleCam();
   return true;
 }
@@ -410,3 +443,10 @@ function onRing(p) {
 function dismissIncoming() { S.incoming = null; clearTimeout(onRing.t); Sound.stopRing(); $('#incoming').hidden = true; }
 function onRingCancel(p) { if (S.incoming && p && S.incoming.dmId === p.dmId) { const o = prof(S.incoming.from); dismissIncoming(); toast(`Appel manqué de ${o.display_name}`); } }
 function onRingDeclined(p) { const c = S.call; if (c && p && c.id === p.dmId && !c.hadPeer) { c.ringing = false; toast(`${prof(c.other).display_name} a refusé l'appel`); leaveCall(); } }
+
+/* Certains téléphones bloquent le son tant qu'on n'a pas touché l'écran : on prévient, et le son part au premier toucher. */
+function unlockAudio() {
+  if (unlockAudio.on) return; unlockAudio.on = true; toast('Touche l\'écran pour entendre l\'appel');
+  const go = () => { unlockAudio.on = false; ['pointerdown', 'keydown'].forEach((n) => removeEventListener(n, go, true)); $$('#audioSink audio').forEach((a) => a.play().catch(() => {})); };
+  ['pointerdown', 'keydown'].forEach((n) => addEventListener(n, go, true));
+}
