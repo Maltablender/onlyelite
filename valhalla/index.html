@@ -22,7 +22,7 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
 <script>window.VALHALLA_SB = {"url": "https://inmzqkaerclawagbpofr.supabase.co", "key": "sb_publishable_t-5OQk1H4K_Dxm9yx7nwjQ_XqPqryLi"};</script>
-<script>window.VBUILD = "1798149740";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
+<script>window.VBUILD = "1798150969";(function(){var pend=null;function chk(){try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/VBUILD = "(\d+)"/);if(m&&m[1]!==window.VBUILD&&sessionStorage.getItem("valhalla.vb")!==m[1])pend=m[1]}).catch(function(){})}catch(e){}}chk();document.addEventListener("visibilitychange",function(){if(document.hidden){if(pend){try{sessionStorage.setItem("valhalla.vb",pend)}catch(e){}location.replace(location.pathname+"?v="+pend)}}else chk()})})();</script>
 <link rel="apple-touch-startup-image" href="launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -883,6 +883,13 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 .bud-t { font: 700 15px/1.3 var(--f-b); }
 .bud-m { grid-column: 1 / -1; grid-row: 2; font: 500 12.5px/1.45 var(--f-b); color: var(--ash); }
 .bud-s { display: flex; align-items: center; gap: 8px; }
+.gam { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+.gam span { display: grid; gap: 7px; font: 600 11.5px/1 var(--f-b); color: var(--smoke); transition: color .4s; }
+.gam i { height: 5px; border-radius: 3px; background: var(--iron-4); transition: background .5s var(--out), box-shadow .5s; }
+.gam .on i { background: linear-gradient(90deg, #c08a1c, var(--gold)); box-shadow: 0 0 10px rgba(236, 187, 74, .45); }
+.gam .cur { color: var(--bone); }
+.bud-m { grid-row: 3; }
+.bud-m b { color: var(--bone); }
 .bud-s b { min-width: 58px; text-align: center; font: 700 17px/1 var(--f-d, inherit); }
 .shotrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; width: 100%; margin-top: 10px; padding: 8px 12px 8px 8px; border-radius: 16px; background: linear-gradient(90deg, rgba(242,178,26,.14), rgba(242,178,26,.04)); border: 1px solid rgba(242,178,26,.25); text-align: left; }
 .shotrow svg:first-child { width: 44px; height: 44px; }
@@ -2970,6 +2977,88 @@ const RECIPES = {
     ],
     tip: 'Environ 8 bols. Les carcasses se trouvent pour presque rien chez le boucher ou au rayon volaille ; à défaut, les ailes de poulet donnent un bouillon très gélatineux.'
   },
+  /* ---------- Gamme économique : de vrais plats copieux, pour les petits budgets (lentilles, œufs, pâtes, riz, peu de viande) ---------- */
+  e01: {
+    n: 'Lentilles & riz aux oignons caramélisés, œufs mollets', slot: 'plat', min: 40, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['lentilles', 'riz', 'oeuf'], q: 'mujaddara lentilles riz oignons',
+    ing: [['lentV', 110], ['riz', 90], ['oeuf', 110], ['oignon', 120], ['fb', 80], ['huileO', 20], ['cumin', 1], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['mijote', 20, '{lentV} de lentilles vertes rincées, {eau|lentV|3} d’eau froide, {cumin} de cumin. Feu doux 20 minutes : tendres mais encore entières.'],
+      ['poele', 15, 'Pendant ce temps, {oignon} en fines lamelles dans la moitié de l’huile ({huileO} au total), feu moyen-doux, 15 minutes en remuant souvent : bien dorés, presque caramélisés. C’est tout le goût du plat.'],
+      ['casserole', 12, 'Ajoute {riz} de riz rincé aux lentilles avec {eau|riz|1.5} d’eau et du sel. Couvercle, feu doux 12 minutes.'],
+      ['casserole', 6, '{oeuf} dans l’eau bouillante 6 minutes 30, puis dans l’eau froide : blanc pris, jaune coulant. Écale-les.'],
+      ['sert', 0, 'Lentilles-riz, oignons dorés par-dessus, œufs coupés en deux, {fb} de fromage blanc salé-poivré à côté, reste d’huile en filet.']
+    ],
+    tip: 'Un plat du Moyen-Orient qui coûte presque rien et tient au corps : lentilles et riz ensemble donnent des protéines complètes.'
+  },
+  e02: {
+    n: 'Pâtes à la bolognaise de lentilles, gratinées', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'lentilles', 'tomate'], q: 'bolognaise de lentilles',
+    ing: [['pates', 130], ['lentC', 80], ['tomC', 250], ['carotte', 80], ['oignon', 50], ['emmental', 35], ['ail', 5], ['herbes', 1], ['huileO', 12], ['sel', 0]],
+    steps: [
+      ['poele', 4, 'Sauteuse, {huileO} d’huile : {oignon} et {carotte} en tout petits dés, 4 minutes. {ail} écrasé, 30 secondes.'],
+      ['mijote', 15, '{lentC} de lentilles corail rincées, {tomC} de tomates, {herbes} d’herbes, un grand verre d’eau. Feu doux 15 minutes en remuant : les lentilles fondent et la sauce a la texture d’une vraie bolognaise.'],
+      ['casserole', 10, '{pates} de pâtes dans une grande eau salée, temps du paquet.'],
+      ['sert', 0, 'Pâtes, sauce par-dessus, {emmental} d’emmental. Couvercle 1 minute : ça fond.']
+    ]
+  },
+  e04: {
+    n: 'Pommes de terre sautées, haricots rouges & œufs au plat', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pdt', 'hrouges', 'oeuf'], q: 'pommes de terre sautées haricots rouges oeufs',
+    ing: [['pdt', 350], ['harR', 250], ['oeuf', 110], ['oignon', 60], ['emmental', 30], ['paprika', 1], ['huileO', 20], ['sel', 0]],
+    steps: [
+      ['casserole', 8, '{pdt} de pommes de terre en cubes de 2 cm, eau salée bouillante 8 minutes. Égoutte bien.'],
+      ['poele', 12, 'Grande poêle, la moitié de l’huile ({huileO} au total), feu vif : pommes de terre 10 minutes sans trop remuer, dorées et croustillantes. {oignon} émincé et {paprika} de paprika les 2 dernières minutes.'],
+      ['poele', 3, '{harR} de haricots rouges rincés dans la poêle, 3 minutes pour les chauffer.'],
+      ['poele', 4, 'Reste d’huile dans une petite poêle : {oeuf} au plat, 3 à 4 minutes, blanc bien pris.'],
+      ['sert', 0, 'Poêlée, œufs par-dessus, {emmental} d’emmental.']
+    ]
+  },
+  e05: {
+    n: 'Dahl de lentilles corail, riz & œufs durs', slot: 'plat', min: 30, s: ['automne', 'hiver', 'printemps', 'ete'], v: 'bol', pl: ['riz', 'lentilles', 'oeuf', 'epinard'], q: 'dahl lentilles corail',
+    ing: [['lentC', 110], ['riz', 100], ['oeuf', 110], ['tomC', 150], ['oignon', 50], ['epinard', 80], ['fb', 60], ['curry', 2], ['gingembre', 5], ['huileO', 15], ['sel', 0]],
+    steps: [
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, couvercle, 12 minutes.'],
+      ['casserole', 10, '{oeuf} dans l’eau bouillante 10 minutes, puis dans l’eau froide. Écale-les.'],
+      ['poele', 4, 'Cocotte, {huileO} d’huile : {oignon} 3 minutes, {gingembre} de gingembre râpé et {curry} de curry, 1 minute.'],
+      ['mijote', 15, '{lentC} de lentilles corail rincées, {tomC} de tomates, {eau|lentC|3} d’eau. Feu doux 15 minutes : ça devient crémeux. {epinard} d’épinards les 3 dernières minutes.'],
+      ['sert', 0, 'Riz, dahl, œufs coupés en quatre, {fb} de fromage blanc par-dessus.']
+    ]
+  },
+  e06: {
+    n: 'Pâtes crémeuses au poulet & brocolis', slot: 'plat', min: 25, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'poulet', 'brocoli'], q: 'pâtes poulet brocoli crème',
+    ing: [['pates', 140], ['hautcuisse', 130], ['brocoli', 150], ['creme', 30], ['emmental', 25], ['ail', 5], ['huileO', 10], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 11, '{pates} de pâtes dans une grande eau salée. Les 4 dernières minutes, ajoute {brocoli} de brocolis dans la même eau. Garde un verre d’eau de cuisson.'],
+      ['poele', 8, 'Poêle, {huileO} d’huile : {hautcuisse} de hauts de cuisse désossés en dés, 7 à 8 minutes, bien dorés et cuits à cœur. {ail} écrasé, 30 secondes.'],
+      ['melange', 0, 'Pâtes et brocolis égouttés dans la poêle, {creme} de crème, {emmental} d’emmental, un peu d’eau de cuisson, poivre : 1 minute, ça nappe.']
+    ]
+  },
+  e07: {
+    n: 'Riz au poulet façon basquaise', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'poulet', 'tomate'], q: 'riz poulet basquaise',
+    ing: [['riz', 140], ['hautcuisse', 170], ['tomC', 200], ['carotte', 80], ['oignon', 50], ['paprika', 1], ['ail', 5], ['huileO', 15], ['herbes', 1], ['sel', 0]],
+    steps: [
+      ['poele', 8, 'Cocotte, {huileO} d’huile : {hautcuisse} de hauts de cuisse en morceaux, 8 minutes, bien dorés. {oignon} émincé, {ail}, {paprika} de paprika, 1 minute.'],
+      ['mijote', 15, '{tomC} de tomates, {carotte} en rondelles, {herbes} d’herbes, un demi-verre d’eau. Couvercle, feu doux 15 minutes.'],
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['sert', 0, 'Riz, poulet et sa sauce tomate-paprika par-dessus.']
+    ]
+  },
+  e08: {
+    n: 'Gratin de pâtes aux œufs, épinards & emmental', slot: 'plat', min: 35, four: 1, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['pates', 'oeuf', 'epinard'], q: 'gratin de pâtes béchamel oeufs',
+    ing: [['pates', 130], ['oeuf', 110], ['lait', 200], ['emmental', 40], ['epinard', 100], ['farine', 15], ['beurre', 10], ['sel', 0], ['poivre', 0]],
+    steps: [
+      ['casserole', 8, '{pates} de pâtes courtes, temps du paquet moins 2 minutes. {oeuf} durs dans une autre casserole, 10 minutes.'],
+      ['casserole', 5, 'Béchamel : {beurre} de beurre fondu, {farine} de farine 1 minute, {lait} de lait froid en fouettant jusqu’à ce que ça épaississe. {epinard} d’épinards, sel, poivre, la moitié de l’emmental ({emmental} au total).'],
+      ['four', 15, 'Four à 200 °C. Plat : pâtes, œufs durs en rondelles, béchamel, reste d’emmental. 15 minutes : gratiné.']
+    ]
+  },
+  e09: {
+    n: 'Chili de lentilles, riz & fromage fondu', slot: 'plat', min: 35, s: ['automne', 'hiver', 'printemps', 'ete'], pl: ['riz', 'lentilles', 'mais'], q: 'chili de lentilles',
+    ing: [['lentV', 100], ['riz', 100], ['tomC', 250], ['oignon', 50], ['mais', 50], ['emmental', 30], ['fb', 60], ['cumin', 1], ['paprika', 1], ['huileO', 12], ['sel', 0]],
+    steps: [
+      ['mijote', 25, 'Cocotte, {huileO} d’huile : {oignon} 3 minutes, {cumin} de cumin, {paprika} de paprika. {lentV} de lentilles vertes rincées, {tomC} de tomates, 2 verres d’eau. Feu doux 25 minutes en remuant de temps en temps ; {mais} de maïs les 5 dernières minutes.'],
+      ['casserole', 12, 'Riz : rince {riz}, {eau|riz|1.5} d’eau salée, 12 minutes.'],
+      ['sert', 0, 'Riz, chili, {emmental} d’emmental qui fond dessus, {fb} de fromage blanc frais à côté.']
+    ]
+  },
   /* Pots de la semaine */
   po1: {
     n: 'Shots gingembre, citron & curcuma', slot: 'pot', min: 15, v: 'verre', pl: ['verre:#f2b21a'], q: 'shot gingembre citron curcuma maison',
@@ -3116,10 +3205,10 @@ const SN_ALT = { 9: 'c4', 23: 'c5' };
 
 /* Plats par saison. L'ordre ne compte que dans chaque famille (volaille, légumes secs, viande rouge, abats, poisson) : voir WEEK dans le moteur. */
 const POOLS = {
-  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'ab05', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'ab06', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
-  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'ab05', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'ab06', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01'],
-  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'ab05', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg05', 'lg06', 'lg07', 'lg08', 'lg10', 'ab01'],
-  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'ab05', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg06', 'lg08', 'lg10', 'ab01']
+  automne: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'd1', 'pv03', 'pv25', 'pl03', 'pv04', 'pl04', 'pv26', 'pv05', 'f1', 'pv06', 'pv27', 'pl05', 'pv07', 'pl06', 'pv28', 'pv08', 'd2', 'pl15', 'pv09', 'pv29', 'pl07', 'ab05', 'pv10', 'pl08', 'pv30', 'pv11', 'pl09', 'pv13', 'pv32', 'pl10', 'pv14', 'd7', 'pv33', 'pv16', 'pl12', 'pv17', 'pv34', 'pl13', 'pv18', 'f2', 'pv36', 'pv19', 'pl16', 'pv20', 'pv37', 'pl17', 'pv21', 'd6', 'pv38', 'pv22', 'pl19', 'd10', 'pl18', 'pv39', 'pl22', 'pl24', 'f3', 'pv40', 'pl31', 'd3', 'pl33', 'ab06', 'pv41', 'd5', 'pl35', 'pl36', 'pv42', 'd9', 'pl37', 'pl39', 'pv46', 'pl41', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01', 'e01', 'e02', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09'],
+  hiver: ['pl01', 'pv01', 'pl02', 'pv24', 'pv02', 'h1', 'pv05', 'pv25', 'pl03', 'pv06', 'pl04', 'pv27', 'pv07', 'f1', 'pv08', 'pv28', 'pl15', 'pl05', 'pv09', 'pl06', 'pv29', 'pv10', 'd2', 'pv11', 'ab05', 'pv30', 'pl07', 'pv13', 'pl08', 'pv32', 'pv14', 'pl09', 'pv15', 'pv33', 'pl12', 'pv16', 'h2', 'pv34', 'pv17', 'pl13', 'pv19', 'pv36', 'f2', 'pv20', 'pl16', 'pv37', 'pv21', 'pl17', 'pl18', 'pv22', 'pv38', 'pl19', 'pl20', 'd6', 'pv39', 'pl22', 'pl27', 'd10', 'pv40', 'f3', 'ab06', 'pl33', 'pl35', 'pv42', 'd3', 'pl37', 'd5', 'pl39', 'pl41', 'd9', 'pl45', 'ab02', 'ab03', 'lg01', 'lg02', 'lg03', 'lg04', 'lg05', 'lg07', 'lg08', 'lg09', 'ab01', 'e01', 'e02', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09'],
+  printemps: ['pl01', 'pl03', 'pv02', 'pv24', 'p1', 'pl05', 'pv03', 'pv25', 'pl06', 'f1', 'pv05', 'pv26', 'pl08', 'pl09', 'pv07', 'pv27', 'd2', 'pl12', 'pv09', 'e2', 'ab05', 'pv29', 'pl17', 'p2', 'pv10', 'pv31', 'f2', 'pl23', 'pv11', 'pv32', 'pl24', 'pl26', 'pv12', 'pv33', 'd10', 'pl30', 'pv13', 'pv35', 'p3', 'pl31', 'pv17', 'pv38', 'f3', 'pl33', 'pv18', 'pl18', 'pv40', 'pl35', 'pl36', 'pv19', 'pv41', 'd3', 'd5', 'pv21', 'pv43', 'pl42', 'd9', 'pv44', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg05', 'lg06', 'lg07', 'lg08', 'lg10', 'ab01', 'e01', 'e02', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09'],
+  ete: ['pl01', 'pl03', 'pv24', 'pv02', 'e1', 'pv25', 'pl06', 'pv03', 'pv26', 'pl09', 'f1', 'pv27', 'pv04', 'e2', 'pl10', 'pv29', 'pl12', 'ab05', 'pv07', 'pv31', 'pl23', 'pl24', 'pv32', 'pv09', 'f2', 'pv33', 'pl26', 'pv11', 'pv35', 'pl30', 'pl31', 'pv38', 'pv12', 'pl36', 'pv40', 'd10', 'pl18', 'pv17', 'pv41', 'pl42', 'd3', 'pv43', 'pv18', 'pl44', 'pv44', 'd5', 'pv19', 'pv45', 'pv46', 'ab02', 'ab04', 'lg02', 'lg03', 'lg04', 'lg06', 'lg08', 'lg10', 'ab01', 'e01', 'e02', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09']
 };
 /* Pots de la semaine : une boisson pour l'immunité et un confit, en alternance */
 const POTS = { imm: ['po1', 'po3', 'po2'], conf: ['po4', 'po5', 'po7'], bou: ['po8', 'po9'] };
@@ -3198,7 +3287,7 @@ const ENG = (function () {
     return null;
   }
   const okMemo = {};
-  let CUT = {}, BUD = null;          // recettes écartées pour tenir le budget courses
+  let CUT = {}, BUD = null, LV = 1;   // recettes écartées et gamme des repas (0 économique … 1 élaborée) pour tenir le budget courses
   function allowed(rid) {
     if (rid in okMemo) return okMemo[rid];
     const r = RECIPES[rid];
@@ -3217,36 +3306,79 @@ const ENG = (function () {
   const unitCost = (pid, g) => { const P = PRODUCTS[pid]; if (!P || !P.px || !g) return 0; return P.m === 'kg' ? g / 1000 * P.px : P.sz ? g / P.sz * P.px : 0; };
   function recipeKcal(rid) { return RECIPES[rid].ing.reduce((t, it) => { const P = PRODUCTS[resolve(it[0]) || it[0]]; return t + (it[0] === 'FRUIT' ? 60 : P && P.nut && !P.u ? P.nut[0] * it[1] / 100 : 0); }, 0); }
   function recipeCost(rid) { return RECIPES[rid].ing.reduce((t, it) => t + (it[0] === 'FRUIT' ? .35 : unitCost(resolve(it[0]) || it[0], it[1])), 0); }
+  /* Ce que la semaine coûte vraiment : les produits frais au paquet entier (ils ne se gardent pas), les produits qui durent
+     (épicerie, petit-déj, surgelés, œufs, beurre, lait UHT, pommes de terre, oignons…) pour la part mangée cette semaine. */
+  const LONG_RAY = { ep: 1, pd: 1, sg: 1 }, LONG_PID = { pdt: 1, oignon: 1, ail: 1, carotte: 1, oeuf: 1, citron: 1, gingembre: 1, beurre: 1, lait: 1, emmental: 1, pain: 1 };
+  const isLong = it => !!(LONG_RAY[it.ray] || LONG_PID[it.pid]);
+  const realCost = items => items.reduce((t, it) => t + (it.ray === 'pl' ? 0 : isLong(it) ? unitCost(it.pid, it.g) : it.cost), 0);
+  function weekReal(start) { return realCost(buildList(start, addDays(start, 6))); }
   function weekConso(start) {
     // ce que tu paies en caisse cette semaine (paquets entiers), sans les fonds de placard (huile, épices, miel…)
     return buildList(start, addDays(start, 6)).reduce((t, it) => t + (it.ray === 'pl' ? 0 : it.cost), 0);
   }
   function clearOk() { memo.clear(); Object.keys(okMemo).forEach(k => delete okMemo[k]); }
+  /* ---------- budget courses : la gamme des repas suit le prix ----------
+     Niveau 0 = repas simples et économiques (riz, pâtes, légumes secs, œufs, hauts de cuisse, peu d'ingrédients différents
+     pour que les paquets servent plusieurs fois). Niveau 1 = repas élaborés et plus variés. Les calories et les protéines
+     ne bougent jamais : les portions sont calculées après. On cherche le niveau le plus haut dont le ticket tient dans le budget. */
+  const FAV = { m3: 1, c1: 1 };                                        // pancakes et shake : toujours là, quel que soit le budget
+  const FAM_MIN = { vol: 5, leg: 3, rouge: 3, abats: 2, poi: 2 }, SEA_MIN = { vol: 4, leg: 2, rouge: 2, abats: 1, poi: 1 };
+  const perK = r => recipeCost(r) / Math.max(300, recipeKcal(r)) * 1000;      // € pour 1 000 kcal
+  function tierCut(L) {
+    const cut = {}, saved = CUT;
+    CUT = {}; clearOk();                                               // on classe parmi tout ce que la personne peut manger
+    const seasons = Object.keys(POOLS), plats = {}, fam = { vol: [], leg: [], rouge: [], poi: [], abats: [] };
+    seasons.forEach(se => POOLS[se].forEach(r => { if (allowed(r)) plats[r] = 1; }));
+    Object.keys(plats).forEach(r => fam[dishKind(r)].push(r));
+    const keep = {}, pos = {};
+    Object.keys(fam).forEach(function (f) {
+      const l = fam[f].sort((x, y) => perK(x) - perK(y)), n = l.length;
+      if (!n) return;
+      const W = Math.min(n, Math.round(FAM_MIN[f] + (Math.max(FAM_MIN[f], n * .6) - FAM_MIN[f]) * L)), o = Math.round(L * (n - W));
+      l.forEach((r, i) => { pos[r] = Math.abs(i - (o + (W - 1) / 2)); if (i >= o && i < o + W) keep[r] = 1; });
+    });
+    seasons.forEach(function (se) {                                    // chaque saison garde assez de plats de chaque famille
+      Object.keys(fam).forEach(function (f) {
+        const l = POOLS[se].filter(r => plats[r] && dishKind(r) === f);
+        let have = l.filter(r => keep[r]).length;
+        l.filter(r => !keep[r]).sort((x, y) => pos[x] - pos[y]).forEach(r => { if (have < SEA_MIN[f]) { keep[r] = 1; have++; } });
+      });
+    });
+    Object.keys(plats).forEach(r => { if (!keep[r]) cut[r] = 1; });
+    ['matin', 'collation'].forEach(function (sl) {                     // petits-déjeuners et collations : les plus chers partent quand le budget baisse
+      const l = ofSlot(sl).sort((x, y) => perK(x) - perK(y)), lim = Math.max(3, Math.round(l.length * (.3 + .7 * L)));
+      l.forEach((r, i) => { if (i >= lim && !FAV[r]) cut[r] = 1; });
+    });
+    CUT = saved; clearOk();
+    return cut;
+  }
   function setBudget(B, ref) {
     CUT = {}; BUDSW = {}; clearOk();
-    const start = monday(ref || today()), base = weekConso(start);
-    BUD = { b: +B || 0, base: base, cost: base, cut: [], sw: [] };
-    if (!(B > 0) || base <= B) return BUD;
-    Object.keys(BSWAP).forEach(k => { BUDSW[k] = 1; }); clearOk();
-    BUD.sw = Object.keys(BSWAP);
-    const MIN = { plat: 6, matin: 3, collation: 3 }, season = weekSeason(start);
-    const score = r => recipeCost(r) / Math.max(150, recipeKcal(r));         // € pour 1 000 kcal, en gros
-    let cost = weekConso(start);
-    for (let guard = 0; cost > B && guard < 40; guard++) {
-      const cand = Object.keys(RECIPES).filter(r => {
-        const sl = RECIPES[r].slot;
-        if (!MIN[sl] || !allowed(r)) return false;
-        if (sl === 'plat') return POOLS[season].indexOf(r) >= 0 && POOLS[season].filter(allowed).length > MIN.plat;
-        return ofSlot(sl).length > MIN[sl];
-      }).sort((a, b) => score(b) - score(a));
-      if (!cand.length) break;
-      CUT[cand[0]] = 1; clearOk();
-      cost = weekConso(start);
+    const start = monday(ref || today());
+    const at = function (L) {                                          // même niveau, même résultat : l'échange poulet → hauts de cuisse est posé avant le classement
+      LV = L; BUDSW = {};
+      if (L < .45) Object.keys(BSWAP).forEach(k => { BUDSW[k] = 1; });
+      clearOk(); CUT = tierCut(L); clearOk();
+      return weekReal(start);
+    };
+    LV = 1;
+    if (!(B > 0)) { BUD = null; return BUD; }
+    let lo = 0, hi = 1, cost;
+    const top = at(1);
+    if (top <= B) { cost = top; lo = 1; }
+    else {
+      const low = at(0);
+      if (low > B) cost = low;
+      else {
+        for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (at(m) <= B) lo = m; else hi = m; }
+        cost = at(lo);
+      }
     }
-    BUD.cost = cost; BUD.cut = Object.keys(CUT);
+    BUD = { b: +B, lvl: lo, cost, sw: Object.keys(BUDSW), cut: Object.keys(CUT) };
     return BUD;
   }
   const budgetInfo = () => BUD;
+  const level = () => LV;
   /* Les recettes d'un moment de la journée que la personne peut manger */
   const ofSlot = sl => Object.keys(RECIPES).filter(r => RECIPES[r].slot === sl && allowed(r));
   /* Prend la recette prévue ; si elle ne convient pas, la suivante qui convient dans la même liste */
@@ -3285,16 +3417,21 @@ const ENG = (function () {
     const by = { vol: [], leg: [], rouge: [], poi: [], abats: [] };
     L.forEach(r => by[dishKind(r)].push(r));
     const res = c => { for (let g = 0; g < 4 && !by[c].length; g++) c = K_FB[c]; return by[c].length ? c : null; };
-    const tpl = off => LEFT ? WEEK.map((c, i) => res(i === 6 && off ? 'abats' : c)) : WEEK2.map(res);      // restes : abats un dimanche sur deux
-    const t0 = tpl(1), t1 = tpl(0), cnt = t => t.reduce((o, k) => { if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
-    const c0 = cnt(t0), c1 = cnt(t1), odd = ((w % 2) + 2) % 2, t = odd ? t1 : t0, seen = {}, used = {};
+    const lv = c => ((c === 'rouge' || c === 'abats') && LV < .3 ? 'leg' : c);   // petit budget : les légumes secs remplacent viande rouge et abats
+    const tpl = off => LEFT ? WEEK.map((c, i) => res(lv(i === 6 && off ? 'abats' : c))) : WEEK2.map(c => res(lv(c)));      // restes : abats un dimanche sur deux
+    /* Petit budget : moins de plats différents dans la semaine, chacun cuisiné plusieurs fois (les paquets servent jusqu'au bout).
+       Gros budget : un plat différent à chaque repas. */
+    const v = .34 + .66 * LV, cnt = t => t.reduce((o, k) => { if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
+    const quota = c => { const o = {}; Object.keys(c).forEach(k => { o[k] = Math.max(1, Math.round(c[k] * v)); }); return o; };
+    const t0 = tpl(1), t1 = tpl(0), c0 = quota(cnt(t0)), c1 = quota(cnt(t1)), odd = ((w % 2) + 2) % 2, t = odd ? t1 : t0, seen = {}, used = {}, got = {};
     // numérotation continue sur deux semaines : chaque famille reprend là où elle s'était arrêtée, rien ne revient avant d'avoir tout fait
     return t.map(k => {
       if (!k) return L.length ? L[0] : pool[0];
-      const j = seen[k] = (seen[k] == null ? 0 : seen[k] + 1), list = by[k], n = list.length;
+      const j = (seen[k] = (seen[k] == null ? 0 : seen[k] + 1)) % ((odd ? c1 : c0)[k] || 1), list = by[k], n = list.length;
+      if (got[k + j]) return got[k + j];                               // le même plat revient dans la semaine
       const base = Math.floor(w / 2) * ((c0[k] || 0) + (c1[k] || 0)) + (odd ? (c0[k] || 0) : 0) + j;
       // déjà pris : on recule dans la liste (des plats faits il y a longtemps) plutôt que d'empiéter sur la semaine suivante
-      for (let g = 0; g < n; g++) { const r = list[(((base - g) % n) + n) % n]; if (!used[r] && !(avoid && avoid[r])) { used[r] = 1; return r; } }
+      for (let g = 0; g < n; g++) { const r = list[(((base - g) % n) + n) % n]; if (!used[r] && !(avoid && avoid[r])) { used[r] = 1; return (got[k + j] = r); } }
       return list[((base % n) + n) % n];
     });
   }
@@ -3321,7 +3458,10 @@ const ENG = (function () {
   const prepFor = b => { const out = []; if (BATCH && dow(b) === BATCH.d) for (let k = 1; k <= BATCH.n; k++) out.push(addDays(b, k)); return out; };
   /* Les pots de la semaine (lundi de la semaine) */
   const potAt = (l, w) => l[((w % l.length) + l.length) % l.length];
-  function potsOf(d) { const w = weekIdx(d); return [potAt(POTS.imm, w), potAt(POTS.conf, w), potAt(POTS.bou, w)].filter(allowed); }
+  function potsOf(d) {                                           // petit budget : pas de pots ; budget moyen : le shot seulement
+    const w = weekIdx(d), l = [potAt(POTS.imm, w), potAt(POTS.conf, w), potAt(POTS.bou, w)];
+    return (LV < .35 ? [] : LV < .6 ? l.slice(0, 1) : l).filter(allowed);
+  }
   const MATIN = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'matin'), COLL = Object.keys(RECIPES).filter(r => RECIPES[r].slot === 'collation');
 
   /* Petit-déjeuner et collation tournent sur deux semaines : 14 jours sans revoir deux fois la même chose le même jour */
@@ -3477,7 +3617,7 @@ const ENG = (function () {
 
   return {
     DAY, NB, dkey, parseKey, addDays, strip, dow, monday, weekIdx, now, today, season, weekSeason,
-    setNow: f => { nowFn = f; }, setK, getK: () => K, setDiet, setLeft, isLeft: () => LEFT, lunchId, allowed, resolve, banned, ofSlot,
+    setNow: f => { nowFn = f; }, setK, getK: () => K, level, realCost, isLong, setDiet, setLeft, isLeft: () => LEFT, lunchId, allowed, resolve, banned, ofSlot,
     fruitFor, dinnerId, slotInfo, setBudget, budgetInfo, recipeCost, setBatch, prepDay, prepFor, potsOf, dayPlan, batch, macros, slotMacros, dayTotals,
     frac, num, gLabel, mlLabel, qty, stepText, buildList, listSpec, defaultListMode
   };
@@ -6605,15 +6745,24 @@ const ART = (function () {
       '<button class="it-b" data-a="product" data-id="' + it.pid + '"><span class="it-n">' + esc(p.n) + '</span><span class="it-f">' + esc(p.f) + '</span><span class="it-q">' + line + '</span></button>' +
       '<button class="chk' + (it.st === 2 ? ' is-home' : '') + '" data-a="check" data-id="' + it.pid + '" aria-pressed="' + (it.st ? 'true' : 'false') + '" aria-label="' + (pl ? 'Je l’ai dans le placard : ' : 'Dans le panier : ') + esc(p.n) + '">' + (it.st === 2 ? ICON.home : ICON.check) + '</button></article>';
   }
+  /* La gamme des repas, du plus économique au plus élaboré */
+  const GAMMES = [
+    ['Économique', 'Repas simples et nourrissants : lentilles, riz, pâtes, œufs, hauts de cuisse. Moins de plats différents, cuisinés plusieurs fois dans la semaine : les paquets servent jusqu’au bout.'],
+    ['Équilibrée', 'Repas variés au bon rapport qualité-prix, avec le shot du matin.'],
+    ['Élaborée', 'Repas élaborés et très variés : plats mijotés, plus de viande, et tous tes shots, pots et bouillons chaque semaine.']
+  ];
+  const gamme = lv => lv < .2 ? 0 : lv < .6 ? 1 : 2;
   function ticketHTML(L) {
-    const bud = S.set.budget || 70, over = L.ticket > bud + .5;
+    const bud = S.set.budget || 70, B = E.budgetInfo(), tg = targets();
+    const real = B ? B.cost : L.ticket, over = real > bud + .5, gi = B ? gamme(B.lvl) : 2;
     return '<section class="card ticket"><div class="ticket-top"><div><p class="eyebrow">Reste à payer</p><p class="big"><span data-ak="pay" data-count data-av="' + Math.round(Math.max(0, L.ticket - L.paid)) + '">' + int(Math.max(0, L.ticket - L.paid)) + '</span><small>€</small></p></div>' +
       '<div class="ticket-r"><b>' + L.got + ' / ' + L.n + '</b>dans le panier</div></div>' +
-      '<div><div class="bar-h">Le ticket de la semaine face à ton budget<span><b>' + int(L.ticket) + '</b> / ' + int(bud) + NB + '€</span></div><div class="bar"><i class="' + (over ? 'b-over' : 'b-g') + '"' + grow('bud', clamp(L.ticket / bud * 100, 0, 100).toFixed(1)) + '></i></div></div>' +
-      (function () { const B = E.budgetInfo();
-        return '<div class="bud"><b class="bud-t">Ton budget</b><span class="bud-m">' + (!B || !B.sw.length ? 'Tes repas tiennent dans ce prix.' : (B.cost > bud + .5 ? 'Au plus bas, tes repas coûtent environ ' + int(B.cost) + NB + '€ cette semaine sans perdre de calories ni de protéines. Déjà appliqué : ' : 'Repas ajustés pour tenir ce prix : ') + 'hauts de cuisse au lieu des filets de poulet' + (B.cut.length ? ', et ' + B.cut.length + ' recette' + (B.cut.length > 1 ? 's' : '') + ' trop chère' + (B.cut.length > 1 ? 's' : '') + ' retirée' + (B.cut.length > 1 ? 's' : '') : '') + '.') + '</span>' +
-          '<div class="bud-s"><button class="iconbtn" data-a="bud" data-v="-5" aria-label="Baisser le budget de 5 €">' + ICON.minus + '</button><b>' + int(bud) + NB + '€</b><button class="iconbtn" data-a="bud" data-v="5" aria-label="Monter le budget de 5 €">' + ICON.plus + '</button></div></div>'; })() +
-      '<p class="small">Change ton budget avec − et + : tes repas, tes portions et ta liste se recalculent tout seuls. Les fonds de placard (huile, épices…) ne comptent pas, et les gros paquets (riz, flocons, surgelés) font plusieurs semaines. Coche « je l’ai déjà » sur un produit pour le retirer du ticket.</p></section>';
+      '<div><div class="bar-h">Tes repas de la semaine face à ton budget<span><b>' + int(real) + '</b> / ' + int(bud) + NB + '€</span></div><div class="bar"><i class="' + (over ? 'b-over' : 'b-g') + '"' + grow('bud', clamp(real / bud * 100, 0, 100).toFixed(1)) + '></i></div></div>' +
+      '<div class="bud"><b class="bud-t">Ton budget</b>' +
+        '<div class="bud-s"><button class="iconbtn" data-a="bud" data-v="-5" aria-label="Baisser le budget de 5 €">' + ICON.minus + '</button><b>' + int(bud) + NB + '€</b><button class="iconbtn" data-a="bud" data-v="5" aria-label="Monter le budget de 5 €">' + ICON.plus + '</button></div>' +
+        '<div class="gam" role="img" aria-label="Gamme des repas : ' + GAMMES[gi][0] + '">' + GAMMES.map((g, i) => '<span class="' + (i <= gi ? 'on' : '') + (i === gi ? ' cur' : '') + '"><i></i>' + g[0] + '</span>').join('') + '</div>' +
+        '<span class="bud-m">' + (over ? 'Au plus bas, tes repas coûtent environ <b>' + int(real) + NB + '€</b> par semaine pour garder tes ' + int(tg.kcal) + NB + 'kcal et tes ' + tg.p + NB + 'g de protéines par jour : c’est déjà la gamme la plus économique.' : GAMMES[gi][1] + ' Toujours ' + int(tg.kcal) + NB + 'kcal et ' + tg.p + NB + 'g de protéines par jour.') + '</span></div>' +
+      '<p class="small">Change ton budget avec − et + : tous les repas de la semaine, les portions et la liste se refont tout seuls. Le ticket peut dépasser ton budget une semaine sur deux : les gros paquets (riz, pâtes, flocons, surgelés, œufs) durent plusieurs semaines. Les fonds de placard (huile, épices…) ne comptent pas. Coche « je l’ai déjà » sur un produit pour le retirer du ticket.</p></section>';
   }
   const plCount = L => L.plgot + ' / ' + L.pln + (L.plc ? ' · ' + eur0(L.plc) : '');
   /* Cocher un produit en magasin doit répondre tout de suite : on ne redessine que la ligne, le ticket et les compteurs */
@@ -7530,7 +7679,12 @@ const ART = (function () {
       touch('reglages'); closeSheet(); render(true); toast('Profil enregistré. Tes repas sont faits pour toi.');
     },
     pfal: function (el) { pfName(); const v = el.dataset.v, l = (S.set.al || []).slice(), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else if (ALLERGIES[v]) l.push(v); S.set.al = l; touch('reglages'); applyProfile(); rerender(); tap(); },
-    bud: function (el) { S.set.budget = clamp((S.set.budget || 70) + +el.dataset.v, 20, 400); touch('reglages'); applyProfile(); rerender(); tap(); },
+    bud: function (el) {
+      const g0 = E.budgetInfo() ? gamme(E.budgetInfo().lvl) : -1;
+      S.set.budget = clamp((S.set.budget || 70) + +el.dataset.v, 20, 400); touch('reglages'); applyProfile(); rerender(); tap();
+      const B = E.budgetInfo(), g1 = B ? gamme(B.lvl) : -1;
+      if (g1 !== g0 && g1 >= 0) toast('Gamme ' + GAMMES[g1][0].toLowerCase() + ' : tes repas de la semaine sont refaits.');
+    },
     pfleft: function (el) { pfName(); S.set.left = el.dataset.v === '1'; touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbd: function (el) { pfName(); const v = +el.dataset.v; S.set.batch = v < 0 ? null : { d: v, n: (S.set.batch && S.set.batch.n) || 2 }; touch('reglages'); applyProfile(); rerender(); tap(); },
     pfbn: function (el) { pfName(); if (S.set.batch) S.set.batch.n = clamp(+el.dataset.v, 1, 3); touch('reglages'); applyProfile(); rerender(); tap(); },
